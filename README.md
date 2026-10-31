@@ -10,6 +10,7 @@ assets/js/main.js         Menu, scroll effects, contact form
 assets/img/logo.svg       HD vector logo (header and footer; same paths as the intro)
 assets/img/logo.png       Original 404×108 logo, kept for the structured data
 assets/img/favicon.svg    √ mark from the logo
+assets/img/careers-interview.svg  Illustration in the careers section
 contact.php               Optional mail handler for the contact form
 database/articles.db      The articles, in their own SQLite database (never uploaded)
 database/article-template.md  The format of an article file
@@ -166,7 +167,7 @@ Commissioner and, on article pages, Literata (both variable, Greek and Latin) lo
 
 ## Content
 
-All copy is rewritten from the current analiseto.gr pages (Η Εταιρία, Υπηρεσίες, Καριέρα, Επικοινωνία) and the home page description. No credentials, testimonials, client logos, statistics or prices were added. The services are grouped into three stages (start-up, day-to-day operation, analysis and growth) for presentation only. The two commitments in the original list (support and flexibility; confidentiality) appear under «Οι αρχές μας».
+All copy is rewritten from the current analiseto.gr pages (Η Εταιρία, Υπηρεσίες, Καριέρα, Επικοινωνία) and the home page description. No credentials, testimonials, client logos, statistics or prices were added. The services are grouped into three stages (start-up, day-to-day operation, analysis and growth) for presentation only. The two commitments in the original list (support and flexibility; confidentiality) appear in the four cards under «Η εταιρεία», whose points all come from the site's own text.
 
 ### Not available on the current site: please confirm or supply
 
@@ -188,4 +189,4 @@ All copy is rewritten from the current analiseto.gr pages (Η Εταιρία, Υ
 
 ## Credits
 
-Interface icons are based on Feather Icons (MIT licence). The landmark, stamp and building icons were drawn to match them. The hero illustration is original inline SVG.
+Interface icons are based on Feather Icons (MIT licence). The landmark, stamp and building icons were drawn to match them. The hero illustration is original inline SVG. The careers illustration is «Interview» from [unDraw](https://undraw.co/license), recoloured to the site's palette; its licence allows free commercial use and changes, with no credit required.

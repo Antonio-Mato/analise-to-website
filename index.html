@@ -116,7 +116,6 @@
     <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></symbol>
     <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
-    <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
@@ -341,12 +340,14 @@
 
         <div class="flow" data-flow>
           <div class="phase phase--pair">
+            <span class="flow__link" aria-hidden="true"></span>
             <div class="phase__head">
               <span class="phase__node" aria-hidden="true">1</span>
               <h3 class="phase__title">Ξεκίνημα</h3>
               <p class="phase__text">Σωστά θεμέλια από την πρώτη μέρα.</p>
             </div>
             <div class="phase__cards">
+              <span class="flow__link" aria-hidden="true"></span>
               <article class="svc" id="svc-enarxi" data-reveal style="--d:80ms">
                 <div class="svc__top"><span class="svc__icon" aria-hidden="true"><svg class="ico"><use href="#i-flag"/></svg></span><span class="svc__num" aria-hidden="true">01</span></div>
                 <h4 class="svc__title">Έναρξη επιχείρησης</h4>
@@ -356,6 +357,7 @@
                 </ul>
                 <a class="svc__link" href="#epikoinonia" data-service="Έναρξη επιχείρησης">Ζητήστε πληροφορίες<span class="visually-hidden"> για την έναρξη επιχείρησης</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </article>
+              <span class="flow__link" aria-hidden="true"></span>
               <article class="svc" id="svc-gemi" data-reveal style="--d:160ms">
                 <div class="svc__top"><span class="svc__icon" aria-hidden="true"><svg class="ico"><use href="#i-stamp"/></svg></span><span class="svc__num" aria-hidden="true">02</span></div>
                 <h4 class="svc__title">Εργασίες ΓΕΜΗ</h4>
@@ -366,24 +368,28 @@
           </div>
 
           <div class="phase">
+            <span class="flow__link" aria-hidden="true"></span>
             <div class="phase__head">
               <span class="phase__node" aria-hidden="true">2</span>
               <h3 class="phase__title">Καθημερινή λειτουργία</h3>
               <p class="phase__text">Βιβλία, μισθοδοσία και υποχρεώσεις σε τάξη.</p>
             </div>
             <div class="phase__cards">
+              <span class="flow__link" aria-hidden="true"></span>
               <article class="svc" id="svc-logistiki" data-reveal style="--d:80ms">
                 <div class="svc__top"><span class="svc__icon" aria-hidden="true"><svg class="ico"><use href="#i-book"/></svg></span><span class="svc__num" aria-hidden="true">03</span></div>
                 <h4 class="svc__title">Λογιστική &amp; φοροτεχνική υποστήριξη</h4>
                 <p class="svc__text">Ολοκληρωμένη κάλυψη με τήρηση απλογραφικών ή διπλογραφικών βιβλίων, στα γραφεία μας ή στον χώρο σας.</p>
                 <a class="svc__link" href="#epikoinonia" data-service="Λογιστική &amp; φοροτεχνική υποστήριξη">Ζητήστε πληροφορίες<span class="visually-hidden"> για τη λογιστική και φοροτεχνική υποστήριξη</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </article>
+              <span class="flow__link" aria-hidden="true"></span>
               <article class="svc" id="svc-misthodosia" data-reveal style="--d:160ms">
                 <div class="svc__top"><span class="svc__icon" aria-hidden="true"><svg class="ico"><use href="#i-users"/></svg></span><span class="svc__num" aria-hidden="true">04</span></div>
                 <h4 class="svc__title">Μισθοδοσία &amp; εργατικά</h4>
                 <p class="svc__text">Αναλαμβάνουμε την παρακολούθηση της μισθοδοσίας και των εργατικών θεμάτων της επιχείρησής σας.</p>
                 <a class="svc__link" href="#epikoinonia" data-service="Μισθοδοσία &amp; εργατικά">Ζητήστε πληροφορίες<span class="visually-hidden"> για τη μισθοδοσία και τα εργατικά</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </article>
+              <span class="flow__link" aria-hidden="true"></span>
               <article class="svc" id="svc-dimosio" data-reveal style="--d:240ms">
                 <div class="svc__top"><span class="svc__icon" aria-hidden="true"><svg class="ico"><use href="#i-landmark"/></svg></span><span class="svc__num" aria-hidden="true">05</span></div>
                 <h4 class="svc__title">Δημόσιο &amp; φορολογικοί έλεγχοι</h4>
@@ -394,24 +400,28 @@
           </div>
 
           <div class="phase phase--pair">
+            <span class="flow__link" aria-hidden="true"></span>
             <div class="phase__head">
               <span class="phase__node" aria-hidden="true">3</span>
               <h3 class="phase__title">Ανάλυση &amp; ανάπτυξη</h3>
               <p class="phase__text">Σαφής εικόνα για τις αποφάσεις σας.</p>
             </div>
             <div class="phase__cards">
+              <span class="flow__link" aria-hidden="true"></span>
               <article class="svc" id="svc-anafores" data-reveal style="--d:80ms">
                 <div class="svc__top"><span class="svc__icon" aria-hidden="true"><svg class="ico"><use href="#i-pie"/></svg></span><span class="svc__num" aria-hidden="true">06</span></div>
                 <h4 class="svc__title">Αναφορές προς τη Διοίκηση</h4>
                 <p class="svc__text">Τακτική ενημέρωση για κέρδη, ζημίες και μηνιαίες υποχρεώσεις, διαμορφωμένη ανάλογα με τις ανάγκες σας.</p>
                 <a class="svc__link" href="#epikoinonia" data-service="Αναφορές προς τη Διοίκηση">Ζητήστε πληροφορίες<span class="visually-hidden"> για τις αναφορές προς τη Διοίκηση</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </article>
+              <span class="flow__link" aria-hidden="true"></span>
               <article class="svc" id="svc-dlp" data-reveal style="--d:160ms">
                 <div class="svc__top"><span class="svc__icon" aria-hidden="true"><svg class="ico"><use href="#i-globe"/></svg></span><span class="svc__num" aria-hidden="true">07</span></div>
                 <h4 class="svc__title">Διεθνή Λογιστικά Πρότυπα</h4>
                 <p class="svc__text">Υποστηρίζουμε την προσαρμογή της επιχείρησής σας στα Διεθνή Λογιστικά Πρότυπα (IAS).</p>
                 <a class="svc__link" href="#epikoinonia" data-service="Διεθνή Λογιστικά Πρότυπα">Ζητήστε πληροφορίες<span class="visually-hidden"> για τα Διεθνή Λογιστικά Πρότυπα</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </article>
+              <span class="flow__link" aria-hidden="true"></span>
             </div>
           </div>
 
@@ -426,45 +436,51 @@
 
     <!-- About -->
     <section class="about" id="etaireia" aria-labelledby="about-title">
-      <div class="container about__grid">
-        <div class="about__statement" data-reveal>
+      <div class="container">
+        <header class="section-head about__head" data-reveal>
           <p class="eyebrow">Η εταιρεία</p>
-          <h2 id="about-title" class="about__title"><span class="root-word root-word--ink">Κάτι παραπάνω<svg class="root-word__tick" viewBox="0 0 44 100" aria-hidden="true" focusable="false"><path d="M4 55 15 86 37 9" pathLength="1"/></svg><span class="root-word__bar" aria-hidden="true"></span></span> από ένα λογιστικό γραφείο.</h2>
-        </div>
-        <div class="about__body" data-reveal style="--d:120ms">
-          <p class="about__lead">Είμαστε μια ομάδα που εργάζεται με σεβασμό, διαφάνεια και αυθεντικότητα — γιατί η ποιότητα των υπηρεσιών μας είναι συνυφασμένη με την ποιότητα των ανθρώπων μας.</p>
-          <p>Η ΑΜ Ανάλυσέ το στελεχώνεται από ανθρώπους με την τεχνογνωσία και την εμπειρία που χρειάζεται το λογιστήριο κάθε μορφής επιχείρησης. Με γνώση των ελληνικών και των διεθνών λογιστικών προτύπων, καλύπτουμε τα φορολογικά και οικονομικά ζητήματα της σύγχρονης επιχείρησης και προσαρμόζουμε κάθε λύση στις δικές σας ανάγκες.</p>
-        </div>
-      </div>
-      <div class="container values">
-        <h3 class="values__title" data-reveal>Οι αρχές μας</h3>
-        <ul class="values__grid" data-stagger>
-          <li class="value value--feature" data-reveal>
+          <h2 id="about-title"><span class="root-word root-word--ink">Κάτι παραπάνω<svg class="root-word__tick" viewBox="0 0 44 100" aria-hidden="true" focusable="false"><path d="M4 55 15 86 37 9" pathLength="1"/></svg><span class="root-word__bar" aria-hidden="true"></span></span> <span class="about__title-rest">από ένα λογιστικό γραφείο.</span></h2>
+          <p class="section-head__lead">Είμαστε μια ομάδα που εργάζεται με σεβασμό, διαφάνεια και αυθεντικότητα — γιατί η ποιότητα των υπηρεσιών μας είναι συνυφασμένη με την ποιότητα των ανθρώπων μας.</p>
+        </header>
+        <ul class="values" aria-label="Οι αρχές μας" data-stagger>
+          <li class="value value--dark" data-reveal>
             <span class="value__icon" aria-hidden="true"><svg class="ico"><use href="#i-shield"/></svg></span>
-            <h4 class="value__title">Εμπιστευτικότητα</h4>
-            <p class="value__text">Προστατεύουμε τα λογιστικά σας δεδομένα με απόλυτη διακριτικότητα, όπως ορίζει ο κώδικας δεοντολογίας του επαγγέλματος.</p>
-            <p class="value__pillar">Η αξιοπιστία και η διακριτικότητα είναι οι πυλώνες της δράσης μας.</p>
-            <svg class="value__root" viewBox="0 0 520 200" aria-hidden="true" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg>
+            <h3 class="value__title">Εμπιστευτικότητα</h3>
+            <ul class="value__points">
+              <li>Προστατεύουμε τα δεδομένα σας, όπως ορίζει ο κώδικας δεοντολογίας.</li>
+              <li>Η αξιοπιστία και η διακριτικότητα είναι οι πυλώνες μας.</li>
+            </ul>
+            <svg class="ico value__mark" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg>
           </li>
           <li class="value" data-reveal>
             <span class="value__icon" aria-hidden="true"><svg class="ico"><use href="#i-message"/></svg></span>
-            <h4 class="value__title">Ειλικρίνεια &amp; αμεσότητα</h4>
-            <p class="value__text">Δίνουμε ειλικρινείς και άμεσες απαντήσεις σε κάθε ερώτημα.</p>
+            <h3 class="value__title">Ειλικρίνεια &amp; αμεσότητα</h3>
+            <ul class="value__points">
+              <li>Ειλικρινείς και άμεσες απαντήσεις σε κάθε ερώτημα.</li>
+              <li>Εργαζόμαστε με σεβασμό και διαφάνεια.</li>
+            </ul>
             <svg class="ico value__mark" aria-hidden="true" focusable="false"><use href="#i-message"/></svg>
           </li>
-          <li class="value" data-reveal>
+          <li class="value value--dark" data-reveal>
             <span class="value__icon" aria-hidden="true"><svg class="ico"><use href="#i-headphones"/></svg></span>
-            <h4 class="value__title">Διαρκής υποστήριξη</h4>
-            <p class="value__text">Είμαστε δίπλα στην επιχείρησή σας με συνέπεια, ήθος και υπευθυνότητα.</p>
+            <h3 class="value__title">Διαρκής υποστήριξη</h3>
+            <ul class="value__points">
+              <li>Είμαστε δίπλα στην επιχείρησή σας.</li>
+              <li>Με συνέπεια, ήθος και υπευθυνότητα.</li>
+            </ul>
             <svg class="ico value__mark" aria-hidden="true" focusable="false"><use href="#i-headphones"/></svg>
           </li>
-          <li class="value value--wide" data-reveal>
+          <li class="value" data-reveal>
             <span class="value__icon" aria-hidden="true"><svg class="ico"><use href="#i-sliders"/></svg></span>
-            <h4 class="value__title">Ευελιξία</h4>
-            <p class="value__text">Εξειδικευμένη πληροφόρηση και λύσεις που προσαρμόζονται στη δική σας λειτουργία.</p>
+            <h3 class="value__title">Ευελιξία</h3>
+            <ul class="value__points">
+              <li>Εξειδικευμένη πληροφόρηση για την επιχείρησή σας.</li>
+              <li>Λύσεις που προσαρμόζονται στη δική σας λειτουργία.</li>
+            </ul>
             <svg class="ico value__mark" aria-hidden="true" focusable="false"><use href="#i-sliders"/></svg>
           </li>
         </ul>
+        <p class="about__note" data-reveal>Η ΑΜ Ανάλυσέ το στελεχώνεται από ανθρώπους με την τεχνογνωσία και την εμπειρία που χρειάζεται το λογιστήριο κάθε μορφής επιχείρησης. Με γνώση των ελληνικών και των διεθνών λογιστικών προτύπων, καλύπτουμε τα φορολογικά και οικονομικά ζητήματα της σύγχρονης επιχείρησης και προσαρμόζουμε κάθε λύση στις δικές σας ανάγκες.</p>
       </div>
     </section>
 
@@ -700,13 +716,13 @@
     <section class="careers" id="kariera" aria-labelledby="careers-title">
       <div class="container">
         <div class="careers__inner" data-reveal>
-          <span class="careers__icon" aria-hidden="true"><svg class="ico"><use href="#i-briefcase"/></svg></span>
           <div class="careers__text">
             <p class="eyebrow">Καριέρα</p>
             <h2 id="careers-title">Γίνετε μέλος της ομάδας μας</h2>
             <p>Καλλιεργούμε ένα περιβάλλον όπου κάθε μέλος αισθάνεται ότι ανήκει, αναγνωρίζεται και εξελίσσεται. Αν σας ενδιαφέρει να εργαστείτε μαζί μας, στείλτε μας το βιογραφικό σας.</p>
+            <a class="btn btn--primary careers__cta" href="mailto:info@analiseto.gr?subject=%CE%92%CE%B9%CE%BF%CE%B3%CF%81%CE%B1%CF%86%CE%B9%CE%BA%CF%8C"><span class="btn__icon" aria-hidden="true"><svg class="ico"><use href="#i-mail"/></svg></span>Αποστολή βιογραφικού</a>
           </div>
-          <a class="btn btn--primary careers__cta" href="mailto:info@analiseto.gr?subject=%CE%92%CE%B9%CE%BF%CE%B3%CF%81%CE%B1%CF%86%CE%B9%CE%BA%CF%8C"><span class="btn__icon" aria-hidden="true"><svg class="ico"><use href="#i-mail"/></svg></span>Αποστολή βιογραφικού</a>
+          <img class="careers__art" src="assets/img/careers-interview.svg" alt="" width="833" height="633" loading="lazy" decoding="async">
         </div>
       </div>
     </section>

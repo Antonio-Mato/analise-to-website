@@ -67,7 +67,7 @@
     [...group.children].forEach((child, index) => child.style.setProperty('--d', `${index * 110}ms`));
   });
   if ('IntersectionObserver' in window && !reduceMotion.matches) {
-    const targets = [...$$('[data-reveal]'), ...$$('.phase'), ...$$('.prose > :is(h2, blockquote)')];
+    const targets = [...$$('[data-reveal]'), ...$$('.phase'), ...$$('.flow__link'), ...$$('.prose > :is(h2, blockquote)')];
     const show = element => element.classList.add(element.matches('.phase') ? 'is-drawn' : 'is-visible');
     const observer = new IntersectionObserver((entries, self) => {
       entries.forEach(entry => {
