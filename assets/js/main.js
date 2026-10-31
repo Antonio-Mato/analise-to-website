@@ -67,7 +67,7 @@
     [...group.children].forEach((child, index) => child.style.setProperty('--d', `${index * 110}ms`));
   });
   if ('IntersectionObserver' in window && !reduceMotion.matches) {
-    const targets = [...$$('[data-reveal]'), ...$$('.phase')];
+    const targets = [...$$('[data-reveal]'), ...$$('.phase'), ...$$('.prose > :is(h2, blockquote)')];
     const show = element => element.classList.add(element.matches('.phase') ? 'is-drawn' : 'is-visible');
     const observer = new IntersectionObserver((entries, self) => {
       entries.forEach(entry => {
@@ -143,16 +143,187 @@
     reduceMotion.addEventListener('change', request);
   }
 
-  /* Blog list: filter by category */
+  /* Reading memory: theme, text size and progress stay in this browser only */
+  const memoryKey = 'analyse-to-reading';
+  const readMemory = () => {
+    try {
+      return JSON.parse(localStorage.getItem(memoryKey)) || {};
+    } catch {
+      return {};
+    }
+  };
+  const writeMemory = change => {
+    try {
+      localStorage.setItem(memoryKey, JSON.stringify({ ...readMemory(), ...change }));
+    } catch { /* a private window keeps nothing, and the page still works */ }
+  };
+  const timeLeft = (minutes, read) => {
+    const left = Math.max(1, Math.ceil(minutes * (1 - read)));
+    return `${left} ${left === 1 ? 'λεπτό' : 'λεπτά'} ακόμη`;
+  };
+
+  /* Blog list: search and filter by category, ignoring accents and final sigma */
   const filters = $$('.filter');
   const posts = $$('.posts > .post');
+  const search = $('#article-search');
+  const count = $('.blog-list__count');
+  const none = $('.posts__none');
+  const plain = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/ς/g, 'σ');
+  let category = '';
+  const showPosts = () => {
+    const words = plain(search?.value || '').split(/\s+/).filter(Boolean);
+    let shown = 0;
+    posts.forEach(post => {
+      const text = plain(post.textContent);
+      post.hidden = Boolean(category && post.dataset.category !== category) || !words.every(word => text.includes(word));
+      if (!post.hidden) shown++;
+    });
+    if (count) count.textContent = `${shown} ${shown === 1 ? 'άρθρο' : 'άρθρα'}`;
+    if (none) none.hidden = shown > 0;
+  };
   filters.forEach(button => {
     button.addEventListener('click', () => {
-      const category = button.dataset.filter;
+      category = button.dataset.filter;
       filters.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
-      posts.forEach(post => { post.hidden = Boolean(category) && post.dataset.category !== category; });
+      showPosts();
     });
   });
+  search?.addEventListener('input', showPosts);
+  if (count) showPosts();
+
+  /* Blog list: what has been read, and what to continue */
+  const remembered = readMemory().articles || {};
+  $$('.post[data-slug]').forEach(post => {
+    const state = remembered[post.dataset.slug];
+    if (state?.done) {
+      $('.post__meta', post).insertAdjacentHTML('beforeend', `<span class="post__done">${icon('check')}Διαβάστηκε</span>`);
+    } else if (state) {
+      $('.cover', post).insertAdjacentHTML('beforeend', `<span class="post__read" style="--read:${state.read}"></span>`);
+    }
+  });
+  const resumeList = $('#resume .resume__list');
+  if (resumeList) {
+    const unfinished = Object.entries(remembered)
+      .filter(([, state]) => !state.done)
+      .sort(([, a], [, b]) => b.time - a.time)
+      .map(([slug, state]) => ({ post: posts.find(post => post.dataset.slug === slug), state }))
+      .filter(({ post }) => post)
+      .slice(0, 3);
+    unfinished.forEach(({ post, state }) => {
+      const link = document.createElement('a');
+      link.className = 'resume__item';
+      link.href = $('.post__title a', post).href;
+      link.style.setProperty('--read', state.read);
+      link.innerHTML = '<span class="resume__name"></span><span class="resume__meta"></span><span class="resume__bar" aria-hidden="true"></span>';
+      $('.resume__name', link).textContent = $('.post__title', post).textContent;
+      $('.resume__meta', link).textContent = `${Math.round(state.read * 100)}% · ${timeLeft(Number(post.dataset.minutes), state.read)}`;
+      resumeList.append(link);
+    });
+    $('#resume').hidden = !unfinished.length;
+  }
+
+  /* Article: the reading tools */
+  const reader = $('.reader');
+  let followReading = () => {};
+  if (reader) {
+    const { article: slug, minutes } = $('[data-article]').dataset;
+    const panel = $('#reader-panel');
+    const open = $('.reader__open', reader);
+    const focus = $('.reader__focus', reader);
+    const left = $('.reader__left', reader);
+    const ring = $('.reader__ring-value', reader);
+    const resume = $('.reader__resume', reader);
+    const scales = [.9, 1, 1.12, 1.25, 1.4];
+    let { theme = '', scale = 1 } = readMemory();
+    let lastRead = 0, savedAt = 0, scrollable = 0;
+
+    const applySettings = () => {
+      if (theme) root.dataset.theme = theme;
+      else delete root.dataset.theme;
+      root.style.setProperty('--read-scale', scale);
+      $$('[data-choice]', reader).forEach(button => button.setAttribute('aria-pressed', String(button.dataset.choice === theme)));
+      $('.reader__value', reader).textContent = `${Math.round(scale * 100)}%`;
+      $$('[data-size]', reader).forEach(button => {
+        button.disabled = scales[scales.indexOf(scale) + Number(button.dataset.size)] === undefined;
+      });
+      writeMemory({ theme, scale });
+    };
+    const setPanel = show => {
+      panel.hidden = !show;
+      open.setAttribute('aria-expanded', String(show));
+    };
+    const setFocus = show => {
+      root.toggleAttribute('data-focus', show);
+      focus.setAttribute('aria-pressed', String(show));
+    };
+    const saveProgress = () => {
+      if (lastRead < .03) return;
+      const articles = readMemory().articles || {};
+      const done = articles[slug]?.done || lastRead > .97;
+      writeMemory({ articles: { ...articles, [slug]: { read: Number(lastRead.toFixed(3)), done, time: Date.now() } } });
+    };
+
+    open.addEventListener('click', () => setPanel(panel.hidden));
+    focus.addEventListener('click', () => setFocus(!root.hasAttribute('data-focus')));
+    $$('[data-choice]', reader).forEach(button => {
+      button.addEventListener('click', () => {
+        theme = button.dataset.choice;
+        applySettings();
+      });
+    });
+    $$('[data-size]', reader).forEach(button => {
+      button.addEventListener('click', () => {
+        scale = scales[scales.indexOf(scale) + Number(button.dataset.size)];
+        applySettings();
+      });
+    });
+    addEventListener('click', event => {
+      if (!panel.hidden && !reader.contains(event.target)) setPanel(false);
+    });
+    addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      if (!panel.hidden) {
+        setPanel(false);
+        open.focus();
+      } else {
+        setFocus(false);
+      }
+    });
+
+    // The header and, on phones, the tools step aside while reading downwards.
+    let lastY = scrollY;
+    addEventListener('scroll', () => {
+      const moved = scrollY - lastY;
+      if (Math.abs(moved) < 8) return;
+      root.classList.toggle('is-reading-on', moved > 0 && scrollY > 320 && panel.hidden);
+      lastY = scrollY;
+    }, { passive: true });
+
+    followReading = (read, distance) => {
+      lastRead = read;
+      scrollable = distance;
+      ring.style.strokeDashoffset = 100 - read * 100;
+      left.textContent = read > .97 ? 'Ολοκληρώθηκε' : read < .02 ? `${minutes} ${minutes === '1' ? 'λεπτό' : 'λεπτά'} ανάγνωσης` : timeLeft(Number(minutes), read);
+      if (read > .1) resume.hidden = true;
+      if (Date.now() - savedAt > 800) {
+        savedAt = Date.now();
+        saveProgress();
+      }
+    };
+    addEventListener('pagehide', saveProgress);
+
+    // Offer to continue, without moving the page by itself.
+    const saved = readMemory().articles?.[slug];
+    if (saved && !saved.done && saved.read > .05 && !location.hash && scrollY < 100) {
+      resume.hidden = false;
+      resume.textContent = `Συνέχεια από το ${Math.round(saved.read * 100)}%`;
+      resume.addEventListener('click', () => {
+        scrollTo({ top: saved.read * scrollable + $('.prose').getBoundingClientRect().top + scrollY - 120, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+        resume.hidden = true;
+      });
+    }
+    applySettings();
+  }
 
   /* Article cards: the clicked cover grows into the article's banner (see the CSS) */
   let openingCover = null;
@@ -165,6 +336,13 @@
       openingCover.style.viewTransitionName = 'article-cover';
     });
   });
+  // A cover already hidden behind the sheet must not jump above it while leaving.
+  addEventListener('pageswap', () => {
+    if (scrollY < innerHeight * .4) return;
+    $$('.article__cover, .article__intro, .article__sheet').forEach(part => {
+      part.style.viewTransitionName = 'none';
+    });
+  });
 
   /* Article: reading progress, and the contents link of the section in view */
   const progress = $('.read-progress');
@@ -174,7 +352,9 @@
     trackScroll(() => {
       const rect = prose.getBoundingClientRect();
       const distance = Math.max(1, rect.height - innerHeight + start);
-      progress.style.setProperty('--read', clamp((start - rect.top) / distance, 0, 1).toFixed(4));
+      const read = clamp((start - rect.top) / distance, 0, 1);
+      progress.style.setProperty('--read', read.toFixed(4));
+      followReading(read, distance);
     });
   }
   const contents = $$('.toc a');

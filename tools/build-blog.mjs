@@ -1,17 +1,20 @@
-// Static blog generator, no dependencies. Turns content/blog/*.md into the blog
-// pages, the homepage's "latest articles" section and sitemap.xml.
-// Usage: node tools/build-blog.mjs   (tools/serve.mjs also runs it on every change)
+// Static blog generator, no dependencies. Turns the articles in database/articles.db
+// into the blog pages, the homepage's "latest articles" section and sitemap.xml.
+// Usage: node tools/build-blog.mjs   (tools/articles.mjs runs it after every change)
 // The header, footer, icons, fonts and cover art are read from index.html, so
 // edits there reach the blog on the next build.
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readArticles } from './articles.mjs';
 
 const SITE = 'https://analiseto.gr/';
 const BRAND = 'ΑΜ Ανάλυσέ το';
 const COMPANY = 'ΑΜ Ανάλυσέ το ΙΚΕ';
 const HOME_COUNT = 4;
 const RELATED_COUNT = 3;
+const LONG_TITLE = 58; // characters; longer titles get a smaller size on the article's cover
+const READING_FONT = 'family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700';
 
 // Cover scenes: [hero illustration piece, x%, y%, width%, rotation in degrees].
 const SCENES = {
@@ -21,6 +24,8 @@ const SCENES = {
   start: [['receipt', 44, 11, 25, 7], ['chart', 11, 34, 44, -3], ['check', 62, 60, 14, 0]]
 };
 const TONES = ['deep', 'brand', 'soft', 'sand'];
+const TONE_COLORS = { deep: '#0b4a50', brand: '#00666d', soft: '#eef8f8', sand: '#fbecc9', photo: '#073337' };
+const DARK_TONES = ['deep', 'brand', 'photo'];
 const CATEGORY_COVERS = {
   'Έναρξη επιχείρησης': ['deep', 'start'],
   'Λογιστική': ['soft', 'books'],
@@ -36,40 +41,11 @@ const jsonLd = data => JSON.stringify(data).replace(/</g, '\\u003c');
 
 /* ---------- Articles ---------- */
 
-function readPost(path, slug) {
-  if (!/^[a-z0-9-]+$/.test(slug)) throw new Error(`${slug}.md: use only Latin lowercase letters, numbers and hyphens in the file name (it becomes the URL).`);
-  const raw = readFileSync(path, 'utf8').replace(/^﻿/, '').replace(/\r\n?/g, '\n');
-  const parts = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
-  if (!parts) throw new Error(`${slug}.md: the article must start with the --- details block.`);
-  const details = Object.fromEntries(parts[1].split('\n').filter(line => line.includes(':')).map(line => {
-    const colon = line.indexOf(':');
-    return [line.slice(0, colon).trim(), line.slice(colon + 1).trim()];
-  }));
-  const draft = details.draft === 'true';
-  for (const key of draft ? ['title', 'date'] : ['title', 'date', 'category', 'excerpt']) {
-    if (!details[key]) throw new Error(`${slug}.md: "${key}" is missing from the details block.`);
-  }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(details.date)) throw new Error(`${slug}.md: write the date as YYYY-MM-DD.`);
-  return { ...details, slug, draft, featured: details.featured === 'true', source: parts[2] };
-}
-
-// Every article in content/blog, drafts included, in display order.
-export function readPosts(base) {
-  const sourceDir = join(base, 'content', 'blog');
-  if (!existsSync(sourceDir)) throw new Error('content/blog was not found.');
-  return readdirSync(sourceDir)
-    .filter(file => file.endsWith('.md') && !file.startsWith('_'))
-    .map(file => readPost(join(sourceDir, file), file.slice(0, -3)))
-    .sort((a, b) => Number(b.featured) - Number(a.featured) || b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
-}
-
-export const knownCategories = posts => [...new Set([...Object.keys(CATEGORY_COVERS), ...posts.map(post => post.category).filter(Boolean)])];
-
 // The Markdown subset articles need: headings, paragraphs, bold, italic, links,
 // lists, quotes, images and dividers. "/" links are made relative to the site root.
 // A backslash keeps a character literal: \* in text, or at the start of a line
 // that would otherwise begin a list, heading or quote.
-export function renderMarkdown(source, root) {
+function renderMarkdown(source, root) {
   const inline = text => esc(text.replace(/\\\*/g, ''))
     .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
@@ -145,17 +121,19 @@ function sharedParts(home) {
   };
 }
 
-// The cover an article would get, for the writing page's live preview.
-export const coverPreview = (post, base) => cover(post, sharedParts(readFileSync(join(base, 'index.html'), 'utf8')), '/');
+// A category's cover colour and scene; a new category gets a steady pick of both.
+function coverLook(post) {
+  const names = Object.keys(SCENES);
+  const hash = [...(post.category || '')].reduce((sum, ch) => sum * 31 + ch.codePointAt(0) >>> 0, 7);
+  return CATEGORY_COVERS[post.category] || [TONES[hash % TONES.length], names[hash % names.length]];
+}
 
 function cover(post, parts, root, extra = '') {
   const classes = `post__cover cover ${extra}`.trim();
   if (post.cover) {
     return `<div class="${classes}"><img class="cover__img" src="${root}${esc(post.cover.replace(/^\//, ''))}" alt=""${extra ? '' : ' loading="lazy"'} decoding="async"></div>`;
   }
-  const names = Object.keys(SCENES);
-  const hash = [...(post.category || '')].reduce((sum, ch) => sum * 31 + ch.codePointAt(0) >>> 0, 7);
-  const [tone, scene] = CATEGORY_COVERS[post.category] || [TONES[hash % TONES.length], names[hash % names.length]];
+  const [tone, scene] = coverLook(post);
   const pieces = SCENES[scene].map(([name, x, y, width, rotate]) =>
     `<div class="cover__piece" style="--x:${x}%;--y:${y}%;--w:${width}%;--r:${rotate}deg">${parts.art(name)}</div>`).join('');
   return `<div class="${classes} cover--${tone}" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art">${pieces}</div></div>`;
@@ -163,7 +141,7 @@ function cover(post, parts, root, extra = '') {
 
 function postCard(post, parts, root, { variant = '', heading = 'h3' } = {}) {
   const compact = variant === 'row';
-  return `<article class="post${variant ? ` post--${variant}` : ''}" data-category="${esc(post.category)}" data-reveal>
+  return `<article class="post${variant ? ` post--${variant}` : ''}" data-slug="${post.slug}" data-minutes="${post.minutes}" data-category="${esc(post.category)}" data-reveal>
           ${cover(post, parts, root)}
           <div class="post__body">
             <p class="post__meta"><span class="post__cat">${esc(post.category)}</span><time datetime="${post.date}">${greekDate(post.date)}</time>${compact ? '' : `<span>${readTime(post.minutes)}</span>`}</p>
@@ -176,7 +154,7 @@ function postCard(post, parts, root, { variant = '', heading = 'h3' } = {}) {
 
 /* ---------- Pages ---------- */
 
-function page(parts, { root, path, title, description, type, schema, main }) {
+function page(parts, { root, path, title, description, type, schema, main, fonts = parts.fonts, themeColor = '#ffffff' }) {
   return `<!doctype html>
 <html lang="el">
 <head>
@@ -185,7 +163,7 @@ function page(parts, { root, path, title, description, type, schema, main }) {
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
   <link rel="canonical" href="${SITE}${path}">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="${themeColor}">
   <meta name="format-detection" content="telephone=no">
   <meta property="og:type" content="${type}">
   <meta property="og:locale" content="el_GR">
@@ -195,8 +173,16 @@ function page(parts, { root, path, title, description, type, schema, main }) {
   <meta property="og:url" content="${SITE}${path}">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="${root}assets/img/favicon.svg" type="image/svg+xml">
-  <script>document.documentElement.classList.add('js');</script>
-  ${parts.fonts}
+  <script>
+    // Applies the reader's saved theme and text size before the first paint.
+    document.documentElement.classList.add('js');
+    try {
+      const reading = JSON.parse(localStorage.getItem('analyse-to-reading')) || {};
+      if (reading.theme) document.documentElement.dataset.theme = reading.theme;
+      if (reading.scale) document.documentElement.style.setProperty('--read-scale', reading.scale);
+    } catch { /* a blocked or empty store just means the default look */ }
+  </script>
+  ${fonts}
   <link rel="stylesheet" href="${root}assets/css/styles.css">
   <script src="${root}assets/js/main.js" defer></script>
   <script type="application/ld+json">${jsonLd(schema)}</script>
@@ -224,6 +210,11 @@ function indexPage(posts, parts) {
   const cards = posts.map((post, i) => postCard(post, parts, root, { variant: i === 0 ? 'featured' : '', heading: 'h2' })).join('\n        ');
   const empty = '<p class="posts__empty">Τα πρώτα μας άρθρα έρχονται σύντομα.</p>';
   const description = 'Άρθρα και οδηγοί για λογιστικά και φορολογικά θέματα, εξηγημένα με απλά λόγια από την ΑΜ Ανάλυσέ το.';
+  const search = !posts.length ? '' : `<div class="search">
+          ${icon('search')}
+          <label class="visually-hidden" for="article-search">Αναζήτηση άρθρων</label>
+          <input class="search__input" id="article-search" type="search" placeholder="Αναζήτηση άρθρων…" autocomplete="off" enterkeyhint="search">
+        </div>`;
   return page(parts, {
     root,
     path: 'blog/',
@@ -234,17 +225,24 @@ function indexPage(posts, parts) {
     main: `    <section class="blog-head" aria-labelledby="blog-title">
       <div class="hero__backdrop" aria-hidden="true"><div class="hero__grid"></div></div>
       <div class="container">
-        <p class="eyebrow">Άρθρα</p>
+        <p class="eyebrow">Αναγνωστήριο</p>
         <h1 class="blog-head__title" id="blog-title">Λογιστικά &amp; φορολογικά, με <span class="root-word root-word--ink">απλά λόγια<svg class="root-word__tick" viewBox="0 0 44 100" aria-hidden="true" focusable="false"><path d="M4 55 15 86 37 9" pathLength="1"/></svg><span class="root-word__bar" aria-hidden="true"></span></span></h1>
         <p class="blog-head__lead">Οδηγοί και σκέψεις για όσα απασχολούν μια επιχείρηση: από την έναρξη και τα βιβλία έως τους φορολογικούς ελέγχους.</p>
+        ${search}
         ${filters}
       </div>
     </section>
     <section class="blog-list" aria-label="Όλα τα άρθρα">
       <div class="container">
+        <section class="resume" id="resume" aria-labelledby="resume-title" hidden>
+          <h2 class="resume__title" id="resume-title">Συνεχίστε την ανάγνωση</h2>
+          <div class="resume__list"></div>
+        </section>
+        <p class="blog-list__count" role="status"></p>
         <div class="posts">
         ${cards || empty}
         </div>
+        <p class="posts__none" hidden>Δεν βρέθηκαν άρθρα. Δοκιμάστε άλλη λέξη ή κατηγορία.</p>
       </div>
     </section>`
   });
@@ -254,11 +252,26 @@ function articlePage(post, posts, parts) {
   const root = '../../';
   const others = posts.filter(other => other !== post);
   const related = [...others.filter(other => other.category === post.category), ...others.filter(other => other.category !== post.category)].slice(0, RELATED_COUNT);
+  const position = posts.indexOf(post);
+  const pageLink = (other, label, side) => !other ? '' : `<a class="read-next__link read-next__link--${side}" href="../${other.slug}/">
+            <span class="read-next__label">${icon('arrow')}${label}</span>
+            <span class="read-next__title">${esc(other.title)}</span>
+          </a>`;
+  const pager = others.length ? `<nav class="read-next" aria-label="Άλλα άρθρα">
+          ${pageLink(posts[position - 1], 'Προηγούμενο', 'prev')}
+          ${pageLink(posts[position + 1], 'Επόμενο', 'next')}
+        </nav>` : '';
   const hasToc = post.toc.length > 1;
+  const tocLinks = `<ol>${post.toc.map(item => `<li><a href="#${item.id}">${item.text}</a></li>`).join('')}</ol>`;
   const toc = !hasToc ? '' : `<aside class="toc" aria-labelledby="toc-title">
           <p class="toc__title" id="toc-title">Σε αυτό το άρθρο</p>
-          <ol>${post.toc.map(item => `<li><a href="#${item.id}">${item.text}</a></li>`).join('')}</ol>
+          ${tocLinks}
         </aside>`;
+  const tocInline = !hasToc ? '' : `<details class="toc-inline">
+            <summary>Σε αυτό το άρθρο${icon('arrow')}</summary>
+            ${tocLinks}
+          </details>`;
+  const tone = post.cover ? 'photo' : coverLook(post)[0];
   const relatedSection = !related.length ? '' : `
     <section class="related" aria-labelledby="related-title">
       <div class="container">
@@ -277,6 +290,8 @@ function articlePage(post, posts, parts) {
     title: `${post.title} | ${BRAND}`,
     description: post.excerpt,
     type: 'article',
+    fonts: parts.fonts.replace('&amp;display=', `&amp;${READING_FONT}&amp;display=`),
+    themeColor: TONE_COLORS[tone],
     schema: {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
@@ -291,28 +306,36 @@ function articlePage(post, posts, parts) {
       publisher: { '@type': 'Organization', name: COMPANY, logo: { '@type': 'ImageObject', url: `${SITE}assets/img/logo.png` } }
     },
     main: `    <div class="read-progress" aria-hidden="true"></div>
-    <article class="article">
-      <header class="article__head">
-        <div class="hero__backdrop" aria-hidden="true"><div class="hero__grid"></div></div>
-        <div class="container">
+    ${readerTools(post)}
+    <article class="article" data-article="${post.slug}" data-minutes="${post.minutes}">
+      <header class="article__head article__head--${tone}${DARK_TONES.includes(tone) ? ' on-dark' : ''}">
+        ${cover(post, parts, root, 'article__cover')}
+        <div class="container article__intro">
           <nav class="crumbs" aria-label="Διαδρομή">
             <ol><li><a href="${root}">Αρχική</a></li><li><a href="../">Άρθρα</a></li></ol>
           </nav>
-          <div class="article__intro">
+          <div class="article__titles">
             <p class="post__meta"><span class="post__cat">${esc(post.category)}</span><time datetime="${post.date}">${greekDate(post.date)}</time><span>${readTime(post.minutes)}</span></p>
-            <h1 class="article__title">${esc(post.title)}</h1>
+            <div class="article__root">
+              <svg class="article__tick" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M2 60 13 100 37 0" vector-effect="non-scaling-stroke"/></svg>
+              <span class="article__bar" aria-hidden="true"></span>
+              <h1 class="article__title${post.title.length > LONG_TITLE ? ' article__title--long' : ''}">${esc(post.title)}</h1>
+            </div>
             <p class="article__lead">${esc(post.excerpt)}</p>
           </div>
-          ${cover(post, parts, root, 'article__cover')}
         </div>
       </header>
-      <div class="container article__layout${hasToc ? '' : ' article__layout--solo'}">
-        ${toc}
-        <div class="article__body">
-          <div class="prose">
+      <div class="article__sheet">
+        <div class="container article__layout">
+          ${toc}
+          <div class="article__body">
+            ${tocInline}
+            <div class="prose${hasToc ? ' prose--sections' : ''}">
 ${post.html}
+            </div>
+            <p class="article__note">${icon('alert')}<span>Το άρθρο έχει ενημερωτικό χαρακτήρα και δεν αποτελεί εξατομικευμένη λογιστική ή φορολογική συμβουλή.</span></p>
+            ${pager}
           </div>
-          <p class="article__note">${icon('alert')}<span>Το άρθρο έχει ενημερωτικό χαρακτήρα και δεν αποτελεί εξατομικευμένη λογιστική ή φορολογική συμβουλή.</span></p>
         </div>
       </div>
     </article>
@@ -334,10 +357,37 @@ ${post.html}
   });
 }
 
+// First in the page, so keyboard users reach the tools without passing the whole article.
+function readerTools(post) {
+  return `<div class="reader" role="group" aria-label="Εργαλεία ανάγνωσης">
+      <div class="reader__bar">
+        <svg class="reader__ring" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><circle cx="18" cy="18" r="15"/><circle class="reader__ring-value" cx="18" cy="18" r="15" pathLength="100"/></svg>
+        <span class="reader__left">${readTime(post.minutes)}</span>
+        <button class="reader__open" type="button" aria-expanded="false" aria-controls="reader-panel" aria-label="Ρυθμίσεις ανάγνωσης">Αα</button>
+      </div>
+      <button class="reader__resume" type="button" hidden></button>
+      <div class="reader__panel" id="reader-panel" hidden>
+        <p class="reader__label" id="reader-size">Μέγεθος κειμένου</p>
+        <div class="reader__sizes" role="group" aria-labelledby="reader-size">
+          <button class="reader__size" type="button" data-size="-1" aria-label="Μικρότερο κείμενο">Α</button>
+          <span class="reader__value"></span>
+          <button class="reader__size reader__size--up" type="button" data-size="1" aria-label="Μεγαλύτερο κείμενο">Α</button>
+        </div>
+        <p class="reader__label" id="reader-theme">Θέμα</p>
+        <div class="reader__themes" role="group" aria-labelledby="reader-theme">
+          <button class="reader__theme" type="button" data-choice="" aria-pressed="true"><span>Αα</span>Φωτεινό</button>
+          <button class="reader__theme reader__theme--sepia" type="button" data-choice="sepia" aria-pressed="false"><span>Αα</span>Σέπια</button>
+          <button class="reader__theme reader__theme--night" type="button" data-choice="night" aria-pressed="false"><span>Αα</span>Νυχτερινό</button>
+        </div>
+        <button class="reader__focus" type="button" aria-pressed="false">${icon('focus')}Εστίαση στο κείμενο</button>
+      </div>
+    </div>`;
+}
+
 function homeSection(posts, parts) {
   if (!posts.length) return '<!-- blog:latest --><!-- /blog:latest -->';
   const [lead, ...rest] = posts.slice(0, HOME_COUNT);
-  return `<!-- blog:latest (generated by tools/build-blog.mjs from content/blog: do not edit here) -->
+  return `<!-- blog:latest (generated by tools/build-blog.mjs from the article database: do not edit here) -->
     <section class="latest" id="arthra" aria-labelledby="latest-title">
       <div class="container">
         <header class="latest__head" data-reveal>
@@ -373,10 +423,10 @@ export function buildBlog(base = resolve(dirname(fileURLToPath(import.meta.url))
   const outDir = join(base, 'blog'), homePath = join(base, 'index.html');
   const home = readFileSync(homePath, 'utf8');
   const parts = sharedParts(home);
-  const posts = readPosts(base).filter(post => !post.draft);
+  const posts = readArticles(base);
   for (const post of posts) {
-    Object.assign(post, renderMarkdown(post.source, '../../'));
-    post.minutes = Math.max(1, Math.round(post.source.split(/\s+/).filter(Boolean).length / 200));
+    Object.assign(post, renderMarkdown(post.body, '../../'));
+    post.minutes = Math.max(1, Math.round(post.body.split(/\s+/).filter(Boolean).length / 200));
   }
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });

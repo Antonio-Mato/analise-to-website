@@ -11,3 +11,6 @@ desktop.ini
 # Logs and packages
 *.log
 node_modules/
+
+# SQLite's short-lived working file
+*.db-journal

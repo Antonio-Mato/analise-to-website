@@ -16,7 +16,15 @@
   <meta property="og:url" content="https://analiseto.gr/blog/">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
-  <script>document.documentElement.classList.add('js');</script>
+  <script>
+    // Applies the reader's saved theme and text size before the first paint.
+    document.documentElement.classList.add('js');
+    try {
+      const reading = JSON.parse(localStorage.getItem('analyse-to-reading')) || {};
+      if (reading.theme) document.documentElement.dataset.theme = reading.theme;
+      if (reading.scale) document.documentElement.style.setProperty('--read-scale', reading.scale);
+    } catch { /* a blocked or empty store just means the default look */ }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400..800&amp;display=swap">
@@ -48,6 +56,8 @@
     <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
   </svg>
   <header class="site-header" id="site-header">
     <div class="header-shell">
@@ -92,9 +102,14 @@
     <section class="blog-head" aria-labelledby="blog-title">
       <div class="hero__backdrop" aria-hidden="true"><div class="hero__grid"></div></div>
       <div class="container">
-        <p class="eyebrow">Άρθρα</p>
+        <p class="eyebrow">Αναγνωστήριο</p>
         <h1 class="blog-head__title" id="blog-title">Λογιστικά &amp; φορολογικά, με <span class="root-word root-word--ink">απλά λόγια<svg class="root-word__tick" viewBox="0 0 44 100" aria-hidden="true" focusable="false"><path d="M4 55 15 86 37 9" pathLength="1"/></svg><span class="root-word__bar" aria-hidden="true"></span></span></h1>
         <p class="blog-head__lead">Οδηγοί και σκέψεις για όσα απασχολούν μια επιχείρηση: από την έναρξη και τα βιβλία έως τους φορολογικούς ελέγχους.</p>
+        <div class="search">
+          <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+          <label class="visually-hidden" for="article-search">Αναζήτηση άρθρων</label>
+          <input class="search__input" id="article-search" type="search" placeholder="Αναζήτηση άρθρων…" autocomplete="off" enterkeyhint="search">
+        </div>
         <div class="filters" role="group" aria-label="Φιλτράρισμα ανά κατηγορία">
           <button class="filter" type="button" data-filter="" aria-pressed="true">Όλα</button>
           <button class="filter" type="button" data-filter="Έναρξη επιχείρησης" aria-pressed="false">Έναρξη επιχείρησης</button>
@@ -106,8 +121,13 @@
     </section>
     <section class="blog-list" aria-label="Όλα τα άρθρα">
       <div class="container">
+        <section class="resume" id="resume" aria-labelledby="resume-title" hidden>
+          <h2 class="resume__title" id="resume-title">Συνεχίστε την ανάγνωση</h2>
+          <div class="resume__list"></div>
+        </section>
+        <p class="blog-list__count" role="status"></p>
         <div class="posts">
-        <article class="post post--featured" data-category="Έναρξη επιχείρησης" data-reveal>
+        <article class="post post--featured" data-slug="atomiki-i-etaireia" data-minutes="1" data-category="Έναρξη επιχείρησης" data-reveal>
           <div class="post__cover cover cover--deep" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art"><div class="cover__piece" style="--x:44%;--y:11%;--w:25%;--r:7deg"><svg class="art-svg" viewBox="0 0 150 224" focusable="false">
                 <path class="a-paper" d="M22 3h106a12 12 0 0 1 12 12v193l-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10V15A12 12 0 0 1 22 3z"/>
                 <circle cx="33" cy="32" r="13" class="a-teal"/>
@@ -157,7 +177,7 @@
             <span class="post__more" aria-hidden="true">Διαβάστε το άρθρο<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </div>
         </article>
-        <article class="post" data-category="Λογιστική" data-reveal>
+        <article class="post" data-slug="aplografika-i-diplografika" data-minutes="1" data-category="Λογιστική" data-reveal>
           <div class="post__cover cover cover--soft" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art"><div class="cover__piece" style="--x:27%;--y:16%;--w:26%;--r:-8deg"><svg class="art-svg" viewBox="0 0 170 230" focusable="false">
                 <rect class="a-paper" x="1.5" y="1.5" width="167" height="227" rx="24"/>
                 <rect x="16" y="16" width="138" height="52" rx="12" class="a-screen"/>
@@ -201,7 +221,7 @@
             <span class="post__more" aria-hidden="true">Διαβάστε το άρθρο<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </div>
         </article>
-        <article class="post" data-category="Φορολογικά" data-reveal>
+        <article class="post" data-slug="forologikos-elegchos" data-minutes="1" data-category="Φορολογικά" data-reveal>
           <div class="post__cover cover cover--brand" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art"><div class="cover__piece" style="--x:29%;--y:13%;--w:26%;--r:-6deg"><svg class="art-svg" viewBox="0 0 150 224" focusable="false">
                 <path class="a-paper" d="M22 3h106a12 12 0 0 1 12 12v193l-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10V15A12 12 0 0 1 22 3z"/>
                 <circle cx="33" cy="32" r="13" class="a-teal"/>
@@ -240,7 +260,7 @@
             <span class="post__more" aria-hidden="true">Διαβάστε το άρθρο<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </div>
         </article>
-        <article class="post" data-category="Διοίκηση επιχείρησης" data-reveal>
+        <article class="post" data-slug="minaia-anafora-dioikisis" data-minutes="1" data-category="Διοίκηση επιχείρησης" data-reveal>
           <div class="post__cover cover cover--sand" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art"><div class="cover__piece" style="--x:15%;--y:19%;--w:56%;--r:-2deg"><svg class="art-svg" viewBox="0 0 340 250" focusable="false">
                 <rect class="a-paper" x="1.5" y="1.5" width="337" height="247" rx="22"/>
                 <circle cx="32" cy="34" r="11" class="a-tint"/>
@@ -276,7 +296,346 @@
             <span class="post__more" aria-hidden="true">Διαβάστε το άρθρο<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </div>
         </article>
+        <article class="post" data-slug="lorem-ipsum-1" data-minutes="9" data-category="Λογιστική" data-reveal>
+          <div class="post__cover cover cover--soft" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art"><div class="cover__piece" style="--x:27%;--y:16%;--w:26%;--r:-8deg"><svg class="art-svg" viewBox="0 0 170 230" focusable="false">
+                <rect class="a-paper" x="1.5" y="1.5" width="167" height="227" rx="24"/>
+                <rect x="16" y="16" width="138" height="52" rx="12" class="a-screen"/>
+                <circle cx="29" cy="29" r="3" class="a-led"/>
+                <text x="141" y="52" text-anchor="end" class="a-digits">1.250,00</text>
+                <g class="a-keys">
+                  <rect x="16" y="82" width="33" height="28" rx="8"/><rect x="51" y="82" width="33" height="28" rx="8" class="k2"/><rect x="86" y="82" width="33" height="28" rx="8"/>
+                  <rect x="16" y="116" width="33" height="28" rx="8" class="k1"/><rect x="51" y="116" width="33" height="28" rx="8"/><rect x="86" y="116" width="33" height="28" rx="8" class="k3"/>
+                  <rect x="16" y="150" width="33" height="28" rx="8"/><rect x="51" y="150" width="33" height="28" rx="8" class="k4"/><rect x="86" y="150" width="33" height="28" rx="8"/>
+                  <rect x="16" y="184" width="68" height="28" rx="8"/><rect x="86" y="184" width="33" height="28" rx="8"/>
+                  <rect x="121" y="82" width="33" height="28" rx="8" class="is-op"/><rect x="121" y="116" width="33" height="28" rx="8" class="is-op"/><rect x="121" y="150" width="33" height="28" rx="8" class="is-op"/>
+                  <rect x="121" y="184" width="33" height="28" rx="8" class="is-eq"/>
+                </g>
+                <g class="a-glyphs">
+                  <text x="32.5" y="101">7</text><text x="67.5" y="101">8</text><text x="102.5" y="101">9</text>
+                  <text x="32.5" y="135">4</text><text x="67.5" y="135">5</text><text x="102.5" y="135">6</text>
+                  <text x="32.5" y="169">1</text><text x="67.5" y="169">2</text><text x="102.5" y="169">3</text>
+                  <text x="50" y="203">0</text><text x="102.5" y="203">,</text>
+                </g>
+                <path d="M132 96h11M137.5 124v12M131.5 130h12M132.5 159l10 10M142.5 159l-10 10" class="a-op"/>
+                <path d="M131 195h13M131 201h13" class="a-line-white"/>
+              </svg></div><div class="cover__piece" style="--x:49%;--y:44%;--w:33%;--r:0deg"><svg class="art-svg" viewBox="0 0 200 162" focusable="false">
+                <g class="a-coin"><path d="M16 128v14a46 14 0 0 0 92 0v-14"/><ellipse cx="62" cy="128" rx="46" ry="14"/><ellipse cx="62" cy="128" rx="33" ry="9" class="rim"/></g>
+                <g class="a-coin"><path d="M16 114v14a46 14 0 0 0 92 0v-14"/><ellipse cx="62" cy="114" rx="46" ry="14"/><ellipse cx="62" cy="114" rx="33" ry="9" class="rim"/></g>
+                <g class="a-coin"><path d="M16 100v14a46 14 0 0 0 92 0v-14"/><ellipse cx="62" cy="100" rx="46" ry="14"/><ellipse cx="62" cy="100" rx="33" ry="9" class="rim"/></g>
+                <g class="a-coin a-coin--top"><path d="M16 86v14a46 14 0 0 0 92 0V86"/><ellipse cx="62" cy="86" rx="46" ry="14"/><ellipse cx="62" cy="86" rx="33" ry="9" class="rim"/></g>
+                <circle cx="152" cy="86" r="40" class="a-coin-edge"/>
+                <circle cx="146" cy="82" r="40" class="a-paper"/>
+                <circle cx="146" cy="82" r="30" class="a-coin-face"/>
+                <text x="146" y="95" text-anchor="middle" class="a-euro">€</text>
+                <path d="m184 14 3 8 8 3-8 3-3 8-3-8-8-3 8-3z" class="a-spark"/>
+              </svg></div><div class="cover__piece" style="--x:62%;--y:17%;--w:12%;--r:0deg"><svg class="art-svg" viewBox="0 0 64 64" focusable="false">
+                <circle cx="32" cy="32" r="29.5" class="a-paper"/>
+                <circle cx="32" cy="32" r="21" class="a-tint"/>
+                <path d="m22 33 7 7 14-15" class="a-line-teal a-thick"/>
+              </svg></div></div></div>
+          <div class="post__body">
+            <p class="post__meta"><span class="post__cat">Λογιστική</span><time datetime="2026-10-27">27 Οκτωβρίου 2026</time><span>9 λεπτά ανάγνωσης</span></p>
+            <h2 class="post__title"><a href="../blog/lorem-ipsum-1/">Λόρεμ ίψουμ ντόλορ σιτ άμετ κονσεκτέτουρ</a></h2>
+            <p class="post__excerpt">Αμετ βένιαμ εξερσιτάσιον οφίσια σίλουμ ίψουμ ινσιντίντουντ ιν αλίκουα λαμπόρε μίνιμ λαμπόρις ετ άνιμ ένιμ άνιμ αλίκουα.</p>
+            <span class="post__more" aria-hidden="true">Διαβάστε το άρθρο<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </div>
+        </article>
+        <article class="post" data-slug="lorem-ipsum-2" data-minutes="12" data-category="Φορολογικά" data-reveal>
+          <div class="post__cover cover cover--brand" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art"><div class="cover__piece" style="--x:29%;--y:13%;--w:26%;--r:-6deg"><svg class="art-svg" viewBox="0 0 150 224" focusable="false">
+                <path class="a-paper" d="M22 3h106a12 12 0 0 1 12 12v193l-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10V15A12 12 0 0 1 22 3z"/>
+                <circle cx="33" cy="32" r="13" class="a-teal"/>
+                <path d="m25.5 32.5 3-1.6 3.6 6.8 4.6-12.4h6" class="a-line-white"/>
+                <rect x="54" y="24" width="58" height="7" rx="3.5" class="a-ink"/>
+                <rect x="54" y="36" width="38" height="5.5" rx="2.75" class="a-mute"/>
+                <g class="a-rows">
+                  <rect x="22" y="62" width="62" height="6" rx="3"/><rect x="104" y="62" width="24" height="6" rx="3" class="is-dark"/>
+                  <rect x="22" y="82" width="54" height="6" rx="3"/><rect x="104" y="82" width="24" height="6" rx="3" class="is-dark"/>
+                  <rect x="22" y="102" width="66" height="6" rx="3"/><rect x="104" y="102" width="24" height="6" rx="3" class="is-dark"/>
+                  <rect x="22" y="122" width="46" height="6" rx="3"/><rect x="104" y="122" width="24" height="6" rx="3" class="is-dark"/>
+                </g>
+                <path d="M22 145h106" class="a-dash"/>
+                <rect x="22" y="160" width="44" height="8" rx="4" class="a-teal-dark"/>
+                <rect x="88" y="156" width="40" height="16" rx="8" class="a-teal"/>
+                <circle cx="108" cy="192" r="12.5" class="a-stamp"/>
+                <path d="m102 192 4 4 8-8" class="a-line-teal"/>
+              </svg></div><div class="cover__piece" style="--x:57%;--y:16%;--w:16%;--r:8deg"><svg class="art-svg" viewBox="0 0 80 80" focusable="false">
+                <circle cx="40" cy="40" r="37" class="a-teal a-outline"/>
+                <circle cx="29" cy="29" r="6.5" class="a-line-white"/><circle cx="51" cy="51" r="6.5" class="a-line-white"/><path d="M53 25 27 55" class="a-line-white"/>
+              </svg></div><div class="cover__piece" style="--x:52%;--y:52%;--w:30%;--r:0deg"><svg class="art-svg" viewBox="0 0 200 162" focusable="false">
+                <g class="a-coin"><path d="M16 128v14a46 14 0 0 0 92 0v-14"/><ellipse cx="62" cy="128" rx="46" ry="14"/><ellipse cx="62" cy="128" rx="33" ry="9" class="rim"/></g>
+                <g class="a-coin"><path d="M16 114v14a46 14 0 0 0 92 0v-14"/><ellipse cx="62" cy="114" rx="46" ry="14"/><ellipse cx="62" cy="114" rx="33" ry="9" class="rim"/></g>
+                <g class="a-coin"><path d="M16 100v14a46 14 0 0 0 92 0v-14"/><ellipse cx="62" cy="100" rx="46" ry="14"/><ellipse cx="62" cy="100" rx="33" ry="9" class="rim"/></g>
+                <g class="a-coin a-coin--top"><path d="M16 86v14a46 14 0 0 0 92 0V86"/><ellipse cx="62" cy="86" rx="46" ry="14"/><ellipse cx="62" cy="86" rx="33" ry="9" class="rim"/></g>
+                <circle cx="152" cy="86" r="40" class="a-coin-edge"/>
+                <circle cx="146" cy="82" r="40" class="a-paper"/>
+                <circle cx="146" cy="82" r="30" class="a-coin-face"/>
+                <text x="146" y="95" text-anchor="middle" class="a-euro">€</text>
+                <path d="m184 14 3 8 8 3-8 3-3 8-3-8-8-3 8-3z" class="a-spark"/>
+              </svg></div></div></div>
+          <div class="post__body">
+            <p class="post__meta"><span class="post__cat">Φορολογικά</span><time datetime="2026-10-20">20 Οκτωβρίου 2026</time><span>12 λεπτά ανάγνωσης</span></p>
+            <h2 class="post__title"><a href="../blog/lorem-ipsum-2/">Αντιπίσκινγκ ελίτ σεντ ντο εϊούσμοντ τέμπορ</a></h2>
+            <p class="post__excerpt">Μάγνα άουτε ετ ινσιντίντουντ εστ ρεπρεχέντεριτ ευ σιντ νον ντουίς ίψουμ κονσεκουάτ βολούπτατε ίψουμ.</p>
+            <span class="post__more" aria-hidden="true">Διαβάστε το άρθρο<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </div>
+        </article>
+        <article class="post" data-slug="lorem-ipsum-3" data-minutes="8" data-category="Έναρξη επιχείρησης" data-reveal>
+          <div class="post__cover cover cover--deep" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art"><div class="cover__piece" style="--x:44%;--y:11%;--w:25%;--r:7deg"><svg class="art-svg" viewBox="0 0 150 224" focusable="false">
+                <path class="a-paper" d="M22 3h106a12 12 0 0 1 12 12v193l-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10V15A12 12 0 0 1 22 3z"/>
+                <circle cx="33" cy="32" r="13" class="a-teal"/>
+                <path d="m25.5 32.5 3-1.6 3.6 6.8 4.6-12.4h6" class="a-line-white"/>
+                <rect x="54" y="24" width="58" height="7" rx="3.5" class="a-ink"/>
+                <rect x="54" y="36" width="38" height="5.5" rx="2.75" class="a-mute"/>
+                <g class="a-rows">
+                  <rect x="22" y="62" width="62" height="6" rx="3"/><rect x="104" y="62" width="24" height="6" rx="3" class="is-dark"/>
+                  <rect x="22" y="82" width="54" height="6" rx="3"/><rect x="104" y="82" width="24" height="6" rx="3" class="is-dark"/>
+                  <rect x="22" y="102" width="66" height="6" rx="3"/><rect x="104" y="102" width="24" height="6" rx="3" class="is-dark"/>
+                  <rect x="22" y="122" width="46" height="6" rx="3"/><rect x="104" y="122" width="24" height="6" rx="3" class="is-dark"/>
+                </g>
+                <path d="M22 145h106" class="a-dash"/>
+                <rect x="22" y="160" width="44" height="8" rx="4" class="a-teal-dark"/>
+                <rect x="88" y="156" width="40" height="16" rx="8" class="a-teal"/>
+                <circle cx="108" cy="192" r="12.5" class="a-stamp"/>
+                <path d="m102 192 4 4 8-8" class="a-line-teal"/>
+              </svg></div><div class="cover__piece" style="--x:11%;--y:34%;--w:44%;--r:-3deg"><svg class="art-svg" viewBox="0 0 340 250" focusable="false">
+                <rect class="a-paper" x="1.5" y="1.5" width="337" height="247" rx="22"/>
+                <circle cx="32" cy="34" r="11" class="a-tint"/>
+                <path d="m27 34.5 3.5 3.5 6.5-7" class="a-line-teal"/>
+                <rect x="52" y="26" width="78" height="8" rx="4" class="a-ink"/>
+                <rect x="52" y="39" width="48" height="6" rx="3" class="a-mute"/>
+                <rect x="208" y="21" width="64" height="27" rx="13.5" class="a-badge"/>
+                <path d="m224 40 7-7 5 5 10-10M241 28h5.5v5.5" class="a-line-teal"/>
+                <path d="M26 86h288M26 128h288M26 170h288" class="a-grid"/>
+                <g class="a-bars">
+                  <rect x="40" y="166" width="28" height="46" rx="7" style="--b:0"/>
+                  <rect x="86" y="146" width="28" height="66" rx="7" style="--b:1"/>
+                  <rect x="132" y="156" width="28" height="56" rx="7" style="--b:2"/>
+                  <rect x="178" y="124" width="28" height="88" rx="7" style="--b:3"/>
+                  <rect x="224" y="104" width="28" height="108" rx="7" class="is-accent" style="--b:4"/>
+                  <rect x="270" y="84" width="28" height="128" rx="7" class="is-accent" style="--b:5"/>
+                </g>
+                <path d="M24 212.5h292" class="a-base"/>
+                <path d="m54 142 46-20 46 10 46-32 46-18 46-22" class="a-trend" pathLength="1"/>
+                <circle cx="284" cy="60" r="6.5" class="a-dot"/>
+              </svg></div><div class="cover__piece" style="--x:62%;--y:60%;--w:14%;--r:0deg"><svg class="art-svg" viewBox="0 0 64 64" focusable="false">
+                <circle cx="32" cy="32" r="29.5" class="a-paper"/>
+                <circle cx="32" cy="32" r="21" class="a-tint"/>
+                <path d="m22 33 7 7 14-15" class="a-line-teal a-thick"/>
+              </svg></div></div></div>
+          <div class="post__body">
+            <p class="post__meta"><span class="post__cat">Έναρξη επιχείρησης</span><time datetime="2026-10-13">13 Οκτωβρίου 2026</time><span>8 λεπτά ανάγνωσης</span></p>
+            <h2 class="post__title"><a href="../blog/lorem-ipsum-3/">Ουτ ένιμ αντ μίνιμ βένιαμ κουίς νόστρουντ</a></h2>
+            <p class="post__excerpt">Προϊντέντ κουίς ιντ ελίτ βέλιτ ινσιντίντουντ ελίτ ντο λαμπόρε μάγνα ιρούρε σεντ λαμπόρις κουπιντάτατ.</p>
+            <span class="post__more" aria-hidden="true">Διαβάστε το άρθρο<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </div>
+        </article>
+        <article class="post" data-slug="lorem-ipsum-4" data-minutes="13" data-category="Διοίκηση επιχείρησης" data-reveal>
+          <div class="post__cover cover cover--sand" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art"><div class="cover__piece" style="--x:15%;--y:19%;--w:56%;--r:-2deg"><svg class="art-svg" viewBox="0 0 340 250" focusable="false">
+                <rect class="a-paper" x="1.5" y="1.5" width="337" height="247" rx="22"/>
+                <circle cx="32" cy="34" r="11" class="a-tint"/>
+                <path d="m27 34.5 3.5 3.5 6.5-7" class="a-line-teal"/>
+                <rect x="52" y="26" width="78" height="8" rx="4" class="a-ink"/>
+                <rect x="52" y="39" width="48" height="6" rx="3" class="a-mute"/>
+                <rect x="208" y="21" width="64" height="27" rx="13.5" class="a-badge"/>
+                <path d="m224 40 7-7 5 5 10-10M241 28h5.5v5.5" class="a-line-teal"/>
+                <path d="M26 86h288M26 128h288M26 170h288" class="a-grid"/>
+                <g class="a-bars">
+                  <rect x="40" y="166" width="28" height="46" rx="7" style="--b:0"/>
+                  <rect x="86" y="146" width="28" height="66" rx="7" style="--b:1"/>
+                  <rect x="132" y="156" width="28" height="56" rx="7" style="--b:2"/>
+                  <rect x="178" y="124" width="28" height="88" rx="7" style="--b:3"/>
+                  <rect x="224" y="104" width="28" height="108" rx="7" class="is-accent" style="--b:4"/>
+                  <rect x="270" y="84" width="28" height="128" rx="7" class="is-accent" style="--b:5"/>
+                </g>
+                <path d="M24 212.5h292" class="a-base"/>
+                <path d="m54 142 46-20 46 10 46-32 46-18 46-22" class="a-trend" pathLength="1"/>
+                <circle cx="284" cy="60" r="6.5" class="a-dot"/>
+              </svg></div><div class="cover__piece" style="--x:66%;--y:58%;--w:13%;--r:0deg"><svg class="art-svg" viewBox="0 0 64 64" focusable="false">
+                <circle cx="32" cy="32" r="29.5" class="a-paper"/>
+                <circle cx="32" cy="32" r="21" class="a-tint"/>
+                <path d="m22 33 7 7 14-15" class="a-line-teal a-thick"/>
+              </svg></div><div class="cover__piece" style="--x:8%;--y:11%;--w:12%;--r:-10deg"><svg class="art-svg" viewBox="0 0 80 80" focusable="false">
+                <circle cx="40" cy="40" r="37" class="a-teal a-outline"/>
+                <circle cx="29" cy="29" r="6.5" class="a-line-white"/><circle cx="51" cy="51" r="6.5" class="a-line-white"/><path d="M53 25 27 55" class="a-line-white"/>
+              </svg></div></div></div>
+          <div class="post__body">
+            <p class="post__meta"><span class="post__cat">Διοίκηση επιχείρησης</span><time datetime="2026-10-06">6 Οκτωβρίου 2026</time><span>13 λεπτά ανάγνωσης</span></p>
+            <h2 class="post__title"><a href="../blog/lorem-ipsum-4/">Ντουίς άουτε ιρούρε ντόλορ ιν ρεπρεχέντεριτ</a></h2>
+            <p class="post__excerpt">Φουγκιάτ φουγκιάτ νον βέλιτ σιτ ευ ίψουμ κονσεκτέτουρ εξερσιτάσιον κουίς ρεπρεχέντεριτ σουντ ιντ αλίκουιπ μόλιτ ελίτ.</p>
+            <span class="post__more" aria-hidden="true">Διαβάστε το άρθρο<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </div>
+        </article>
+        <article class="post" data-slug="lorem-ipsum-5" data-minutes="10" data-category="Φορολογικά" data-reveal>
+          <div class="post__cover cover cover--brand" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art"><div class="cover__piece" style="--x:29%;--y:13%;--w:26%;--r:-6deg"><svg class="art-svg" viewBox="0 0 150 224" focusable="false">
+                <path class="a-paper" d="M22 3h106a12 12 0 0 1 12 12v193l-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10V15A12 12 0 0 1 22 3z"/>
+                <circle cx="33" cy="32" r="13" class="a-teal"/>
+                <path d="m25.5 32.5 3-1.6 3.6 6.8 4.6-12.4h6" class="a-line-white"/>
+                <rect x="54" y="24" width="58" height="7" rx="3.5" class="a-ink"/>
+                <rect x="54" y="36" width="38" height="5.5" rx="2.75" class="a-mute"/>
+                <g class="a-rows">
+                  <rect x="22" y="62" width="62" height="6" rx="3"/><rect x="104" y="62" width="24" height="6" rx="3" class="is-dark"/>
+                  <rect x="22" y="82" width="54" height="6" rx="3"/><rect x="104" y="82" width="24" height="6" rx="3" class="is-dark"/>
+                  <rect x="22" y="102" width="66" height="6" rx="3"/><rect x="104" y="102" width="24" height="6" rx="3" class="is-dark"/>
+                  <rect x="22" y="122" width="46" height="6" rx="3"/><rect x="104" y="122" width="24" height="6" rx="3" class="is-dark"/>
+                </g>
+                <path d="M22 145h106" class="a-dash"/>
+                <rect x="22" y="160" width="44" height="8" rx="4" class="a-teal-dark"/>
+                <rect x="88" y="156" width="40" height="16" rx="8" class="a-teal"/>
+                <circle cx="108" cy="192" r="12.5" class="a-stamp"/>
+                <path d="m102 192 4 4 8-8" class="a-line-teal"/>
+              </svg></div><div class="cover__piece" style="--x:57%;--y:16%;--w:16%;--r:8deg"><svg class="art-svg" viewBox="0 0 80 80" focusable="false">
+                <circle cx="40" cy="40" r="37" class="a-teal a-outline"/>
+                <circle cx="29" cy="29" r="6.5" class="a-line-white"/><circle cx="51" cy="51" r="6.5" class="a-line-white"/><path d="M53 25 27 55" class="a-line-white"/>
+              </svg></div><div class="cover__piece" style="--x:52%;--y:52%;--w:30%;--r:0deg"><svg class="art-svg" viewBox="0 0 200 162" focusable="false">
+                <g class="a-coin"><path d="M16 128v14a46 14 0 0 0 92 0v-14"/><ellipse cx="62" cy="128" rx="46" ry="14"/><ellipse cx="62" cy="128" rx="33" ry="9" class="rim"/></g>
+                <g class="a-coin"><path d="M16 114v14a46 14 0 0 0 92 0v-14"/><ellipse cx="62" cy="114" rx="46" ry="14"/><ellipse cx="62" cy="114" rx="33" ry="9" class="rim"/></g>
+                <g class="a-coin"><path d="M16 100v14a46 14 0 0 0 92 0v-14"/><ellipse cx="62" cy="100" rx="46" ry="14"/><ellipse cx="62" cy="100" rx="33" ry="9" class="rim"/></g>
+                <g class="a-coin a-coin--top"><path d="M16 86v14a46 14 0 0 0 92 0V86"/><ellipse cx="62" cy="86" rx="46" ry="14"/><ellipse cx="62" cy="86" rx="33" ry="9" class="rim"/></g>
+                <circle cx="152" cy="86" r="40" class="a-coin-edge"/>
+                <circle cx="146" cy="82" r="40" class="a-paper"/>
+                <circle cx="146" cy="82" r="30" class="a-coin-face"/>
+                <text x="146" y="95" text-anchor="middle" class="a-euro">€</text>
+                <path d="m184 14 3 8 8 3-8 3-3 8-3-8-8-3 8-3z" class="a-spark"/>
+              </svg></div></div></div>
+          <div class="post__body">
+            <p class="post__meta"><span class="post__cat">Φορολογικά</span><time datetime="2026-09-29">29 Σεπτεμβρίου 2026</time><span>10 λεπτά ανάγνωσης</span></p>
+            <h2 class="post__title"><a href="../blog/lorem-ipsum-5/">Εξσεπτέουρ σιντ οκκαέκατ κουπιντάτατ νον προϊντέντ</a></h2>
+            <p class="post__excerpt">Κουπιντάτατ ινσιντίντουντ σουντ κουπιντάτατ βέλιτ ιντ ιντ λόρεμ οφίσια άμετ έσε ιντ σίλουμ ντόλορ βένιαμ μάγνα σιντ παριάτουρ σουντ.</p>
+            <span class="post__more" aria-hidden="true">Διαβάστε το άρθρο<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </div>
+        </article>
+        <article class="post" data-slug="lorem-ipsum-6" data-minutes="14" data-category="Λογιστική" data-reveal>
+          <div class="post__cover cover cover--soft" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art"><div class="cover__piece" style="--x:27%;--y:16%;--w:26%;--r:-8deg"><svg class="art-svg" viewBox="0 0 170 230" focusable="false">
+                <rect class="a-paper" x="1.5" y="1.5" width="167" height="227" rx="24"/>
+                <rect x="16" y="16" width="138" height="52" rx="12" class="a-screen"/>
+                <circle cx="29" cy="29" r="3" class="a-led"/>
+                <text x="141" y="52" text-anchor="end" class="a-digits">1.250,00</text>
+                <g class="a-keys">
+                  <rect x="16" y="82" width="33" height="28" rx="8"/><rect x="51" y="82" width="33" height="28" rx="8" class="k2"/><rect x="86" y="82" width="33" height="28" rx="8"/>
+                  <rect x="16" y="116" width="33" height="28" rx="8" class="k1"/><rect x="51" y="116" width="33" height="28" rx="8"/><rect x="86" y="116" width="33" height="28" rx="8" class="k3"/>
+                  <rect x="16" y="150" width="33" height="28" rx="8"/><rect x="51" y="150" width="33" height="28" rx="8" class="k4"/><rect x="86" y="150" width="33" height="28" rx="8"/>
+                  <rect x="16" y="184" width="68" height="28" rx="8"/><rect x="86" y="184" width="33" height="28" rx="8"/>
+                  <rect x="121" y="82" width="33" height="28" rx="8" class="is-op"/><rect x="121" y="116" width="33" height="28" rx="8" class="is-op"/><rect x="121" y="150" width="33" height="28" rx="8" class="is-op"/>
+                  <rect x="121" y="184" width="33" height="28" rx="8" class="is-eq"/>
+                </g>
+                <g class="a-glyphs">
+                  <text x="32.5" y="101">7</text><text x="67.5" y="101">8</text><text x="102.5" y="101">9</text>
+                  <text x="32.5" y="135">4</text><text x="67.5" y="135">5</text><text x="102.5" y="135">6</text>
+                  <text x="32.5" y="169">1</text><text x="67.5" y="169">2</text><text x="102.5" y="169">3</text>
+                  <text x="50" y="203">0</text><text x="102.5" y="203">,</text>
+                </g>
+                <path d="M132 96h11M137.5 124v12M131.5 130h12M132.5 159l10 10M142.5 159l-10 10" class="a-op"/>
+                <path d="M131 195h13M131 201h13" class="a-line-white"/>
+              </svg></div><div class="cover__piece" style="--x:49%;--y:44%;--w:33%;--r:0deg"><svg class="art-svg" viewBox="0 0 200 162" focusable="false">
+                <g class="a-coin"><path d="M16 128v14a46 14 0 0 0 92 0v-14"/><ellipse cx="62" cy="128" rx="46" ry="14"/><ellipse cx="62" cy="128" rx="33" ry="9" class="rim"/></g>
+                <g class="a-coin"><path d="M16 114v14a46 14 0 0 0 92 0v-14"/><ellipse cx="62" cy="114" rx="46" ry="14"/><ellipse cx="62" cy="114" rx="33" ry="9" class="rim"/></g>
+                <g class="a-coin"><path d="M16 100v14a46 14 0 0 0 92 0v-14"/><ellipse cx="62" cy="100" rx="46" ry="14"/><ellipse cx="62" cy="100" rx="33" ry="9" class="rim"/></g>
+                <g class="a-coin a-coin--top"><path d="M16 86v14a46 14 0 0 0 92 0V86"/><ellipse cx="62" cy="86" rx="46" ry="14"/><ellipse cx="62" cy="86" rx="33" ry="9" class="rim"/></g>
+                <circle cx="152" cy="86" r="40" class="a-coin-edge"/>
+                <circle cx="146" cy="82" r="40" class="a-paper"/>
+                <circle cx="146" cy="82" r="30" class="a-coin-face"/>
+                <text x="146" y="95" text-anchor="middle" class="a-euro">€</text>
+                <path d="m184 14 3 8 8 3-8 3-3 8-3-8-8-3 8-3z" class="a-spark"/>
+              </svg></div><div class="cover__piece" style="--x:62%;--y:17%;--w:12%;--r:0deg"><svg class="art-svg" viewBox="0 0 64 64" focusable="false">
+                <circle cx="32" cy="32" r="29.5" class="a-paper"/>
+                <circle cx="32" cy="32" r="21" class="a-tint"/>
+                <path d="m22 33 7 7 14-15" class="a-line-teal a-thick"/>
+              </svg></div></div></div>
+          <div class="post__body">
+            <p class="post__meta"><span class="post__cat">Λογιστική</span><time datetime="2026-09-22">22 Σεπτεμβρίου 2026</time><span>14 λεπτά ανάγνωσης</span></p>
+            <h2 class="post__title"><a href="../blog/lorem-ipsum-6/">Σουντ ιν κούλπα κουί οφίσια ντεσερούντ μόλιτ</a></h2>
+            <p class="post__excerpt">Ινσιντίντουντ βένιαμ κονσεκτέτουρ κουίς αλίκουα οφίσια σίλουμ κόμοντο κουίς ρεπρεχέντεριτ τέμπορ ντεσερούντ βένιαμ ίψουμ αντιπίσκινγκ ετ νόστρουντ σουντ.</p>
+            <span class="post__more" aria-hidden="true">Διαβάστε το άρθρο<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </div>
+        </article>
+        <article class="post" data-slug="lorem-ipsum-7" data-minutes="8" data-category="Διοίκηση επιχείρησης" data-reveal>
+          <div class="post__cover cover cover--sand" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art"><div class="cover__piece" style="--x:15%;--y:19%;--w:56%;--r:-2deg"><svg class="art-svg" viewBox="0 0 340 250" focusable="false">
+                <rect class="a-paper" x="1.5" y="1.5" width="337" height="247" rx="22"/>
+                <circle cx="32" cy="34" r="11" class="a-tint"/>
+                <path d="m27 34.5 3.5 3.5 6.5-7" class="a-line-teal"/>
+                <rect x="52" y="26" width="78" height="8" rx="4" class="a-ink"/>
+                <rect x="52" y="39" width="48" height="6" rx="3" class="a-mute"/>
+                <rect x="208" y="21" width="64" height="27" rx="13.5" class="a-badge"/>
+                <path d="m224 40 7-7 5 5 10-10M241 28h5.5v5.5" class="a-line-teal"/>
+                <path d="M26 86h288M26 128h288M26 170h288" class="a-grid"/>
+                <g class="a-bars">
+                  <rect x="40" y="166" width="28" height="46" rx="7" style="--b:0"/>
+                  <rect x="86" y="146" width="28" height="66" rx="7" style="--b:1"/>
+                  <rect x="132" y="156" width="28" height="56" rx="7" style="--b:2"/>
+                  <rect x="178" y="124" width="28" height="88" rx="7" style="--b:3"/>
+                  <rect x="224" y="104" width="28" height="108" rx="7" class="is-accent" style="--b:4"/>
+                  <rect x="270" y="84" width="28" height="128" rx="7" class="is-accent" style="--b:5"/>
+                </g>
+                <path d="M24 212.5h292" class="a-base"/>
+                <path d="m54 142 46-20 46 10 46-32 46-18 46-22" class="a-trend" pathLength="1"/>
+                <circle cx="284" cy="60" r="6.5" class="a-dot"/>
+              </svg></div><div class="cover__piece" style="--x:66%;--y:58%;--w:13%;--r:0deg"><svg class="art-svg" viewBox="0 0 64 64" focusable="false">
+                <circle cx="32" cy="32" r="29.5" class="a-paper"/>
+                <circle cx="32" cy="32" r="21" class="a-tint"/>
+                <path d="m22 33 7 7 14-15" class="a-line-teal a-thick"/>
+              </svg></div><div class="cover__piece" style="--x:8%;--y:11%;--w:12%;--r:-10deg"><svg class="art-svg" viewBox="0 0 80 80" focusable="false">
+                <circle cx="40" cy="40" r="37" class="a-teal a-outline"/>
+                <circle cx="29" cy="29" r="6.5" class="a-line-white"/><circle cx="51" cy="51" r="6.5" class="a-line-white"/><path d="M53 25 27 55" class="a-line-white"/>
+              </svg></div></div></div>
+          <div class="post__body">
+            <p class="post__meta"><span class="post__cat">Διοίκηση επιχείρησης</span><time datetime="2026-09-15">15 Σεπτεμβρίου 2026</time><span>8 λεπτά ανάγνωσης</span></p>
+            <h2 class="post__title"><a href="../blog/lorem-ipsum-7/">Νούλα παριάτουρ ευ φουγκιάτ βέλιτ έσε σίλουμ</a></h2>
+            <p class="post__excerpt">Εστ σουντ μόλιτ νον λαμπόρις παριάτουρ ντο άμετ εξερσιτάσιον εξ εϊούσμοντ άμετ αντ ινσιντίντουντ αντ.</p>
+            <span class="post__more" aria-hidden="true">Διαβάστε το άρθρο<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </div>
+        </article>
+        <article class="post" data-slug="lorem-ipsum-8" data-minutes="10" data-category="Έναρξη επιχείρησης" data-reveal>
+          <div class="post__cover cover cover--deep" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art"><div class="cover__piece" style="--x:44%;--y:11%;--w:25%;--r:7deg"><svg class="art-svg" viewBox="0 0 150 224" focusable="false">
+                <path class="a-paper" d="M22 3h106a12 12 0 0 1 12 12v193l-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10V15A12 12 0 0 1 22 3z"/>
+                <circle cx="33" cy="32" r="13" class="a-teal"/>
+                <path d="m25.5 32.5 3-1.6 3.6 6.8 4.6-12.4h6" class="a-line-white"/>
+                <rect x="54" y="24" width="58" height="7" rx="3.5" class="a-ink"/>
+                <rect x="54" y="36" width="38" height="5.5" rx="2.75" class="a-mute"/>
+                <g class="a-rows">
+                  <rect x="22" y="62" width="62" height="6" rx="3"/><rect x="104" y="62" width="24" height="6" rx="3" class="is-dark"/>
+                  <rect x="22" y="82" width="54" height="6" rx="3"/><rect x="104" y="82" width="24" height="6" rx="3" class="is-dark"/>
+                  <rect x="22" y="102" width="66" height="6" rx="3"/><rect x="104" y="102" width="24" height="6" rx="3" class="is-dark"/>
+                  <rect x="22" y="122" width="46" height="6" rx="3"/><rect x="104" y="122" width="24" height="6" rx="3" class="is-dark"/>
+                </g>
+                <path d="M22 145h106" class="a-dash"/>
+                <rect x="22" y="160" width="44" height="8" rx="4" class="a-teal-dark"/>
+                <rect x="88" y="156" width="40" height="16" rx="8" class="a-teal"/>
+                <circle cx="108" cy="192" r="12.5" class="a-stamp"/>
+                <path d="m102 192 4 4 8-8" class="a-line-teal"/>
+              </svg></div><div class="cover__piece" style="--x:11%;--y:34%;--w:44%;--r:-3deg"><svg class="art-svg" viewBox="0 0 340 250" focusable="false">
+                <rect class="a-paper" x="1.5" y="1.5" width="337" height="247" rx="22"/>
+                <circle cx="32" cy="34" r="11" class="a-tint"/>
+                <path d="m27 34.5 3.5 3.5 6.5-7" class="a-line-teal"/>
+                <rect x="52" y="26" width="78" height="8" rx="4" class="a-ink"/>
+                <rect x="52" y="39" width="48" height="6" rx="3" class="a-mute"/>
+                <rect x="208" y="21" width="64" height="27" rx="13.5" class="a-badge"/>
+                <path d="m224 40 7-7 5 5 10-10M241 28h5.5v5.5" class="a-line-teal"/>
+                <path d="M26 86h288M26 128h288M26 170h288" class="a-grid"/>
+                <g class="a-bars">
+                  <rect x="40" y="166" width="28" height="46" rx="7" style="--b:0"/>
+                  <rect x="86" y="146" width="28" height="66" rx="7" style="--b:1"/>
+                  <rect x="132" y="156" width="28" height="56" rx="7" style="--b:2"/>
+                  <rect x="178" y="124" width="28" height="88" rx="7" style="--b:3"/>
+                  <rect x="224" y="104" width="28" height="108" rx="7" class="is-accent" style="--b:4"/>
+                  <rect x="270" y="84" width="28" height="128" rx="7" class="is-accent" style="--b:5"/>
+                </g>
+                <path d="M24 212.5h292" class="a-base"/>
+                <path d="m54 142 46-20 46 10 46-32 46-18 46-22" class="a-trend" pathLength="1"/>
+                <circle cx="284" cy="60" r="6.5" class="a-dot"/>
+              </svg></div><div class="cover__piece" style="--x:62%;--y:60%;--w:14%;--r:0deg"><svg class="art-svg" viewBox="0 0 64 64" focusable="false">
+                <circle cx="32" cy="32" r="29.5" class="a-paper"/>
+                <circle cx="32" cy="32" r="21" class="a-tint"/>
+                <path d="m22 33 7 7 14-15" class="a-line-teal a-thick"/>
+              </svg></div></div></div>
+          <div class="post__body">
+            <p class="post__meta"><span class="post__cat">Έναρξη επιχείρησης</span><time datetime="2026-09-08">8 Σεπτεμβρίου 2026</time><span>10 λεπτά ανάγνωσης</span></p>
+            <h2 class="post__title"><a href="../blog/lorem-ipsum-8/">Ένιμ αντ μίνιμ εξερσιτάσιον ουλάμκο λαμπόρις</a></h2>
+            <p class="post__excerpt">Νόστρουντ έσε σίλουμ ντεσερούντ εξσεπτέουρ αλίκουα σιντ ουτ κονσεκτέτουρ σιτ ίψουμ νούλα οκκαέκατ εξ.</p>
+            <span class="post__more" aria-hidden="true">Διαβάστε το άρθρο<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </div>
+        </article>
         </div>
+        <p class="posts__none" hidden>Δεν βρέθηκαν άρθρα. Δοκιμάστε άλλη λέξη ή κατηγορία.</p>
       </div>
     </section>
   </main>

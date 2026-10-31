@@ -11,60 +11,77 @@ assets/img/logo.svg       HD vector logo (header and footer; same paths as the i
 assets/img/logo.png       Original 404×108 logo, kept for the structured data
 assets/img/favicon.svg    √ mark from the logo
 contact.php               Optional mail handler for the contact form
-content/blog/             The articles, one Markdown file each (edit these)
+database/articles.db      The articles, in their own SQLite database (never uploaded)
+database/article-template.md  The format of an article file
 blog/                     Generated article pages (do not edit)
 robots.txt, sitemap.xml   sitemap.xml is generated with the blog
-tools/build-blog.mjs      Builds the blog from content/blog
-tools/serve.mjs           Local preview server and writing page (development only)
-tools/writer/             The writing page at /write/ (never uploaded)
+tools/articles.mjs        Adds, changes and removes articles in the database
+tools/build-blog.mjs      Builds the blog from the database
+tools/serve.mjs           Local preview server (development only)
 ```
 
 ## Preview locally
 
-Requires Node.js 18 or later; no packages are installed.
+Requires Node.js 22.13 or later, for its built-in SQLite; no packages are installed.
 
 ```bash
 node tools/serve.mjs
 ```
 
-Then open http://localhost:4173. The writing page is at http://localhost:4173/write/. While the server runs, saving an article rebuilds the blog, so a browser refresh shows the change.
+Then open http://localhost:4173.
 
-The server answers contact form submissions with an error, so in preview the form correctly reports that the message was not sent. It listens on this computer only, because the writing page can change files.
+The server answers contact form submissions with an error, so in preview the form correctly reports that the message was not sent. It listens on this computer only.
 
 ## Deploy
 
-Upload `index.html`, `assets/`, `blog/`, `contact.php`, `robots.txt` and `sitemap.xml` to the web root. Do not upload `content/`, `tools/`, `.claude/` or this README. Back up the current WordPress site before replacing it, and serve the site over HTTPS.
+Upload `index.html`, `assets/`, `blog/`, `contact.php`, `robots.txt` and `sitemap.xml` to the web root. Do not upload `database/`, `tools/`, `.claude/` or this README. Back up the current WordPress site before replacing it, and serve the site over HTTPS.
 
-## Writing articles
+## Articles
 
-Each article is one Markdown text file in `content/blog/`. The build turns these into real pages in `blog/`, fills the «Άρθρα» section on the homepage with the latest four, and updates `sitemap.xml`. You can write them in the browser or by hand.
+The articles live in `database/articles.db`, a SQLite database kept apart from the site's code. Visitors never reach it: the build turns it into real pages in `blog/`, fills the «Άρθρα» section on the homepage with the latest four, and updates `sitemap.xml`. Any SQLite viewer can open the file, such as DB Browser for SQLite.
 
-### On the writing page
+### Adding an article
 
-Run `node tools/serve.mjs` and open http://localhost:4173/write/. Every preview page also has a floating shortcut: «Γράψτε άρθρο», or «Επεξεργασία άρθρου» on an article. Neither the page nor the shortcut is part of the published site.
+Ask Claude in this project, with the text or the topic, and say whether it should go on the site or stay a draft. Claude saves it in the database and rebuilds the blog, so it appears in the preview straight away.
 
-The sheet looks like the finished article, with the same cover, headings, lists and quotes. The left column lists your drafts and published articles, and the right column holds the category, date, address and cover.
+To put new or changed articles online, upload `blog/`, `index.html`, `sitemap.xml` and, if there are new photos, `assets/img/blog/`. The database itself stays on this computer and in the private GitHub repository.
 
-- **Saving.** «Αποθήκευση πρόχειρου» or Ctrl+S saves a draft. After that, drafts save themselves a few seconds after you stop typing. A published article changes only when you press «Ενημέρωση άρθρου».
-- **Publishing.** «Δημοσίευση» checks that the title, summary, text and category are filled in, builds the page, and takes you to the finished article.
-- **Going live.** Publishing updates the files on this computer. To put the article online, upload `blog/`, `index.html`, `sitemap.xml` and, if you added photos, `assets/img/blog/`.
-- **Address.** It is created from the title in Latin letters, and stays fixed after the first save so links keep working.
-- **Images.** JPG, PNG or WebP up to 8 MB, by the toolbar button, by dragging onto the page, or by pasting. They are saved in `assets/img/blog/` at their full size, so shrink large photos first. Removing an image from an article leaves its file in that folder.
-- **Pasting text.** Paragraphs are kept, but formatting from Word or a web page is not, so the article always matches the site.
-- **Deleting.** The article leaves the blog, but its text stays in `content/blog/` as `_deleted-<address>-<code>.md`. Rename the file back to `<address>.md` to restore it.
+### The commands
 
-### By hand
+These are what Claude runs, and they work by hand too:
 
-1. Copy `content/blog/_template.md` and rename the copy. The file name becomes the address, so use Latin lowercase letters, numbers and hyphens: `nees-ypochreoseis.md` becomes `/blog/nees-ypochreoseis/`.
-2. Fill in the details at the top of the file and write the article below them.
-3. Build the blog. If `node tools/serve.mjs` is running, this happens by itself when you save; otherwise run the command below.
-4. Upload `blog/`, `index.html` and `sitemap.xml`.
+```bash
+node tools/articles.mjs list
+```
+
+```bash
+node tools/articles.mjs save nees-ypochreoseis.md
+```
+
+```bash
+node tools/articles.mjs show nees-ypochreoseis nees-ypochreoseis.md
+```
+
+```bash
+node tools/articles.mjs remove nees-ypochreoseis
+```
+
+```bash
+node tools/articles.mjs restore nees-ypochreoseis
+```
+
+- **`list`** shows every article with its date, status and address.
+- **`save`** adds an article from a text file, or replaces the one at the same address. Copy `database/article-template.md` to start one. The file name becomes the address, so use Latin lowercase letters, numbers and hyphens: `nees-ypochreoseis.md` becomes `/blog/nees-ypochreoseis/`. Keep an address once it is published, so links keep working.
+- **`show`** writes an article back to a file for editing; `save` then replaces it.
+- **`remove`** takes an article off the site but keeps it in the database, and `restore` brings it back. `"lorem-ipsum-*"` matches several at once.
+
+`save`, `remove` and `restore` rebuild the blog. After changing `index.html` or the build script, rebuild it yourself:
 
 ```bash
 node tools/build-blog.mjs
 ```
 
-The details block at the top of an article:
+The details block at the top of an article file:
 
 | Detail | Needed | Meaning |
 | --- | --- | --- |
@@ -79,13 +96,24 @@ The details block at the top of an article:
 
 In the text you can use `## Heading`, `### Subheading`, `**bold**`, `*italic*`, `***both***`, `[a link](https://example.gr)`, `- lists`, `1. numbered lists`, `> a highlighted quote`, `---` for a divider and `![description](/assets/img/blog/photo.jpg)` for an image. Links within the site start with `/`, as in `/#epikoinonia`.
 
-If an article has a problem, the build says which file and what to fix, and the existing pages stay as they were.
+If an article has a problem, `save` says what to fix and changes nothing.
 
-Edit the article files, never `blog/` or the block between the `blog:latest` comments in `index.html`: those are overwritten on every build. The header, footer, fonts, icons and cover art come from `index.html` at build time, so run the build once after changing them. Cover colours per category, and the headings of the blog pages, are in `tools/build-blog.mjs`.
+Change the articles in the database, never in `blog/` or the block between the `blog:latest` comments in `index.html`: those are overwritten on every build. The header, footer, fonts, icons and cover art come from `index.html` at build time. Cover colours per category, and the headings of the blog pages, are in `tools/build-blog.mjs`.
 
-### Opening an article
+### How an article looks
 
-In browsers that support cross-document view transitions (Chromium-based browsers and recent Safari), the clicked card's cover grows into the article's banner. Other browsers, and visitors who prefer reduced motion, simply get the page.
+Each article opens like a magazine: a full cover in its category's colour, with the title under the √ from the logo. On roomy screens the cover stays in place and the text slides over it on a sheet of paper. The text is set in Literata, a typeface made for long reading, with a large first letter, numbered sections, quotations under a small √, wide images, and a √ marking the end of the article. A very long title gets a smaller size by itself.
+
+In browsers that support cross-document view transitions (Chromium-based browsers and recent Safari), the clicked card's cover grows into the article's cover while the sheet rises. Other browsers, and visitors who prefer reduced motion, simply get the page.
+
+## Reading articles
+
+The «Άρθρα» pages double as the site's reading room, so there is no second copy of the articles.
+
+- **On `blog/`:** search as you type (accents and capitals don't matter), filter by category, and a «Συνεχίστε την ανάγνωση» row for unfinished articles. Finished ones show «Διαβάστηκε».
+- **On each article:** the pill at the bottom right shows progress and the minutes left, and its «Αα» button opens the reading settings: text size, Light, Sepia or Night theme, and a focus mode that leaves only the title and the text (Escape closes it). Returning to an unfinished article offers «Συνέχεια από το 42%». The header steps aside while scrolling down, and the end of each article links to the previous and next one.
+
+The chosen theme, text size and progress stay in the visitor's own browser (`localStorage`). Nothing is sent anywhere, and everything still reads normally without JavaScript or stored data. Printing an article, or saving it as a PDF, gives clean pages with only the title and the text.
 
 ## Contact form
 
@@ -134,13 +162,19 @@ git push
 
 ## Fonts
 
-Commissioner (variable, Greek and Latin) loads from Google Fonts. For GDPR, consider self-hosting it: download the WOFF2 files (for example via google-webfonts-helper), put them in `assets/fonts/`, replace the Google Fonts `<link>` tags with `@font-face` rules, and remove the two `preconnect` links.
+Commissioner and, on article pages, Literata (both variable, Greek and Latin) load from Google Fonts. For GDPR, consider self-hosting them: download the WOFF2 files (for example via google-webfonts-helper), put them in `assets/fonts/`, replace the Google Fonts `<link>` tags with `@font-face` rules, and remove the two `preconnect` links. The Literata part of the link is `READING_FONT` in `tools/build-blog.mjs`.
 
 ## Content
 
 All copy is rewritten from the current analiseto.gr pages (Η Εταιρία, Υπηρεσίες, Καριέρα, Επικοινωνία) and the home page description. No credentials, testimonials, client logos, statistics or prices were added. The services are grouped into three stages (start-up, day-to-day operation, analysis and growth) for presentation only. The two commitments in the original list (support and flexibility; confidentiality) appear under «Οι αρχές μας».
 
 ### Not available on the current site: please confirm or supply
+
+- **The eight placeholder articles.** The `lorem-ipsum-*` articles are filler text in Greek letters, added to fill the reading pages. They contain no real information and must not go live. Remove them before launch:
+
+  ```bash
+  node tools/articles.mjs remove "lorem-ipsum-*"
+  ```
 
 - **The four sample articles.** They were written for this site, not taken from the firm, to show the blog with real content. They contain general guidance only, with no rates, deadlines or legal specifics. Have the accountant review or replace them before launch, and set their real dates.
 - **Opening hours.** None are published, so none are shown.
