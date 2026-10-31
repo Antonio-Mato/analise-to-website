@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <link rel="canonical" href="{{url}}">
+  <meta name="theme-color" content="{{themeColor}}">
+  <meta name="format-detection" content="telephone=no">
+  <meta property="og:type" content="{{type}}">
+  <meta property="og:locale" content="el_GR">
+  <meta property="og:site_name" content="{{brand}}">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:url" content="{{url}}">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="{{root}}assets/img/favicon.svg" type="image/svg+xml">
+  <script src="{{root}}assets/js/head.js"></script>
+  {{fonts}}
+  <link rel="stylesheet" href="{{root}}assets/css/site.css">
+  <link rel="stylesheet" href="{{root}}assets/css/cards.css">
+  <link rel="stylesheet" href="{{root}}assets/css/{{pageFiles}}.css">
+  <script src="{{root}}assets/js/site.js" defer></script>
+  <script src="{{root}}assets/js/cards.js" defer></script>
+  <script src="{{root}}assets/js/{{pageFiles}}.js" defer></script>
+  <script type="application/ld+json">{{schema}}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Μετάβαση στο περιεχόμενο</a>
+  {{header}}
+  <main id="main" tabindex="-1">
+{{main}}
+  </main>
+  {{footer}}
+  {{sprite}}
+</body>
+</html>

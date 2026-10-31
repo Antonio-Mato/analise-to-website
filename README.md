@@ -3,10 +3,22 @@
 A responsive website with a blog for the accounting and tax firm **ΑΜ Ανάλυσέ το ΙΚΕ** (analiseto.gr). It is plain HTML, CSS and JavaScript, with no framework or third-party script. A small script with no dependencies generates the blog pages. The homepage is about 45 KB gzipped, plus the web font.
 
 ```
-index.html               Page content, Greek metadata, structured data, intro guard
-assets/css/styles.css     Design tokens, layout, animation
+index.html               The main page: content, Greek metadata, structured data
+assets/css/site.css       Every page: design tokens, header, footer, reveals
+assets/css/cards.css      Article cards and covers
+assets/css/home.css       Main page sections
+assets/css/blog.css       Article list
+assets/css/article.css    The format of every article
+assets/js/intro-guard.js  Main page: decides before first paint if the intro plays
+assets/js/head.js         Blog pages: runs before first paint
 assets/js/logo-intro.js   Opening animation component (adapted, see below)
-assets/js/main.js         Menu, scroll effects, contact form
+assets/js/site.js         Every page: helpers, menu, reveals on scroll
+assets/js/cards.js        Article cards
+assets/js/home.js         Main page: hero, steps, service links
+assets/js/contact.js      Contact form
+assets/js/blog.js         Article list: search, filters
+assets/js/article.js      Every article: the ArticleReader class
+assets/img/art/           Illustrations used in the hero and on the covers
 assets/img/logo.svg       HD vector logo (header and footer; same paths as the intro)
 assets/img/logo.png       Original 404×108 logo, kept for the structured data
 assets/img/favicon.svg    √ mark from the logo
@@ -14,10 +26,14 @@ assets/img/careers-interview.svg  Illustration in the careers section
 contact.php               Optional mail handler for the contact form
 database/articles.db      The articles, in their own SQLite database (never uploaded)
 database/article-template.md  The format of an article file
-blog/                     Generated article pages (do not edit)
+blog/                     Generated pages, one .html file per article (do not edit)
+templates/                The one layout for all articles, cards and blog pages
 robots.txt, sitemap.xml   sitemap.xml is generated with the blog
 tools/articles.mjs        Adds, changes and removes articles in the database
+tools/article-page.mjs    The ArticlePage class: makes every article page
 tools/build-blog.mjs      Builds the blog from the database
+tools/site-parts.mjs      Parts shared by the generated pages
+tools/markdown.mjs        Turns article text into HTML
 tools/serve.mjs           Local preview server (development only)
 ```
 
@@ -29,13 +45,13 @@ Requires Node.js 22.13 or later, for its built-in SQLite; no packages are instal
 node tools/serve.mjs
 ```
 
-Then open http://localhost:4173.
+Then open http://localhost:4173. Double-clicking `index.html` in the folder also works: every page and article opens, and only the contact form needs a real server.
 
 The server answers contact form submissions with an error, so in preview the form correctly reports that the message was not sent. It listens on this computer only.
 
 ## Deploy
 
-Upload `index.html`, `assets/`, `blog/`, `contact.php`, `robots.txt` and `sitemap.xml` to the web root. Do not upload `database/`, `tools/`, `.claude/` or this README. Back up the current WordPress site before replacing it, and serve the site over HTTPS.
+Upload `index.html`, `assets/`, `blog/`, `contact.php`, `robots.txt` and `sitemap.xml` to the web root. Do not upload `database/`, `templates/`, `tools/`, `.claude/` or this README. Back up the current WordPress site before replacing it, and serve the site over HTTPS.
 
 ## Articles
 
@@ -72,9 +88,9 @@ node tools/articles.mjs restore nees-ypochreoseis
 ```
 
 - **`list`** shows every article with its date, status and address.
-- **`save`** adds an article from a text file, or replaces the one at the same address. Copy `database/article-template.md` to start one. The file name becomes the address, so use Latin lowercase letters, numbers and hyphens: `nees-ypochreoseis.md` becomes `/blog/nees-ypochreoseis/`. Keep an address once it is published, so links keep working.
+- **`save`** adds an article from a text file, or replaces the one at the same address. Copy `database/article-template.md` to start one. The file name becomes the address, so use Latin lowercase letters, numbers and hyphens: `nees-ypochreoseis.md` becomes `/blog/nees-ypochreoseis.html`. Keep an address once it is published, so links keep working.
 - **`show`** writes an article back to a file for editing; `save` then replaces it.
-- **`remove`** takes an article off the site but keeps it in the database, and `restore` brings it back. `"lorem-ipsum-*"` matches several at once.
+- **`remove`** takes an article off the site but keeps it in the database, and `restore` brings it back. A `*` matches several at once, as in `"old-*"`.
 
 `save`, `remove` and `restore` rebuild the blog. After changing `index.html` or the build script, rebuild it yourself:
 
@@ -99,11 +115,13 @@ In the text you can use `## Heading`, `### Subheading`, `**bold**`, `*italic*`, 
 
 If an article has a problem, `save` says what to fix and changes nothing.
 
-Change the articles in the database, never in `blog/` or the block between the `blog:latest` comments in `index.html`: those are overwritten on every build. The header, footer, fonts, icons and cover art come from `index.html` at build time. Cover colours per category, and the headings of the blog pages, are in `tools/build-blog.mjs`.
+Change the articles in the database, never in `blog/` or the block between the `blog:latest` comments in `index.html`: those are overwritten on every build. The header, footer, fonts, icons and cover art come from `index.html` at build time. Card colours per category are in `tools/site-parts.mjs`, and the wording of the blog pages is in `templates/`.
 
 ### How an article looks
 
-Each article opens like a magazine: a full cover in its category's colour, with the title under the √ from the logo. On roomy screens the cover stays in place and the text slides over it on a sheet of paper. The text is set in Literata, a typeface made for long reading, with a large first letter, numbered sections, quotations under a small √, wide images, and a √ marking the end of the article. A very long title gets a smaller size by itself.
+All articles share one format: `templates/article.html`, the `ArticlePage` class in `tools/article-page.mjs`, `assets/css/article.css` and the `ArticleReader` class in `assets/js/article.js`. Change those files and every article changes with them.
+
+Each article opens like a magazine: the same dark teal cover, with the title under the √ from the logo. On roomy screens the cover stays in place and the text slides over it on a sheet of paper. The text has a large first letter, numbered sections, quotations under a small √, wide images, and a √ marking the end of the article. A very long title gets a smaller size by itself.
 
 In browsers that support cross-document view transitions (Chromium-based browsers and recent Safari), the clicked card's cover grows into the article's cover while the sheet rises. Other browsers, and visitors who prefer reduced motion, simply get the page.
 
@@ -112,9 +130,9 @@ In browsers that support cross-document view transitions (Chromium-based browser
 The «Άρθρα» pages double as the site's reading room, so there is no second copy of the articles.
 
 - **On `blog/`:** search as you type (accents and capitals don't matter), filter by category, and a «Συνεχίστε την ανάγνωση» row for unfinished articles. Finished ones show «Διαβάστηκε».
-- **On each article:** the pill at the bottom right shows progress and the minutes left, and its «Αα» button opens the reading settings: text size, Light, Sepia or Night theme, and a focus mode that leaves only the title and the text (Escape closes it). Returning to an unfinished article offers «Συνέχεια από το 42%». The header steps aside while scrolling down, and the end of each article links to the previous and next one.
+- **On each article:** the pill at the bottom right shows progress and the minutes left, and its «Αα» button opens the reading settings: text size, and a focus mode that leaves only the title and the text (Escape closes it). Returning to an unfinished article offers «Συνέχεια από το 42%». The header steps aside while scrolling down, and the end of each article links to the previous and next one.
 
-The chosen theme, text size and progress stay in the visitor's own browser (`localStorage`). Nothing is sent anywhere, and everything still reads normally without JavaScript or stored data. Printing an article, or saving it as a PDF, gives clean pages with only the title and the text.
+The chosen text size and progress stay in the visitor's own browser (`localStorage`). Nothing is sent anywhere, and everything still reads normally without JavaScript or stored data. Printing an article, or saving it as a PDF, gives clean pages with only the title and the text.
 
 ## Contact form
 
@@ -126,7 +144,7 @@ The form validates in the browser and posts to `contact.php`. It shows success o
 2. Send a test message from the live site and confirm it arrives. PHP was not installed on the machine used to build this site, so the handler has not been run yet.
 3. If `mail()` delivery is unreliable on the host, switch `send_message()` to SMTP, for example with PHPMailer.
 
-To use a form service such as Formspree instead, change the form's `action` attribute to the service's endpoint. The service must return JSON with `"ok": true` when the request has `Accept: application/json`, or you will need to adjust the check in `main.js`.
+To use a form service such as Formspree instead, change the form's `action` attribute to the service's endpoint. The service must return JSON with `"ok": true` when the request has `Accept: application/json`, or you will need to adjust the check in `assets/js/contact.js`.
 
 The form has a hidden honeypot field against basic spam. Add rate limiting or a CAPTCHA if spam becomes a problem.
 
@@ -163,19 +181,15 @@ git push
 
 ## Fonts
 
-Commissioner and, on article pages, Literata (both variable, Greek and Latin) load from Google Fonts. For GDPR, consider self-hosting them: download the WOFF2 files (for example via google-webfonts-helper), put them in `assets/fonts/`, replace the Google Fonts `<link>` tags with `@font-face` rules, and remove the two `preconnect` links. The Literata part of the link is `READING_FONT` in `tools/build-blog.mjs`.
+The whole site uses one font: Commissioner (variable, Greek and Latin), loaded from Google Fonts. Keep it that way: add no second font, and use only characters Commissioner contains, because a missing one is drawn from a different font. The numbers inside the illustrations in `assets/img/art/` are outlines cut from Commissioner, because an SVG shown as an image can't load a web font.
+
+For GDPR, consider self-hosting it: download the WOFF2 files (for example via google-webfonts-helper), put them in `assets/fonts/`, replace the Google Fonts `<link>` tags with `@font-face` rules, and remove the two `preconnect` links.
 
 ## Content
 
 All copy is rewritten from the current analiseto.gr pages (Η Εταιρία, Υπηρεσίες, Καριέρα, Επικοινωνία) and the home page description. No credentials, testimonials, client logos, statistics or prices were added. The services are grouped into three stages (start-up, day-to-day operation, analysis and growth) for presentation only. The two commitments in the original list (support and flexibility; confidentiality) appear in the four cards under «Η εταιρεία», whose points all come from the site's own text.
 
 ### Not available on the current site: please confirm or supply
-
-- **The eight placeholder articles.** The `lorem-ipsum-*` articles are filler text in Greek letters, added to fill the reading pages. They contain no real information and must not go live. Remove them before launch:
-
-  ```bash
-  node tools/articles.mjs remove "lorem-ipsum-*"
-  ```
 
 - **The four sample articles.** They were written for this site, not taken from the firm, to show the blog with real content. They contain general guidance only, with no rates, deadlines or legal specifics. Have the accountant review or replace them before launch, and set their real dates.
 - **Opening hours.** None are published, so none are shown.

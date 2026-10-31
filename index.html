@@ -17,57 +17,19 @@
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 
-  <script>
-    /* Opening-sequence guard. Runs before first paint so the page never flashes
-       beneath the intro. The intro plays on every direct load and refresh, but
-       not when arriving from another page of this site or going back to it, and
-       never with reduced motion. If the component cannot run, the page is
-       revealed at once. */
-    (function (d, w) {
-      var html = d.documentElement, reduce = false, internal = false, done = false;
-      html.classList.add('js');
-      try { reduce = w.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-      try {
-        var nav = w.performance.getEntriesByType('navigation')[0];
-        internal = nav.type === 'back_forward' || (nav.type === 'navigate' && d.referrer.indexOf(w.location.origin + '/') === 0);
-      } catch (e) {}
-      if (reduce || internal || !('customElements' in w) || !('animate' in Element.prototype)) return;
-      html.classList.add('intro-pending');
-
-      function settle(instant) {
-        if (done) return;
-        done = true;
-        html.classList.add(instant ? 'intro-instant' : 'intro-reveal');
-        html.classList.remove('intro-pending', 'intro-docking');
-        setTimeout(function () { html.classList.remove('intro-instant', 'intro-reveal'); }, instant ? 60 : 2600);
-      }
-      function abort() {
-        if (done) return;
-        var el = d.querySelector('logo-intro');
-        try { if (el && el.finish) el.finish(); } catch (e) {}
-        if (done) return;
-        if (el) el.remove();
-        settle(true);
-      }
-      d.addEventListener('intro-dock', function () { html.classList.add('intro-docking'); });
-      d.addEventListener('intro-docked', function () { settle(false); });
-      d.addEventListener('intro-complete', function (e) { settle(!!(e.detail && e.detail.skipped)); });
-      // Tabbing into the page skips straight to it.
-      d.addEventListener('focusin', function (e) { if (!done && e.target.localName !== 'logo-intro') abort(); });
-      // Deferred scripts have run by DOMContentLoaded: no component means no intro.
-      d.addEventListener('DOMContentLoaded', function () {
-        setTimeout(function () { if (!done && !w.customElements.get('logo-intro')) abort(); }, 0);
-      });
-      setTimeout(abort, 12000);
-    })(document, window);
-  </script>
+  <script src="assets/js/intro-guard.js"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400..800&amp;display=swap">
-  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/cards.css">
+  <link rel="stylesheet" href="assets/css/home.css">
   <script src="assets/js/logo-intro.js" defer></script>
-  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/site.js" defer></script>
+  <script src="assets/js/cards.js" defer></script>
+  <script src="assets/js/home.js" defer></script>
+  <script src="assets/js/contact.js" defer></script>
 
   <script type="application/ld+json">
   {
@@ -92,35 +54,8 @@
   </script>
 </head>
 <body>
-  <logo-intro dock="#brand-logo" speed="1.7" skip-label="Παράλειψη ↗" skip-aria-label="Παράλειψη εισαγωγής"></logo-intro>
-  <script>if (!document.documentElement.classList.contains('intro-pending')) document.querySelector('logo-intro').remove();</script>
+  <logo-intro dock="#brand-logo" speed="1.7" skip-label="Παράλειψη" skip-aria-label="Παράλειψη εισαγωγής"></logo-intro>
   <a class="skip-link" href="#main">Μετάβαση στο περιεχόμενο</a>
-
-  <!-- Icon sprite (based on Feather Icons, MIT; landmark, stamp and building drawn to match) -->
-  <svg class="sprite" aria-hidden="true" focusable="false">
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
-    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
-    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
-    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
-    <symbol id="i-mail" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="m22 6-10 7L2 6"/></symbol>
-    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
-    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
-    <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M15 9h3a2 2 0 0 1 2 2v10M8 7h3M8 11h3M8 15h3M2.5 21h19"/></symbol>
-    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></symbol>
-    <symbol id="i-stamp" viewBox="0 0 24 24"><path d="M12 2.5a3 3 0 0 0-3 3c0 1.7 1 2.3 1 3.7V12h4V9.2c0-1.4 1-2 1-3.7a3 3 0 0 0-3-3zM5 14.5a2.5 2.5 0 0 1 2.5-2.5h9a2.5 2.5 0 0 1 2.5 2.5V17H5zM5 21h14"/></symbol>
-    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
-    <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
-    <symbol id="i-landmark" viewBox="0 0 24 24"><path d="M12 2.5 3 8.5h18zM4 11h16M5.5 11v7M10 11v7M14 11v7M18.5 11v7M3.5 18h17M2.5 21.5h19"/></symbol>
-    <symbol id="i-pie" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></symbol>
-    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
-    <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></symbol>
-    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
-    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
-    <symbol id="i-focus" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
-  </svg>
 
   <header class="site-header" id="site-header">
     <div class="header-shell">
@@ -130,11 +65,11 @@
 
       <nav class="nav" id="site-nav" aria-label="Κύρια πλοήγηση">
         <ul class="nav__list">
-          <li data-intro="down" style="--i:0"><a class="nav__link" href="#ypiresies">Υπηρεσίες</a></li>
-          <li data-intro="down" style="--i:.6"><a class="nav__link" href="#etaireia">Η εταιρεία</a></li>
-          <li data-intro="down" style="--i:1.2"><a class="nav__link" href="#synergasia">Πώς συνεργαζόμαστε</a></li>
-          <li data-intro="down" style="--i:1.8"><a class="nav__link" href="#arthra">Άρθρα</a></li>
-          <li data-intro="down" style="--i:2.4"><a class="nav__link" href="#kariera">Καριέρα</a></li>
+          <li data-intro="down"><a class="nav__link" href="#ypiresies">Υπηρεσίες</a></li>
+          <li data-intro="down"><a class="nav__link" href="#etaireia">Η εταιρεία</a></li>
+          <li data-intro="down"><a class="nav__link" href="#synergasia">Πώς συνεργαζόμαστε</a></li>
+          <li data-intro="down"><a class="nav__link" href="#arthra">Άρθρα</a></li>
+          <li data-intro="down"><a class="nav__link" href="#kariera">Καριέρα</a></li>
           <li class="nav__mobile-only"><a class="nav__link" href="#epikoinonia">Επικοινωνία</a></li>
         </ul>
         <div class="nav__extra">
@@ -144,13 +79,13 @@
       </nav>
 
       <div class="header-actions">
-        <a class="header-phone" href="tel:+302104810111" data-intro="down" style="--i:3">
+        <a class="header-phone" href="tel:+302104810111" data-intro="down">
           <svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg><span class="visually-hidden">Τηλέφωνο: </span><span class="header-phone__num">210 481 0111</span>
         </a>
-        <a class="btn btn--primary btn--sm header-cta" href="#epikoinonia" data-intro="down" style="--i:3.6">
+        <a class="btn btn--primary btn--sm header-cta" href="#epikoinonia" data-intro="down">
           <span class="btn__icon" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span>Επικοινωνία
         </a>
-        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-intro="down" style="--i:3.6">
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-intro="down">
           <span class="menu-toggle__bars" aria-hidden="true"><span></span><span></span></span>
           <span class="visually-hidden">Μενού</span>
         </button>
@@ -167,45 +102,37 @@
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="hero__backdrop" aria-hidden="true">
         <div class="hero__grid"></div>
-        <svg class="hero__deco hero__deco--calc" data-intro="fade" style="--i:11" viewBox="0 0 64 80" focusable="false">
-          <rect x="2" y="2" width="60" height="76" rx="10"/><rect x="10" y="10" width="44" height="16" rx="4"/>
-          <path d="M14 38h6M29 38h6M44 38h6M14 51h6M29 51h6M44 51h6M14 64h6M29 64h6M44 64h6"/>
-        </svg>
-        <svg class="hero__deco hero__deco--coins" data-intro="fade" style="--i:12" viewBox="0 0 80 64" focusable="false">
-          <ellipse cx="30" cy="14" rx="26" ry="9"/><path d="M4 14v10c0 5 11.6 9 26 9s26-4 26-9V14M4 24v10c0 5 11.6 9 26 9s26-4 26-9V24"/>
-          <circle cx="58" cy="44" r="18"/><path d="M63 37.5a8 8 0 1 0 0 13M50 42h10M50 46.5h10"/>
-        </svg>
-        <svg class="hero__deco hero__deco--pct" data-intro="fade" style="--i:13" viewBox="0 0 48 48" focusable="false">
-          <circle cx="14" cy="14" r="6"/><circle cx="34" cy="34" r="6"/><path d="M38 10 10 38"/>
-        </svg>
+        <img class="hero__deco hero__deco--calc" data-intro="fade" src="assets/img/art/deco-calc.svg" width="64" height="80" alt="" decoding="async">
+        <img class="hero__deco hero__deco--coins" data-intro="fade" src="assets/img/art/deco-coins.svg" width="80" height="64" alt="" decoding="async">
+        <img class="hero__deco hero__deco--pct" data-intro="fade" src="assets/img/art/deco-pct.svg" width="48" height="48" alt="" decoding="async">
       </div>
 
       <div class="container hero__inner">
         <div class="hero__copy">
-          <p class="eyebrow eyebrow--mark" data-intro="up" style="--i:2">
+          <p class="eyebrow eyebrow--mark" data-intro="up">
             <svg class="eyebrow__root" viewBox="0 0 28 16" aria-hidden="true" focusable="false"><path d="M2 9.5 5.5 8l3.5 6L14 2h12"/></svg>
             Λογιστικά &amp; φοροτεχνικά · Μοσχάτο
           </p>
           <h1 class="hero__title" id="hero-title">
-            <span class="w" data-intro="word" style="--i:3">Λογιστική</span>
-            <span class="w" data-intro="word" style="--i:3.5">που</span>
-            <span class="w" data-intro="word" style="--i:4">σας</span><br class="br-lg">
-            <span class="w" data-intro="word" style="--i:4.5">δίνει</span>
-            <span class="w root-word" data-intro="word" style="--i:5">σιγουριά<svg class="root-word__tick" viewBox="0 0 44 100" aria-hidden="true" focusable="false"><path d="M4 55 15 86 37 9" pathLength="1"/></svg><span class="root-word__bar" aria-hidden="true"></span></span><br class="br-lg">
-            <span class="w" data-intro="word" style="--i:5.5">σε</span>
-            <span class="w" data-intro="word" style="--i:6">κάθε</span>
-            <span class="w" data-intro="word" style="--i:6.5">βήμα</span>
+            <span class="w" data-intro="word">Λογιστική</span>
+            <span class="w" data-intro="word">που</span>
+            <span class="w" data-intro="word">σας</span><br class="br-lg">
+            <span class="w" data-intro="word">δίνει</span>
+            <span class="w root-word" data-intro="word">σιγουριά<svg class="root-word__tick" viewBox="0 0 44 100" aria-hidden="true" focusable="false"><path d="M4 55 15 86 37 9" pathLength="1"/></svg><span class="root-word__bar" aria-hidden="true"></span></span><br class="br-lg">
+            <span class="w" data-intro="word">σε</span>
+            <span class="w" data-intro="word">κάθε</span>
+            <span class="w" data-intro="word">βήμα</span>
           </h1>
-          <p class="hero__lead" data-intro="up" style="--i:7.5">
+          <p class="hero__lead" data-intro="up">
             Λογιστικές και φοροτεχνικές υπηρεσίες για επιχειρήσεις κάθε μεγέθους, με γνώση των ελληνικών και διεθνών λογιστικών προτύπων. Είμαστε δίπλα σας με διαρκή υποστήριξη, ειλικρινείς απαντήσεις και λύσεις στα μέτρα σας.
           </p>
-          <div class="hero__actions" data-intro="up" style="--i:8.5">
+          <div class="hero__actions" data-intro="up">
             <a class="btn btn--primary" href="#epikoinonia">
               <span class="btn__icon" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span>Επικοινωνήστε μαζί μας
             </a>
             <a class="link-arrow" href="#ypiresies"><span>Δείτε τις υπηρεσίες</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
-          <ul class="hero__facts" data-intro="up" style="--i:9.5">
+          <ul class="hero__facts" data-intro="up">
             <li><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg>Ελληνικά &amp; Διεθνή Λογιστικά Πρότυπα</li>
             <li><svg class="ico" aria-hidden="true"><use href="#i-building"/></svg>Επιχειρήσεις κάθε μεγέθους</li>
             <li><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg>Στα γραφεία μας ή στον χώρο σας</li>
@@ -213,116 +140,41 @@
         </div>
 
         <div class="hero__art" aria-hidden="true">
-          <div class="art__panel" data-intro="fade" style="--i:1"></div>
+          <div class="art__panel" data-intro="fade"></div>
 
-          <div class="piece piece--chart" data-intro="pop" style="--i:3.5; --x:15%; --y:25%; --w:62%; --depth:3; --fd:11s; --fdl:-3s; --fy:-3px">
+          <div class="piece piece--chart" data-intro="pop">
             <div class="piece__float"><div class="piece__tilt">
-              <svg class="art-svg" viewBox="0 0 340 250" focusable="false">
-                <rect class="a-paper" x="1.5" y="1.5" width="337" height="247" rx="22"/>
-                <circle cx="32" cy="34" r="11" class="a-tint"/>
-                <path d="m27 34.5 3.5 3.5 6.5-7" class="a-line-teal"/>
-                <rect x="52" y="26" width="78" height="8" rx="4" class="a-ink"/>
-                <rect x="52" y="39" width="48" height="6" rx="3" class="a-mute"/>
-                <rect x="208" y="21" width="64" height="27" rx="13.5" class="a-badge"/>
-                <path d="m224 40 7-7 5 5 10-10M241 28h5.5v5.5" class="a-line-teal"/>
-                <path d="M26 86h288M26 128h288M26 170h288" class="a-grid"/>
-                <g class="a-bars">
-                  <rect x="40" y="166" width="28" height="46" rx="7" style="--b:0"/>
-                  <rect x="86" y="146" width="28" height="66" rx="7" style="--b:1"/>
-                  <rect x="132" y="156" width="28" height="56" rx="7" style="--b:2"/>
-                  <rect x="178" y="124" width="28" height="88" rx="7" style="--b:3"/>
-                  <rect x="224" y="104" width="28" height="108" rx="7" class="is-accent" style="--b:4"/>
-                  <rect x="270" y="84" width="28" height="128" rx="7" class="is-accent" style="--b:5"/>
-                </g>
-                <path d="M24 212.5h292" class="a-base"/>
-                <path d="m54 142 46-20 46 10 46-32 46-18 46-22" class="a-trend" pathLength="1"/>
-                <circle cx="284" cy="60" r="6.5" class="a-dot"/>
-              </svg>
+              <img class="art-svg" src="assets/img/art/chart.svg" width="340" height="250" alt="" decoding="async">
             </div></div>
           </div>
 
-          <div class="piece piece--receipt" data-intro="pop" style="--i:5; --x:67%; --y:4%; --w:26%; --depth:5; --fd:9.5s; --fdl:-1s; --fy:-5px; --r:7deg">
+          <div class="piece piece--receipt" data-intro="pop">
             <div class="piece__float"><div class="piece__tilt">
-              <svg class="art-svg" viewBox="0 0 150 224" focusable="false">
-                <path class="a-paper" d="M22 3h106a12 12 0 0 1 12 12v193l-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10V15A12 12 0 0 1 22 3z"/>
-                <circle cx="33" cy="32" r="13" class="a-teal"/>
-                <path d="m25.5 32.5 3-1.6 3.6 6.8 4.6-12.4h6" class="a-line-white"/>
-                <rect x="54" y="24" width="58" height="7" rx="3.5" class="a-ink"/>
-                <rect x="54" y="36" width="38" height="5.5" rx="2.75" class="a-mute"/>
-                <g class="a-rows">
-                  <rect x="22" y="62" width="62" height="6" rx="3"/><rect x="104" y="62" width="24" height="6" rx="3" class="is-dark"/>
-                  <rect x="22" y="82" width="54" height="6" rx="3"/><rect x="104" y="82" width="24" height="6" rx="3" class="is-dark"/>
-                  <rect x="22" y="102" width="66" height="6" rx="3"/><rect x="104" y="102" width="24" height="6" rx="3" class="is-dark"/>
-                  <rect x="22" y="122" width="46" height="6" rx="3"/><rect x="104" y="122" width="24" height="6" rx="3" class="is-dark"/>
-                </g>
-                <path d="M22 145h106" class="a-dash"/>
-                <rect x="22" y="160" width="44" height="8" rx="4" class="a-teal-dark"/>
-                <rect x="88" y="156" width="40" height="16" rx="8" class="a-teal"/>
-                <circle cx="108" cy="192" r="12.5" class="a-stamp"/>
-                <path d="m102 192 4 4 8-8" class="a-line-teal"/>
-              </svg>
+              <img class="art-svg" src="assets/img/art/receipt.svg" width="150" height="224" alt="" decoding="async">
             </div></div>
           </div>
 
-          <div class="piece piece--calc" data-intro="pop" style="--i:6; --x:1%; --y:49%; --w:30%; --depth:6; --fd:10s; --fdl:-5s; --fy:-4px; --r:-8deg">
+          <div class="piece piece--calc" data-intro="pop">
             <div class="piece__float"><div class="piece__tilt">
-              <svg class="art-svg" viewBox="0 0 170 230" focusable="false">
-                <rect class="a-paper" x="1.5" y="1.5" width="167" height="227" rx="24"/>
-                <rect x="16" y="16" width="138" height="52" rx="12" class="a-screen"/>
-                <circle cx="29" cy="29" r="3" class="a-led"/>
-                <text x="141" y="52" text-anchor="end" class="a-digits">1.250,00</text>
-                <g class="a-keys">
-                  <rect x="16" y="82" width="33" height="28" rx="8"/><rect x="51" y="82" width="33" height="28" rx="8" class="k2"/><rect x="86" y="82" width="33" height="28" rx="8"/>
-                  <rect x="16" y="116" width="33" height="28" rx="8" class="k1"/><rect x="51" y="116" width="33" height="28" rx="8"/><rect x="86" y="116" width="33" height="28" rx="8" class="k3"/>
-                  <rect x="16" y="150" width="33" height="28" rx="8"/><rect x="51" y="150" width="33" height="28" rx="8" class="k4"/><rect x="86" y="150" width="33" height="28" rx="8"/>
-                  <rect x="16" y="184" width="68" height="28" rx="8"/><rect x="86" y="184" width="33" height="28" rx="8"/>
-                  <rect x="121" y="82" width="33" height="28" rx="8" class="is-op"/><rect x="121" y="116" width="33" height="28" rx="8" class="is-op"/><rect x="121" y="150" width="33" height="28" rx="8" class="is-op"/>
-                  <rect x="121" y="184" width="33" height="28" rx="8" class="is-eq"/>
-                </g>
-                <g class="a-glyphs">
-                  <text x="32.5" y="101">7</text><text x="67.5" y="101">8</text><text x="102.5" y="101">9</text>
-                  <text x="32.5" y="135">4</text><text x="67.5" y="135">5</text><text x="102.5" y="135">6</text>
-                  <text x="32.5" y="169">1</text><text x="67.5" y="169">2</text><text x="102.5" y="169">3</text>
-                  <text x="50" y="203">0</text><text x="102.5" y="203">,</text>
-                </g>
-                <path d="M132 96h11M137.5 124v12M131.5 130h12M132.5 159l10 10M142.5 159l-10 10" class="a-op"/>
-                <path d="M131 195h13M131 201h13" class="a-line-white"/>
-              </svg>
+              <img class="art-svg" src="assets/img/art/hero-calc.svg" width="170" height="230" alt="" decoding="async">
             </div></div>
           </div>
 
-          <div class="piece piece--coins" data-intro="pop" style="--i:7; --x:58%; --y:64%; --w:35%; --depth:7; --fd:9s; --fdl:-2.5s; --fy:-4px">
+          <div class="piece piece--coins" data-intro="pop">
             <div class="piece__float"><div class="piece__tilt">
-              <svg class="art-svg" viewBox="0 0 200 162" focusable="false">
-                <g class="a-coin"><path d="M16 128v14a46 14 0 0 0 92 0v-14"/><ellipse cx="62" cy="128" rx="46" ry="14"/><ellipse cx="62" cy="128" rx="33" ry="9" class="rim"/></g>
-                <g class="a-coin"><path d="M16 114v14a46 14 0 0 0 92 0v-14"/><ellipse cx="62" cy="114" rx="46" ry="14"/><ellipse cx="62" cy="114" rx="33" ry="9" class="rim"/></g>
-                <g class="a-coin"><path d="M16 100v14a46 14 0 0 0 92 0v-14"/><ellipse cx="62" cy="100" rx="46" ry="14"/><ellipse cx="62" cy="100" rx="33" ry="9" class="rim"/></g>
-                <g class="a-coin a-coin--top"><path d="M16 86v14a46 14 0 0 0 92 0V86"/><ellipse cx="62" cy="86" rx="46" ry="14"/><ellipse cx="62" cy="86" rx="33" ry="9" class="rim"/></g>
-                <circle cx="152" cy="86" r="40" class="a-coin-edge"/>
-                <circle cx="146" cy="82" r="40" class="a-paper"/>
-                <circle cx="146" cy="82" r="30" class="a-coin-face"/>
-                <text x="146" y="95" text-anchor="middle" class="a-euro">€</text>
-                <path d="m184 14 3 8 8 3-8 3-3 8-3-8-8-3 8-3z" class="a-spark"/>
-              </svg>
+              <img class="art-svg" src="assets/img/art/coins.svg" width="200" height="162" alt="" decoding="async">
             </div></div>
           </div>
 
-          <div class="piece piece--pct" data-intro="pop" style="--i:8; --x:6%; --y:15%; --w:13%; --depth:8; --fd:8.5s; --fdl:-4s; --fy:-4px; --r:-10deg">
+          <div class="piece piece--pct" data-intro="pop">
             <div class="piece__float"><div class="piece__tilt">
-              <svg class="art-svg" viewBox="0 0 80 80" focusable="false">
-                <circle cx="40" cy="40" r="37" class="a-teal a-outline"/>
-                <circle cx="29" cy="29" r="6.5" class="a-line-white"/><circle cx="51" cy="51" r="6.5" class="a-line-white"/><path d="M53 25 27 55" class="a-line-white"/>
-              </svg>
+              <img class="art-svg" src="assets/img/art/pct.svg" width="80" height="80" alt="" decoding="async">
             </div></div>
           </div>
 
-          <div class="piece piece--check" data-intro="pop" style="--i:8.5; --x:81%; --y:49%; --w:11%; --depth:8; --fd:8s; --fdl:-1.5s; --fy:-3px">
+          <div class="piece piece--check" data-intro="pop">
             <div class="piece__float"><div class="piece__tilt">
-              <svg class="art-svg" viewBox="0 0 64 64" focusable="false">
-                <circle cx="32" cy="32" r="29.5" class="a-paper"/>
-                <circle cx="32" cy="32" r="21" class="a-tint"/>
-                <path d="m22 33 7 7 14-15" class="a-line-teal a-thick"/>
-              </svg>
+              <img class="art-svg" src="assets/img/art/check.svg" width="64" height="64" alt="" decoding="async">
             </div></div>
           </div>
         </div>
@@ -348,7 +200,7 @@
             </div>
             <div class="phase__cards">
               <span class="flow__link" aria-hidden="true"></span>
-              <article class="svc" id="svc-enarxi" data-reveal style="--d:80ms">
+              <article class="svc" id="svc-enarxi" data-reveal>
                 <div class="svc__top"><span class="svc__icon" aria-hidden="true"><svg class="ico"><use href="#i-flag"/></svg></span><span class="svc__num" aria-hidden="true">01</span></div>
                 <h4 class="svc__title">Έναρξη επιχείρησης</h4>
                 <p class="svc__text">Αναλαμβάνουμε την έναρξη της επιχείρησής σας, όποια νομική μορφή κι αν επιλέξετε.</p>
@@ -358,7 +210,7 @@
                 <a class="svc__link" href="#epikoinonia" data-service="Έναρξη επιχείρησης">Ζητήστε πληροφορίες<span class="visually-hidden"> για την έναρξη επιχείρησης</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </article>
               <span class="flow__link" aria-hidden="true"></span>
-              <article class="svc" id="svc-gemi" data-reveal style="--d:160ms">
+              <article class="svc" id="svc-gemi" data-reveal>
                 <div class="svc__top"><span class="svc__icon" aria-hidden="true"><svg class="ico"><use href="#i-stamp"/></svg></span><span class="svc__num" aria-hidden="true">02</span></div>
                 <h4 class="svc__title">Εργασίες ΓΕΜΗ</h4>
                 <p class="svc__text">Ολοκληρώνουμε για λογαριασμό σας τις απαραίτητες εργασίες στο Γενικό Εμπορικό Μητρώο.</p>
@@ -376,21 +228,21 @@
             </div>
             <div class="phase__cards">
               <span class="flow__link" aria-hidden="true"></span>
-              <article class="svc" id="svc-logistiki" data-reveal style="--d:80ms">
+              <article class="svc" id="svc-logistiki" data-reveal>
                 <div class="svc__top"><span class="svc__icon" aria-hidden="true"><svg class="ico"><use href="#i-book"/></svg></span><span class="svc__num" aria-hidden="true">03</span></div>
                 <h4 class="svc__title">Λογιστική &amp; φοροτεχνική υποστήριξη</h4>
                 <p class="svc__text">Ολοκληρωμένη κάλυψη με τήρηση απλογραφικών ή διπλογραφικών βιβλίων, στα γραφεία μας ή στον χώρο σας.</p>
                 <a class="svc__link" href="#epikoinonia" data-service="Λογιστική &amp; φοροτεχνική υποστήριξη">Ζητήστε πληροφορίες<span class="visually-hidden"> για τη λογιστική και φοροτεχνική υποστήριξη</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </article>
               <span class="flow__link" aria-hidden="true"></span>
-              <article class="svc" id="svc-misthodosia" data-reveal style="--d:160ms">
+              <article class="svc" id="svc-misthodosia" data-reveal>
                 <div class="svc__top"><span class="svc__icon" aria-hidden="true"><svg class="ico"><use href="#i-users"/></svg></span><span class="svc__num" aria-hidden="true">04</span></div>
                 <h4 class="svc__title">Μισθοδοσία &amp; εργατικά</h4>
                 <p class="svc__text">Αναλαμβάνουμε την παρακολούθηση της μισθοδοσίας και των εργατικών θεμάτων της επιχείρησής σας.</p>
                 <a class="svc__link" href="#epikoinonia" data-service="Μισθοδοσία &amp; εργατικά">Ζητήστε πληροφορίες<span class="visually-hidden"> για τη μισθοδοσία και τα εργατικά</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </article>
               <span class="flow__link" aria-hidden="true"></span>
-              <article class="svc" id="svc-dimosio" data-reveal style="--d:240ms">
+              <article class="svc" id="svc-dimosio" data-reveal>
                 <div class="svc__top"><span class="svc__icon" aria-hidden="true"><svg class="ico"><use href="#i-landmark"/></svg></span><span class="svc__num" aria-hidden="true">05</span></div>
                 <h4 class="svc__title">Δημόσιο &amp; φορολογικοί έλεγχοι</h4>
                 <p class="svc__text">Διεκπεραιώνουμε τις υποθέσεις σας σε Δ.Ο.Υ., ΚΕΦΟΔΕ, ασφαλιστικούς οργανισμούς, ΓΕΜΗ και επιμελητήρια, και σας στηρίζουμε σε φορολογικούς ελέγχους.</p>
@@ -408,14 +260,14 @@
             </div>
             <div class="phase__cards">
               <span class="flow__link" aria-hidden="true"></span>
-              <article class="svc" id="svc-anafores" data-reveal style="--d:80ms">
+              <article class="svc" id="svc-anafores" data-reveal>
                 <div class="svc__top"><span class="svc__icon" aria-hidden="true"><svg class="ico"><use href="#i-pie"/></svg></span><span class="svc__num" aria-hidden="true">06</span></div>
                 <h4 class="svc__title">Αναφορές προς τη Διοίκηση</h4>
                 <p class="svc__text">Τακτική ενημέρωση για κέρδη, ζημίες και μηνιαίες υποχρεώσεις, διαμορφωμένη ανάλογα με τις ανάγκες σας.</p>
                 <a class="svc__link" href="#epikoinonia" data-service="Αναφορές προς τη Διοίκηση">Ζητήστε πληροφορίες<span class="visually-hidden"> για τις αναφορές προς τη Διοίκηση</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </article>
               <span class="flow__link" aria-hidden="true"></span>
-              <article class="svc" id="svc-dlp" data-reveal style="--d:160ms">
+              <article class="svc" id="svc-dlp" data-reveal>
                 <div class="svc__top"><span class="svc__icon" aria-hidden="true"><svg class="ico"><use href="#i-globe"/></svg></span><span class="svc__num" aria-hidden="true">07</span></div>
                 <h4 class="svc__title">Διεθνή Λογιστικά Πρότυπα</h4>
                 <p class="svc__text">Υποστηρίζουμε την προσαρμογή της επιχείρησής σας στα Διεθνή Λογιστικά Πρότυπα (IAS).</p>
@@ -536,174 +388,44 @@
             <h2 id="latest-title">Χρήσιμες γνώσεις για την επιχείρησή σας</h2>
             <p class="latest__lead">Λογιστικά και φορολογικά θέματα, εξηγημένα με απλά λόγια.</p>
           </div>
-          <a class="link-arrow" href="blog/"><span>Όλα τα άρθρα</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="link-arrow" href="blog/index.html"><span>Όλα τα άρθρα</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </header>
         <div class="latest__grid">
         <article class="post post--lead" data-slug="atomiki-i-etaireia" data-minutes="1" data-category="Έναρξη επιχείρησης" data-reveal>
-          <div class="post__cover cover cover--deep" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art"><div class="cover__piece" style="--x:44%;--y:11%;--w:25%;--r:7deg"><svg class="art-svg" viewBox="0 0 150 224" focusable="false">
-                <path class="a-paper" d="M22 3h106a12 12 0 0 1 12 12v193l-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10V15A12 12 0 0 1 22 3z"/>
-                <circle cx="33" cy="32" r="13" class="a-teal"/>
-                <path d="m25.5 32.5 3-1.6 3.6 6.8 4.6-12.4h6" class="a-line-white"/>
-                <rect x="54" y="24" width="58" height="7" rx="3.5" class="a-ink"/>
-                <rect x="54" y="36" width="38" height="5.5" rx="2.75" class="a-mute"/>
-                <g class="a-rows">
-                  <rect x="22" y="62" width="62" height="6" rx="3"/><rect x="104" y="62" width="24" height="6" rx="3" class="is-dark"/>
-                  <rect x="22" y="82" width="54" height="6" rx="3"/><rect x="104" y="82" width="24" height="6" rx="3" class="is-dark"/>
-                  <rect x="22" y="102" width="66" height="6" rx="3"/><rect x="104" y="102" width="24" height="6" rx="3" class="is-dark"/>
-                  <rect x="22" y="122" width="46" height="6" rx="3"/><rect x="104" y="122" width="24" height="6" rx="3" class="is-dark"/>
-                </g>
-                <path d="M22 145h106" class="a-dash"/>
-                <rect x="22" y="160" width="44" height="8" rx="4" class="a-teal-dark"/>
-                <rect x="88" y="156" width="40" height="16" rx="8" class="a-teal"/>
-                <circle cx="108" cy="192" r="12.5" class="a-stamp"/>
-                <path d="m102 192 4 4 8-8" class="a-line-teal"/>
-              </svg></div><div class="cover__piece" style="--x:11%;--y:34%;--w:44%;--r:-3deg"><svg class="art-svg" viewBox="0 0 340 250" focusable="false">
-                <rect class="a-paper" x="1.5" y="1.5" width="337" height="247" rx="22"/>
-                <circle cx="32" cy="34" r="11" class="a-tint"/>
-                <path d="m27 34.5 3.5 3.5 6.5-7" class="a-line-teal"/>
-                <rect x="52" y="26" width="78" height="8" rx="4" class="a-ink"/>
-                <rect x="52" y="39" width="48" height="6" rx="3" class="a-mute"/>
-                <rect x="208" y="21" width="64" height="27" rx="13.5" class="a-badge"/>
-                <path d="m224 40 7-7 5 5 10-10M241 28h5.5v5.5" class="a-line-teal"/>
-                <path d="M26 86h288M26 128h288M26 170h288" class="a-grid"/>
-                <g class="a-bars">
-                  <rect x="40" y="166" width="28" height="46" rx="7" style="--b:0"/>
-                  <rect x="86" y="146" width="28" height="66" rx="7" style="--b:1"/>
-                  <rect x="132" y="156" width="28" height="56" rx="7" style="--b:2"/>
-                  <rect x="178" y="124" width="28" height="88" rx="7" style="--b:3"/>
-                  <rect x="224" y="104" width="28" height="108" rx="7" class="is-accent" style="--b:4"/>
-                  <rect x="270" y="84" width="28" height="128" rx="7" class="is-accent" style="--b:5"/>
-                </g>
-                <path d="M24 212.5h292" class="a-base"/>
-                <path d="m54 142 46-20 46 10 46-32 46-18 46-22" class="a-trend" pathLength="1"/>
-                <circle cx="284" cy="60" r="6.5" class="a-dot"/>
-              </svg></div><div class="cover__piece" style="--x:62%;--y:60%;--w:14%;--r:0deg"><svg class="art-svg" viewBox="0 0 64 64" focusable="false">
-                <circle cx="32" cy="32" r="29.5" class="a-paper"/>
-                <circle cx="32" cy="32" r="21" class="a-tint"/>
-                <path d="m22 33 7 7 14-15" class="a-line-teal a-thick"/>
-              </svg></div></div></div>
+          <div class="post__cover cover cover--deep cover--start" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art"><img class="cover__piece art-svg" src="assets/img/art/receipt.svg" width="150" height="224" alt="" decoding="async"><img class="cover__piece art-svg" src="assets/img/art/chart.svg" width="340" height="250" alt="" decoding="async"><img class="cover__piece art-svg" src="assets/img/art/check.svg" width="64" height="64" alt="" decoding="async"></div></div>
           <div class="post__body">
-            <p class="post__meta"><span class="post__cat">Έναρξη επιχείρησης</span><time datetime="2026-10-30">30 Οκτωβρίου 2026</time><span>1 λεπτό ανάγνωσης</span></p>
-            <h3 class="post__title"><a href="blog/atomiki-i-etaireia/">Ατομική επιχείρηση ή εταιρεία; Πέντε ερωτήσεις πριν από την έναρξη</a></h3>
+            <p class="post__meta"><span class="post__cat">Έναρξη επιχείρησης</span><time datetime="2026-10-30">30 Οκτωβρίου 2026</time><span class="post__time">1 λεπτό ανάγνωσης</span></p>
+            <h3 class="post__title"><a href="blog/atomiki-i-etaireia.html">Ατομική επιχείρηση ή εταιρεία; Πέντε ερωτήσεις πριν από την έναρξη</a></h3>
             <p class="post__excerpt">Η νομική μορφή επηρεάζει την ευθύνη σας, τα βιβλία και την καθημερινή λειτουργία της επιχείρησης. Δείτε ποια ερωτήματα αξίζει να απαντήσετε πριν ξεκινήσετε.</p>
             <span class="post__more" aria-hidden="true">Διαβάστε το άρθρο<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </div>
         </article>
         <div class="latest__side">
         <article class="post post--row" data-slug="aplografika-i-diplografika" data-minutes="1" data-category="Λογιστική" data-reveal>
-          <div class="post__cover cover cover--soft" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art"><div class="cover__piece" style="--x:27%;--y:16%;--w:26%;--r:-8deg"><svg class="art-svg" viewBox="0 0 170 230" focusable="false">
-                <rect class="a-paper" x="1.5" y="1.5" width="167" height="227" rx="24"/>
-                <rect x="16" y="16" width="138" height="52" rx="12" class="a-screen"/>
-                <circle cx="29" cy="29" r="3" class="a-led"/>
-                <text x="141" y="52" text-anchor="end" class="a-digits">1.250,00</text>
-                <g class="a-keys">
-                  <rect x="16" y="82" width="33" height="28" rx="8"/><rect x="51" y="82" width="33" height="28" rx="8" class="k2"/><rect x="86" y="82" width="33" height="28" rx="8"/>
-                  <rect x="16" y="116" width="33" height="28" rx="8" class="k1"/><rect x="51" y="116" width="33" height="28" rx="8"/><rect x="86" y="116" width="33" height="28" rx="8" class="k3"/>
-                  <rect x="16" y="150" width="33" height="28" rx="8"/><rect x="51" y="150" width="33" height="28" rx="8" class="k4"/><rect x="86" y="150" width="33" height="28" rx="8"/>
-                  <rect x="16" y="184" width="68" height="28" rx="8"/><rect x="86" y="184" width="33" height="28" rx="8"/>
-                  <rect x="121" y="82" width="33" height="28" rx="8" class="is-op"/><rect x="121" y="116" width="33" height="28" rx="8" class="is-op"/><rect x="121" y="150" width="33" height="28" rx="8" class="is-op"/>
-                  <rect x="121" y="184" width="33" height="28" rx="8" class="is-eq"/>
-                </g>
-                <g class="a-glyphs">
-                  <text x="32.5" y="101">7</text><text x="67.5" y="101">8</text><text x="102.5" y="101">9</text>
-                  <text x="32.5" y="135">4</text><text x="67.5" y="135">5</text><text x="102.5" y="135">6</text>
-                  <text x="32.5" y="169">1</text><text x="67.5" y="169">2</text><text x="102.5" y="169">3</text>
-                  <text x="50" y="203">0</text><text x="102.5" y="203">,</text>
-                </g>
-                <path d="M132 96h11M137.5 124v12M131.5 130h12M132.5 159l10 10M142.5 159l-10 10" class="a-op"/>
-                <path d="M131 195h13M131 201h13" class="a-line-white"/>
-              </svg></div><div class="cover__piece" style="--x:49%;--y:44%;--w:33%;--r:0deg"><svg class="art-svg" viewBox="0 0 200 162" focusable="false">
-                <g class="a-coin"><path d="M16 128v14a46 14 0 0 0 92 0v-14"/><ellipse cx="62" cy="128" rx="46" ry="14"/><ellipse cx="62" cy="128" rx="33" ry="9" class="rim"/></g>
-                <g class="a-coin"><path d="M16 114v14a46 14 0 0 0 92 0v-14"/><ellipse cx="62" cy="114" rx="46" ry="14"/><ellipse cx="62" cy="114" rx="33" ry="9" class="rim"/></g>
-                <g class="a-coin"><path d="M16 100v14a46 14 0 0 0 92 0v-14"/><ellipse cx="62" cy="100" rx="46" ry="14"/><ellipse cx="62" cy="100" rx="33" ry="9" class="rim"/></g>
-                <g class="a-coin a-coin--top"><path d="M16 86v14a46 14 0 0 0 92 0V86"/><ellipse cx="62" cy="86" rx="46" ry="14"/><ellipse cx="62" cy="86" rx="33" ry="9" class="rim"/></g>
-                <circle cx="152" cy="86" r="40" class="a-coin-edge"/>
-                <circle cx="146" cy="82" r="40" class="a-paper"/>
-                <circle cx="146" cy="82" r="30" class="a-coin-face"/>
-                <text x="146" y="95" text-anchor="middle" class="a-euro">€</text>
-                <path d="m184 14 3 8 8 3-8 3-3 8-3-8-8-3 8-3z" class="a-spark"/>
-              </svg></div><div class="cover__piece" style="--x:62%;--y:17%;--w:12%;--r:0deg"><svg class="art-svg" viewBox="0 0 64 64" focusable="false">
-                <circle cx="32" cy="32" r="29.5" class="a-paper"/>
-                <circle cx="32" cy="32" r="21" class="a-tint"/>
-                <path d="m22 33 7 7 14-15" class="a-line-teal a-thick"/>
-              </svg></div></div></div>
+          <div class="post__cover cover cover--soft cover--books" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art"><img class="cover__piece art-svg" src="assets/img/art/calc.svg" width="170" height="230" alt="" decoding="async"><img class="cover__piece art-svg" src="assets/img/art/coins.svg" width="200" height="162" alt="" decoding="async"><img class="cover__piece art-svg" src="assets/img/art/check.svg" width="64" height="64" alt="" decoding="async"></div></div>
           <div class="post__body">
-            <p class="post__meta"><span class="post__cat">Λογιστική</span><time datetime="2026-10-30">30 Οκτωβρίου 2026</time></p>
-            <h3 class="post__title"><a href="blog/aplografika-i-diplografika/">Απλογραφικά ή διπλογραφικά βιβλία: τι αλλάζει στην πράξη</a></h3>
-            
+            <p class="post__meta"><span class="post__cat">Λογιστική</span><time datetime="2026-10-30">30 Οκτωβρίου 2026</time><span class="post__time">1 λεπτό ανάγνωσης</span></p>
+            <h3 class="post__title"><a href="blog/aplografika-i-diplografika.html">Απλογραφικά ή διπλογραφικά βιβλία: τι αλλάζει στην πράξη</a></h3>
+            <p class="post__excerpt">Δύο τρόποι τήρησης βιβλίων, δύο διαφορετικά επίπεδα πληροφόρησης. Δείτε με απλά λόγια σε τι διαφέρουν και γιατί έχει σημασία για την επιχείρησή σας.</p>
+            <span class="post__more" aria-hidden="true">Διαβάστε το άρθρο<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </div>
         </article>
         <article class="post post--row" data-slug="forologikos-elegchos" data-minutes="1" data-category="Φορολογικά" data-reveal>
-          <div class="post__cover cover cover--brand" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art"><div class="cover__piece" style="--x:29%;--y:13%;--w:26%;--r:-6deg"><svg class="art-svg" viewBox="0 0 150 224" focusable="false">
-                <path class="a-paper" d="M22 3h106a12 12 0 0 1 12 12v193l-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10-10-10-10 10V15A12 12 0 0 1 22 3z"/>
-                <circle cx="33" cy="32" r="13" class="a-teal"/>
-                <path d="m25.5 32.5 3-1.6 3.6 6.8 4.6-12.4h6" class="a-line-white"/>
-                <rect x="54" y="24" width="58" height="7" rx="3.5" class="a-ink"/>
-                <rect x="54" y="36" width="38" height="5.5" rx="2.75" class="a-mute"/>
-                <g class="a-rows">
-                  <rect x="22" y="62" width="62" height="6" rx="3"/><rect x="104" y="62" width="24" height="6" rx="3" class="is-dark"/>
-                  <rect x="22" y="82" width="54" height="6" rx="3"/><rect x="104" y="82" width="24" height="6" rx="3" class="is-dark"/>
-                  <rect x="22" y="102" width="66" height="6" rx="3"/><rect x="104" y="102" width="24" height="6" rx="3" class="is-dark"/>
-                  <rect x="22" y="122" width="46" height="6" rx="3"/><rect x="104" y="122" width="24" height="6" rx="3" class="is-dark"/>
-                </g>
-                <path d="M22 145h106" class="a-dash"/>
-                <rect x="22" y="160" width="44" height="8" rx="4" class="a-teal-dark"/>
-                <rect x="88" y="156" width="40" height="16" rx="8" class="a-teal"/>
-                <circle cx="108" cy="192" r="12.5" class="a-stamp"/>
-                <path d="m102 192 4 4 8-8" class="a-line-teal"/>
-              </svg></div><div class="cover__piece" style="--x:57%;--y:16%;--w:16%;--r:8deg"><svg class="art-svg" viewBox="0 0 80 80" focusable="false">
-                <circle cx="40" cy="40" r="37" class="a-teal a-outline"/>
-                <circle cx="29" cy="29" r="6.5" class="a-line-white"/><circle cx="51" cy="51" r="6.5" class="a-line-white"/><path d="M53 25 27 55" class="a-line-white"/>
-              </svg></div><div class="cover__piece" style="--x:52%;--y:52%;--w:30%;--r:0deg"><svg class="art-svg" viewBox="0 0 200 162" focusable="false">
-                <g class="a-coin"><path d="M16 128v14a46 14 0 0 0 92 0v-14"/><ellipse cx="62" cy="128" rx="46" ry="14"/><ellipse cx="62" cy="128" rx="33" ry="9" class="rim"/></g>
-                <g class="a-coin"><path d="M16 114v14a46 14 0 0 0 92 0v-14"/><ellipse cx="62" cy="114" rx="46" ry="14"/><ellipse cx="62" cy="114" rx="33" ry="9" class="rim"/></g>
-                <g class="a-coin"><path d="M16 100v14a46 14 0 0 0 92 0v-14"/><ellipse cx="62" cy="100" rx="46" ry="14"/><ellipse cx="62" cy="100" rx="33" ry="9" class="rim"/></g>
-                <g class="a-coin a-coin--top"><path d="M16 86v14a46 14 0 0 0 92 0V86"/><ellipse cx="62" cy="86" rx="46" ry="14"/><ellipse cx="62" cy="86" rx="33" ry="9" class="rim"/></g>
-                <circle cx="152" cy="86" r="40" class="a-coin-edge"/>
-                <circle cx="146" cy="82" r="40" class="a-paper"/>
-                <circle cx="146" cy="82" r="30" class="a-coin-face"/>
-                <text x="146" y="95" text-anchor="middle" class="a-euro">€</text>
-                <path d="m184 14 3 8 8 3-8 3-3 8-3-8-8-3 8-3z" class="a-spark"/>
-              </svg></div></div></div>
+          <div class="post__cover cover cover--brand cover--tax" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art"><img class="cover__piece art-svg" src="assets/img/art/receipt.svg" width="150" height="224" alt="" decoding="async"><img class="cover__piece art-svg" src="assets/img/art/pct.svg" width="80" height="80" alt="" decoding="async"><img class="cover__piece art-svg" src="assets/img/art/coins.svg" width="200" height="162" alt="" decoding="async"></div></div>
           <div class="post__body">
-            <p class="post__meta"><span class="post__cat">Φορολογικά</span><time datetime="2026-10-30">30 Οκτωβρίου 2026</time></p>
-            <h3 class="post__title"><a href="blog/forologikos-elegchos/">Φορολογικός έλεγχος: πώς να είστε έτοιμοι χωρίς άγχος</a></h3>
-            
+            <p class="post__meta"><span class="post__cat">Φορολογικά</span><time datetime="2026-10-30">30 Οκτωβρίου 2026</time><span class="post__time">1 λεπτό ανάγνωσης</span></p>
+            <h3 class="post__title"><a href="blog/forologikos-elegchos.html">Φορολογικός έλεγχος: πώς να είστε έτοιμοι χωρίς άγχος</a></h3>
+            <p class="post__excerpt">Ένας έλεγχος αντιμετωπίζεται πιο εύκολα όταν τα βιβλία και τα παραστατικά σας είναι σε τάξη. Δείτε τι αξίζει να φροντίζετε από σήμερα.</p>
+            <span class="post__more" aria-hidden="true">Διαβάστε το άρθρο<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </div>
         </article>
         <article class="post post--row" data-slug="minaia-anafora-dioikisis" data-minutes="1" data-category="Διοίκηση επιχείρησης" data-reveal>
-          <div class="post__cover cover cover--sand" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art"><div class="cover__piece" style="--x:15%;--y:19%;--w:56%;--r:-2deg"><svg class="art-svg" viewBox="0 0 340 250" focusable="false">
-                <rect class="a-paper" x="1.5" y="1.5" width="337" height="247" rx="22"/>
-                <circle cx="32" cy="34" r="11" class="a-tint"/>
-                <path d="m27 34.5 3.5 3.5 6.5-7" class="a-line-teal"/>
-                <rect x="52" y="26" width="78" height="8" rx="4" class="a-ink"/>
-                <rect x="52" y="39" width="48" height="6" rx="3" class="a-mute"/>
-                <rect x="208" y="21" width="64" height="27" rx="13.5" class="a-badge"/>
-                <path d="m224 40 7-7 5 5 10-10M241 28h5.5v5.5" class="a-line-teal"/>
-                <path d="M26 86h288M26 128h288M26 170h288" class="a-grid"/>
-                <g class="a-bars">
-                  <rect x="40" y="166" width="28" height="46" rx="7" style="--b:0"/>
-                  <rect x="86" y="146" width="28" height="66" rx="7" style="--b:1"/>
-                  <rect x="132" y="156" width="28" height="56" rx="7" style="--b:2"/>
-                  <rect x="178" y="124" width="28" height="88" rx="7" style="--b:3"/>
-                  <rect x="224" y="104" width="28" height="108" rx="7" class="is-accent" style="--b:4"/>
-                  <rect x="270" y="84" width="28" height="128" rx="7" class="is-accent" style="--b:5"/>
-                </g>
-                <path d="M24 212.5h292" class="a-base"/>
-                <path d="m54 142 46-20 46 10 46-32 46-18 46-22" class="a-trend" pathLength="1"/>
-                <circle cx="284" cy="60" r="6.5" class="a-dot"/>
-              </svg></div><div class="cover__piece" style="--x:66%;--y:58%;--w:13%;--r:0deg"><svg class="art-svg" viewBox="0 0 64 64" focusable="false">
-                <circle cx="32" cy="32" r="29.5" class="a-paper"/>
-                <circle cx="32" cy="32" r="21" class="a-tint"/>
-                <path d="m22 33 7 7 14-15" class="a-line-teal a-thick"/>
-              </svg></div><div class="cover__piece" style="--x:8%;--y:11%;--w:12%;--r:-10deg"><svg class="art-svg" viewBox="0 0 80 80" focusable="false">
-                <circle cx="40" cy="40" r="37" class="a-teal a-outline"/>
-                <circle cx="29" cy="29" r="6.5" class="a-line-white"/><circle cx="51" cy="51" r="6.5" class="a-line-white"/><path d="M53 25 27 55" class="a-line-white"/>
-              </svg></div></div></div>
+          <div class="post__cover cover cover--sand cover--report" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art"><img class="cover__piece art-svg" src="assets/img/art/chart.svg" width="340" height="250" alt="" decoding="async"><img class="cover__piece art-svg" src="assets/img/art/check.svg" width="64" height="64" alt="" decoding="async"><img class="cover__piece art-svg" src="assets/img/art/pct.svg" width="80" height="80" alt="" decoding="async"></div></div>
           <div class="post__body">
-            <p class="post__meta"><span class="post__cat">Διοίκηση επιχείρησης</span><time datetime="2026-10-30">30 Οκτωβρίου 2026</time></p>
-            <h3 class="post__title"><a href="blog/minaia-anafora-dioikisis/">Γιατί μια μηνιαία αναφορά αξίζει περισσότερο από έναν ετήσιο απολογισμό</a></h3>
-            
+            <p class="post__meta"><span class="post__cat">Διοίκηση επιχείρησης</span><time datetime="2026-10-30">30 Οκτωβρίου 2026</time><span class="post__time">1 λεπτό ανάγνωσης</span></p>
+            <h3 class="post__title"><a href="blog/minaia-anafora-dioikisis.html">Γιατί μια μηνιαία αναφορά αξίζει περισσότερο από έναν ετήσιο απολογισμό</a></h3>
+            <p class="post__excerpt">Όταν βλέπετε κέρδη, ζημίες και υποχρεώσεις κάθε μήνα, προλαβαίνετε να αντιδράσετε. Δείτε τι πρέπει να περιλαμβάνει μια χρήσιμη αναφορά.</p>
+            <span class="post__more" aria-hidden="true">Διαβάστε το άρθρο<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </div>
         </article>
         </div>
@@ -718,7 +440,7 @@
         <div class="careers__inner" data-reveal>
           <div class="careers__text">
             <p class="eyebrow">Καριέρα</p>
-            <h2 id="careers-title">Γίνετε μέλος της ομάδας μας</h2>
+            <h2 id="careers-title">Γίνετε μέλος της <span class="root-word root-word--ink root-word--gold">ομάδας μας<svg class="root-word__tick" viewBox="0 0 44 100" aria-hidden="true" focusable="false"><path d="M4 55 15 86 37 9" pathLength="1"/></svg><span class="root-word__bar" aria-hidden="true"></span></span></h2>
             <p>Καλλιεργούμε ένα περιβάλλον όπου κάθε μέλος αισθάνεται ότι ανήκει, αναγνωρίζεται και εξελίσσεται. Αν σας ενδιαφέρει να εργαστείτε μαζί μας, στείλτε μας το βιογραφικό σας.</p>
             <a class="btn btn--primary careers__cta" href="mailto:info@analiseto.gr?subject=%CE%92%CE%B9%CE%BF%CE%B3%CF%81%CE%B1%CF%86%CE%B9%CE%BA%CF%8C"><span class="btn__icon" aria-hidden="true"><svg class="ico"><use href="#i-mail"/></svg></span>Αποστολή βιογραφικού</a>
           </div>
@@ -753,7 +475,7 @@
             <p class="contact__company">ΑΜ Ανάλυσέ το ΙΚΕ</p>
           </div>
 
-          <form class="form" id="contact-form" action="contact.php" method="post" aria-labelledby="form-title" data-reveal style="--d:120ms">
+          <form class="form" id="contact-form" action="contact.php" method="post" aria-labelledby="form-title" data-reveal>
             <h3 class="form__title" id="form-title">Στείλτε μας μήνυμα</h3>
             <p class="form__note">Τα πεδία με αστερίσκο (<span aria-hidden="true">*</span>) είναι υποχρεωτικά.</p>
 
@@ -828,7 +550,7 @@
           <li><a href="#ypiresies">Υπηρεσίες</a></li>
           <li><a href="#etaireia">Η εταιρεία</a></li>
           <li><a href="#synergasia">Πώς συνεργαζόμαστε</a></li>
-          <li><a href="blog/">Άρθρα</a></li>
+          <li><a href="blog/index.html">Άρθρα</a></li>
           <li><a href="#kariera">Καριέρα</a></li>
           <li><a href="#epikoinonia">Επικοινωνία</a></li>
         </ul>
@@ -858,5 +580,30 @@
       <a class="to-top" href="#top">Επιστροφή στην αρχή<svg class="ico" aria-hidden="true"><use href="#i-arrow-up"/></svg></a>
     </div>
   </footer>
+  <!-- Icon sprite (based on Feather Icons, MIT; landmark, stamp and building drawn to match) -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="m22 6-10 7L2 6"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M15 9h3a2 2 0 0 1 2 2v10M8 7h3M8 11h3M8 15h3M2.5 21h19"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></symbol>
+    <symbol id="i-stamp" viewBox="0 0 24 24"><path d="M12 2.5a3 3 0 0 0-3 3c0 1.7 1 2.3 1 3.7V12h4V9.2c0-1.4 1-2 1-3.7a3 3 0 0 0-3-3zM5 14.5a2.5 2.5 0 0 1 2.5-2.5h9a2.5 2.5 0 0 1 2.5 2.5V17H5zM5 21h14"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-landmark" viewBox="0 0 24 24"><path d="M12 2.5 3 8.5h18zM4 11h16M5.5 11v7M10 11v7M14 11v7M18.5 11v7M3.5 18h17M2.5 21.5h19"/></symbol>
+    <symbol id="i-pie" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
+    <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+  </svg>
 </body>
 </html>

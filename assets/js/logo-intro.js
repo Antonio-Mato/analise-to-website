@@ -34,6 +34,11 @@
       this._escape = e => { if (e.key === 'Escape') this.finish(); };
     }
     connectedCallback() {
+      // intro-guard.js decides before first paint whether the intro plays at all.
+      if (!document.documentElement.classList.contains('intro-pending')) {
+        this.remove();
+        return;
+      }
       this.render();
       this._reduce = matchMedia('(prefers-reduced-motion: reduce)');
       this._motionChange = () => { if (this._reduce.matches) this.finish(); };
@@ -77,7 +82,7 @@
         #trace { stroke-dasharray:1; stroke-dashoffset:1; }
         #finished { opacity:0; }
         .logo { transform-origin:0 0; }
-        button { position:absolute; bottom:28px; right:32px; border:0; background:transparent; padding:12px; color:#587072; font:12px/1.5 system-ui,sans-serif; cursor:pointer; }
+        button { position:absolute; bottom:28px; right:32px; border:0; background:transparent; padding:12px; color:#587072; font:12px/1.5 Commissioner,"Segoe UI",Arial,sans-serif; cursor:pointer; }
         button:hover { color:#00939d; }
         button:focus-visible { outline:2px solid #00939d; outline-offset:3px; }
         :host([hold]) button { display:none; }
@@ -99,7 +104,7 @@
         <button type="button"></button>
       </div>`;
       const button = this.shadowRoot.querySelector('button');
-      button.textContent = this.getAttribute('skip-label') || 'Skip intro ↗';
+      button.textContent = this.getAttribute('skip-label') || 'Skip intro';
       button.setAttribute('aria-label', this.getAttribute('skip-aria-label') || 'Skip logo animation');
     }
     async play({ speed = this.getAttribute('speed') || 1, immediate = false } = {}) {

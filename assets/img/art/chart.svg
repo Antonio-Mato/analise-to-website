@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 250" width="340" height="250">
+  <style>.a-paper{fill:#fff;stroke:#0f3236;stroke-width:2.5;stroke-linejoin:round}.a-tint{fill:#dbf0f1}.a-ink{fill:#0f3236}.a-mute{fill:#cfdfe0}.a-badge{fill:#eef8f8;stroke:#00939d;stroke-width:2}.a-line-teal{fill:none;stroke:#007a83;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.a-grid{fill:none;stroke:#e1eced;stroke-width:1.5;stroke-dasharray:3 6}.a-base{stroke:#0f3236;stroke-width:2.5;stroke-linecap:round}.a-bars rect{fill:#dbf0f1;stroke:#0f3236;stroke-width:2.5}.a-bars .is-accent{fill:#00939d}.a-trend{fill:none;stroke:#00666d;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1}.a-dot{fill:#f3b23e;stroke:#0f3236;stroke-width:2.5}</style>
+  <rect class="a-paper" x="1.5" y="1.5" width="337" height="247" rx="22"/>
+  <circle cx="32" cy="34" r="11" class="a-tint"/>
+  <path d="m27 34.5 3.5 3.5 6.5-7" class="a-line-teal"/>
+  <rect x="52" y="26" width="78" height="8" rx="4" class="a-ink"/>
+  <rect x="52" y="39" width="48" height="6" rx="3" class="a-mute"/>
+  <rect x="208" y="21" width="64" height="27" rx="13.5" class="a-badge"/>
+  <path d="m224 40 7-7 5 5 10-10M241 28h5.5v5.5" class="a-line-teal"/>
+  <path d="M26 86h288M26 128h288M26 170h288" class="a-grid"/>
+  <g class="a-bars">
+    <rect x="40" y="166" width="28" height="46" rx="7"/>
+    <rect x="86" y="146" width="28" height="66" rx="7"/>
+    <rect x="132" y="156" width="28" height="56" rx="7"/>
+    <rect x="178" y="124" width="28" height="88" rx="7"/>
+    <rect x="224" y="104" width="28" height="108" rx="7" class="is-accent"/>
+    <rect x="270" y="84" width="28" height="128" rx="7" class="is-accent"/>
+  </g>
+  <path d="M24 212.5h292" class="a-base"/>
+  <path d="m54 142 46-20 46 10 46-32 46-18 46-22" class="a-trend" pathLength="1"/>
+  <circle cx="284" cy="60" r="6.5" class="a-dot"/>
+</svg>

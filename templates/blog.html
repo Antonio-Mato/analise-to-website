@@ -1,0 +1,23 @@
+    <section class="blog-head" aria-labelledby="blog-title">
+      <div class="hero__backdrop" aria-hidden="true"><div class="hero__grid"></div></div>
+      <div class="container">
+        <p class="eyebrow">Αναγνωστήριο</p>
+        <h1 class="blog-head__title" id="blog-title">Λογιστικά &amp; φορολογικά, με <span class="root-word root-word--ink">απλά λόγια<svg class="root-word__tick" viewBox="0 0 44 100" aria-hidden="true" focusable="false"><path d="M4 55 15 86 37 9" pathLength="1"/></svg><span class="root-word__bar" aria-hidden="true"></span></span></h1>
+        <p class="blog-head__lead">Οδηγοί και σκέψεις για όσα απασχολούν μια επιχείρηση: από την έναρξη και τα βιβλία έως τους φορολογικούς ελέγχους.</p>
+        {{search}}
+        {{filters}}
+      </div>
+    </section>
+    <section class="blog-list" aria-label="Όλα τα άρθρα">
+      <div class="container">
+        <section class="resume" id="resume" aria-labelledby="resume-title" hidden>
+          <h2 class="resume__title" id="resume-title">Συνεχίστε την ανάγνωση</h2>
+          <div class="resume__list"></div>
+        </section>
+        <p class="blog-list__count" role="status"></p>
+        <div class="posts">
+        {{cards}}
+        </div>
+        <p class="posts__none" hidden>Δεν βρέθηκαν άρθρα. Δοκιμάστε άλλη λέξη ή κατηγορία.</p>
+      </div>
+    </section>

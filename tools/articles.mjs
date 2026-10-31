@@ -5,7 +5,7 @@
 //   node tools/articles.mjs list                   every article, newest first
 //   node tools/articles.mjs save <file.md>...      adds articles, or replaces those at the same address
 //   node tools/articles.mjs show <address> [file]  prints an article, or saves it to a file to edit
-//   node tools/articles.mjs remove <address>...    takes articles off the site ("lorem-ipsum-*" matches several)
+//   node tools/articles.mjs remove <address>...    takes articles off the site ("old-*" matches several)
 //   node tools/articles.mjs restore <address>...   brings removed articles back
 //
 // Saving, removing and restoring rebuild the blog. The file format is in

@@ -48,11 +48,13 @@ function respond(bool $ok, int $status, string $message): void
     header('Content-Type: text/html; charset=utf-8');
     echo '<!doctype html><html lang="el"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        . '<title>' . $title . ' | ' . SITE_NAME . '</title></head>'
-        . '<body style="max-width:36rem;margin:4rem auto;padding:0 1rem;font-family:system-ui,sans-serif;line-height:1.6;color:#0c2124">'
-        . '<h1 style="font-size:1.5rem">' . $title . '</h1>'
+        . '<title>' . $title . ' | ' . SITE_NAME . '</title>'
+        . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400..800&amp;display=swap">'
+        . '<link rel="stylesheet" href="/assets/css/site.css"></head>'
+        . '<body class="form-reply">'
+        . '<h1>' . $title . '</h1>'
         . '<p>' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . '</p>'
-        . '<p><a href="/#epikoinonia" style="color:#00666d">Επιστροφή στον ιστότοπο</a></p>'
+        . '<p><a href="/#epikoinonia">Επιστροφή στον ιστότοπο</a></p>'
         . '</body></html>';
     exit;
 }
