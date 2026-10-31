@@ -753,15 +753,16 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
   --flow: var(--teal-600);
   --node: 44px;
   --gap: 2.25rem;
-  --drop: 2.75rem;
+  --lead: 2.75rem;
+  --drop: 4.5rem;
   --row-gap: 3.25rem;
   --card: 100%;
   display: grid;
   gap: var(--row-gap);
-  padding-top: var(--drop);
+  padding-top: var(--lead);
 }
 @media (min-width: 700px) {
-  .flow { --gap: 1.5rem; --drop: 3.5rem; --row-gap: 4rem; --card: calc((100% - var(--gap)) / 2); }
+  .flow { --gap: 1.5rem; --lead: 3.5rem; --drop: 6.5rem; --row-gap: 4rem; --card: calc((100% - var(--gap)) / 2); }
 }
 @media (min-width: 1100px) {
   .flow { --gap: 2rem; --card: calc((100% - 2 * var(--gap)) / 3); }
@@ -780,11 +781,11 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
   transform-origin: top;
   transition: transform 1.2s var(--ease-io) .2s;
 }
-.phase:first-child::after { top: calc(-1 * var(--drop)); }
+.phase:first-child::after { top: calc(-1 * var(--lead)); }
 .phase:first-child::before {
   content: "";
   position: absolute;
-  top: calc(-1 * var(--drop) - 6px);
+  top: calc(-1 * var(--lead) - 6px);
   left: calc(50% - 6px);
   width: 12px;
   height: 12px;
@@ -928,7 +929,8 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
 /* Where the whole flow ends up */
 .flow__end { --land: 1.25s; z-index: 1; justify-self: center; width: min(100%, 50rem); }
 
-/* The line splits in two and lands on the outer cards. A middle card takes the trunk. */
+/* The line splits in two and lands on the outer cards. A middle card takes the trunk.
+   The split sits near the label, which gives the arrows long shafts. */
 @media (min-width: 700px) {
   .phase__cards {
     --reach: calc(50% - var(--gap) / 2 - var(--card) / 2);
@@ -936,10 +938,10 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
   .phase__cards::before {
     content: "";
     position: absolute;
-    top: calc(var(--drop) / -2);
+    top: calc(var(--drop) * -.66);
     left: var(--reach);
     right: var(--reach);
-    height: calc(var(--drop) / 2 - 3px);
+    height: calc(var(--drop) * .66 - 3px);
     border: 3px solid var(--flow);
     border-bottom: 0;
     border-radius: 18px 18px 0 0;
