@@ -114,6 +114,24 @@ The form has a hidden honeypot field against basic spam. Add rate limiting or a 
 
 Component additions: the `dock`, `speed`, `skip-label` and `skip-aria-label` attributes, and the `intro-dock` and `intro-docked` events. `intro-complete` now reports `{ skipped, docked }`. Without `dock`, the component behaves as before.
 
+## Version history
+
+The whole project is kept in the private GitHub repository [analise-to-website](https://github.com/Antonio-Mato/analise-to-website), so any saved version can be brought back. GitHub only keeps the history: the live site still comes from the upload described under Deploy.
+
+The tag `before-services-redesign` marks the site with the earlier left-to-right services layout. To list the saved versions:
+
+```bash
+git log --oneline
+```
+
+To return every file to a saved version, then save that as the newest version:
+
+```bash
+git restore --source before-services-redesign -- .
+git commit -am "Go back to the earlier services layout"
+git push
+```
+
 ## Fonts
 
 Commissioner (variable, Greek and Latin) loads from Google Fonts. For GDPR, consider self-hosting it: download the WOFF2 files (for example via google-webfonts-helper), put them in `assets/fonts/`, replace the Google Fonts `<link>` tags with `@font-face` rules, and remove the two `preconnect` links.
