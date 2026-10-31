@@ -11,7 +11,7 @@
     var nav = w.performance.getEntriesByType('navigation')[0];
     internal = nav.type === 'back_forward' || (nav.type === 'navigate' && d.referrer.indexOf(w.location.origin + '/') === 0);
   } catch (e) {}
-  if (reduce || internal || !('customElements' in w) || !('animate' in Element.prototype)) return;
+  if (reduce || internal || !('customElements' in w) || !('animate' in Element.prototype) || !('adoptedStyleSheets' in d)) return;
   html.classList.add('intro-pending');
 
   function settle(instant) {

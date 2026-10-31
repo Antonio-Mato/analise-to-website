@@ -17,6 +17,8 @@
   letter-spacing: -.035em;
 }
 .blog-head__lead { max-width: 40rem; margin-top: 1.25rem; font-size: clamp(1.06rem, 1rem + .3vw, 1.2rem); }
+.not-found__links { margin-top: 1.5rem; font-weight: 650; }
+.not-found__links a { color: var(--teal-700); }
 
 .filters { display: none; flex-wrap: wrap; gap: .5rem; margin-top: 2rem; }
 .js .filters { display: flex; }

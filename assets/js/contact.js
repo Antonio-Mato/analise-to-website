@@ -1,5 +1,5 @@
-/* Contact form: accessible validation and an honest submission state. Success is shown
-   only when the server confirms that the message was sent. */
+/* Contact form: accessible validation, the spam check and an honest submission state.
+   Success is shown only when the server confirms that the message was sent. */
 (() => {
   const { $, icon } = window.Site;
 
@@ -47,6 +47,46 @@
     status.innerHTML = html;
   };
 
+  /* Cloudflare Turnstile. Its script loads only when someone starts on the form, so other
+     visitors never reach it. Most people never see it: it appears only if it needs a click.
+     The server makes the real decision: see worker/contact.js. */
+  const check = $('#form-check');
+  let widget = null, checkStarted = false, checkBroken = location.protocol === 'file:';
+
+  const startCheck = () => {
+    if (checkStarted || checkBroken) return;
+    checkStarted = true;
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.addEventListener('error', () => { checkBroken = true; });
+    script.addEventListener('load', () => {
+      widget = window.turnstile.render(check, {
+        sitekey: check.dataset.sitekey,
+        appearance: 'interaction-only',
+        size: check.offsetWidth < 300 ? 'compact' : 'flexible',
+        language: 'el',
+        theme: 'light',
+        'response-field': false,
+        'before-interactive-callback': () => check.classList.add('is-visible'),
+        'after-interactive-callback': () => check.classList.remove('is-visible'),
+        'error-callback': () => { checkBroken = true; }
+      });
+    });
+    document.head.append(script);
+  };
+  form.addEventListener('focusin', startCheck);
+
+  // Usually ready long before someone presses send. A visible challenge waits for their click.
+  const checkToken = async () => {
+    startCheck();
+    for (let waited = 0; !checkBroken && waited < (check.classList.contains('is-visible') ? 60000 : 8000); waited += 200) {
+      const token = widget !== null && window.turnstile.getResponse(widget);
+      if (token) return token;
+      await new Promise(resolve => setTimeout(resolve, 200));
+    }
+    return '';
+  };
+
   form.addEventListener('submit', async event => {
     event.preventDefault();
     form.dataset.attempted = 'true';
@@ -60,12 +100,14 @@
     submit.disabled = true;
     submitLabel.textContent = 'Αποστολή…';
     setStatus('', '');
+    const body = new FormData(form);
+    body.set('cf-turnstile-response', await checkToken());
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
     try {
       const response = await fetch(form.action, {
         method: 'POST',
-        body: new FormData(form),
+        body,
         headers: { Accept: 'application/json' },
         signal: controller.signal
       });
@@ -79,6 +121,7 @@
       setStatus('error', `${icon('alert')}<span><strong>Το μήνυμα δεν στάλθηκε.</strong> Δοκιμάστε ξανά σε λίγο ή επικοινωνήστε απευθείας μαζί μας στο <a href="tel:+302104810111">210 481 0111</a> ή στο <a href="mailto:info@analiseto.gr">info@analiseto.gr</a>.</span>`);
     } finally {
       clearTimeout(timer);
+      if (widget !== null) window.turnstile.reset(widget); // a token works only once
       submit.disabled = false;
       submitLabel.textContent = 'Αποστολή μηνύματος';
     }

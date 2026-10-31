@@ -6,6 +6,10 @@ import { esc } from './site-parts.mjs';
 
 const LITERAL_STAR = '\uE000'; // stands in for \* until bold and italic have been handled
 
+// Where articles may point. Anything else stops the build, so it can never reach a page.
+const ALLOWED_LINK = /^(https?:|mailto:|tel:|#|\/(?!\/))/i;
+const SITE_ADDRESS = /^\/(?!\/)/;
+
 // A "/" address inside the site, written so it also opens from the folder on a computer.
 const siteAddress = (url, root) => root + (url === '/' || url.startsWith('/#') ? `index.html${url.slice(1)}` : url.slice(1));
 
@@ -15,7 +19,7 @@ export function renderMarkdown(source, root) {
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (all, label, url) => {
-      if (/^javascript:/i.test(url)) return label;
+      if (!ALLOWED_LINK.test(url)) throw new Error(`The link "${url}" is not allowed. Use https:, mailto:, tel:, # or a site address starting with /.`);
       const external = /^https?:/i.test(url) ? ' target="_blank" rel="noopener"' : '';
       return `<a href="${url.startsWith('/') ? siteAddress(url, root) : url}"${external}>${label}</a>`;
     })
@@ -40,7 +44,8 @@ export function renderMarkdown(source, root) {
       html.push('<hr>');
       i++;
     } else if (image) {
-      const src = image[2].startsWith('/') ? root + image[2].slice(1) : image[2];
+      if (!SITE_ADDRESS.test(image[2])) throw new Error(`The image "${image[2]}" must be a file on this site, with an address starting with /.`);
+      const src = root + image[2].slice(1);
       html.push(`<figure><img src="${esc(src)}" alt="${esc(image[1])}" loading="lazy" decoding="async">${image[1] ? `<figcaption>${esc(image[1])}</figcaption>` : ''}</figure>`);
       i++;
     } else if (line.startsWith('>')) {

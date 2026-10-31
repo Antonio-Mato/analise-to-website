@@ -25,6 +25,21 @@
   };
   const duration = 3200;
   const dockDuration = 1100;
+  const styles = `
+    :host { display:block; --intro-background:#fff; --intro-logo-width:540px; }
+    :host(:not([inline])) { position:fixed; inset:0; z-index:10000; }
+    :host([hidden]) { display:none !important; }
+    .surface { position:relative; display:grid; place-items:center; width:100%; height:100%; min-height:240px; background:var(--intro-background); }
+    :host(:not([inline])) .surface { min-height:100dvh; }
+    .logo { width:min(var(--intro-logo-width),86%); display:block; overflow:visible; }
+    .piece { opacity:0; }
+    #trace { stroke-dasharray:1; stroke-dashoffset:1; }
+    #finished { opacity:0; }
+    .logo { transform-origin:0 0; }
+    button { position:absolute; bottom:28px; right:32px; border:0; background:transparent; padding:12px; color:#587072; font:12px/1.5 Commissioner,"Segoe UI",Arial,sans-serif; cursor:pointer; }
+    button:hover { color:#00939d; }
+    button:focus-visible { outline:2px solid #00939d; outline-offset:3px; }
+    :host([hold]) button { display:none; }`;
   class LogoIntro extends HTMLElement {
     constructor() {
       super();
@@ -70,23 +85,11 @@
         ['monogram', 1580, 600],
         ['tagline', 1880, 650]
       ];
+      // An adopted stylesheet applies at once and, unlike an inline style tag, passes a strict content security policy.
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(styles);
+      this.shadowRoot.adoptedStyleSheets = [sheet];
       this.shadowRoot.innerHTML = `
-      <style>
-        :host { display:block; --intro-background:#fff; --intro-logo-width:540px; }
-        :host(:not([inline])) { position:fixed; inset:0; z-index:10000; }
-        :host([hidden]) { display:none !important; }
-        .surface { position:relative; display:grid; place-items:center; width:100%; height:100%; min-height:240px; background:var(--intro-background); }
-        :host(:not([inline])) .surface { min-height:100dvh; }
-        .logo { width:min(var(--intro-logo-width),86%); display:block; overflow:visible; }
-        .piece { opacity:0; }
-        #trace { stroke-dasharray:1; stroke-dashoffset:1; }
-        #finished { opacity:0; }
-        .logo { transform-origin:0 0; }
-        button { position:absolute; bottom:28px; right:32px; border:0; background:transparent; padding:12px; color:#587072; font:12px/1.5 Commissioner,"Segoe UI",Arial,sans-serif; cursor:pointer; }
-        button:hover { color:#00939d; }
-        button:focus-visible { outline:2px solid #00939d; outline-offset:3px; }
-        :host([hold]) button { display:none; }
-      </style>
       <div class="surface">
         <svg class="logo" viewBox="0 0 404 108" role="img" aria-labelledby="logo-title">
           <title id="logo-title">ΑΜ — ανάλυσέ το. Λογιστικά · Φοροτεχνικά</title>

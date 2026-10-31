@@ -1,6 +1,6 @@
 // What every generated page is made of: the files in templates/, the header and footer
-// taken from index.html, and the article cards. The header, footer, icons and fonts are
-// read from index.html, so edits there reach the blog on the next build.
+// taken from index.html, and the article cards. The header, footer and icons are read
+// from index.html, so edits there reach the blog on the next build.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -45,7 +45,6 @@ export function sharedParts(home, base) {
   const sprite = pick(/<svg class="sprite"[\s\S]*?<\/svg>/, 'icon sprite');
   const header = pick(/<header class="site-header"[\s\S]*?<\/header>/, 'site header');
   const footer = pick(/<footer class="site-footer">[\s\S]*?<\/footer>/, 'site footer');
-  const fonts = pick(/<link rel="preconnect"[\s\S]*?family=Commissioner[^>]*>/, 'font links');
   // Links lead to real .html files, so they also work when a page is opened from the folder.
   const relink = (html, root) => html
     .replace('class="to-top" href="#top"', 'class="to-top" href="#main"')
@@ -55,9 +54,11 @@ export function sharedParts(home, base) {
     .replace(/src="assets\//g, `src="${root}assets/`);
   const template = name => readFileSync(join(base, 'templates', `${name}.html`), 'utf8').trimEnd();
   return {
-    sprite, fonts,
-    templates: Object.fromEntries(['page', 'article', 'blog', 'card', 'latest'].map(name => [name, template(name)])),
-    header: root => relink(header, root).replace(`class="nav__link" href="${root}blog/index.html"`, `class="nav__link is-active" aria-current="true" href="${root}blog/index.html"`),
+    sprite,
+    templates: Object.fromEntries(['page', 'article', 'blog', 'card', 'latest', 'not-found'].map(name => [name, template(name)])),
+    header: (root, inBlog) => inBlog
+      ? relink(header, root).replace(`class="nav__link" href="${root}blog/index.html"`, `class="nav__link is-active" aria-current="true" href="${root}blog/index.html"`)
+      : relink(header, root),
     footer: root => relink(footer, root)
   };
 }
@@ -99,7 +100,7 @@ export const postCard = (post, parts, root, { variant = '', heading = 'h3' } = {
 });
 
 // The page around the content. pageFiles names the page's own .css and .js in assets/.
-export const page = (parts, { root, path, title, description, type, schema, main, pageFiles, themeColor = '#ffffff' }) => fill(parts.templates.page, {
+export const page = (parts, { root, path, title, description, type, schema, main, pageFiles, inBlog = true, themeColor = '#ffffff' }) => fill(parts.templates.page, {
   root,
   title: esc(title),
   description: esc(description),
@@ -107,10 +108,9 @@ export const page = (parts, { root, path, title, description, type, schema, main
   themeColor,
   type,
   brand: BRAND,
-  fonts: parts.fonts,
   pageFiles,
   schema: jsonLd(schema),
-  header: parts.header(root),
+  header: parts.header(root, inBlog),
   main,
   footer: parts.footer(root),
   sprite: parts.sprite

@@ -9,7 +9,10 @@
     if (state?.done) {
       $('.post__meta', post).insertAdjacentHTML('beforeend', `<span class="post__done">${icon('check')}Διαβάστηκε</span>`);
     } else if (state) {
-      $('.cover', post).insertAdjacentHTML('beforeend', `<span class="post__read" style="--read:${state.read}"></span>`);
+      const bar = document.createElement('span');
+      bar.className = 'post__read';
+      bar.style.setProperty('--read', Number(state.read) || 0);
+      $('.cover', post).append(bar);
     }
   });
 

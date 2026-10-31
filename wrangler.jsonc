@@ -1,0 +1,39 @@
+// Cloudflare settings for the site. To publish: npx wrangler@4.153.0 deploy
+// That command runs the tests and builds dist/, and stops if either fails.
+{
+  "name": "analiseto",
+  "main": "worker/contact.js",
+  "compatibility_date": "2026-10-01",
+  "build": {
+    "command": "node --test \"tests/*.test.mjs\" && node tools/build-dist.mjs"
+  },
+  "assets": {
+    "directory": "./dist",
+    // Pages stay at their real .html addresses; _redirects covers / and /blog/.
+    "html_handling": "none",
+    // Unknown addresses get 404.html without running the Worker, so junk traffic can't use up its daily quota.
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/contact"]
+  },
+  "routes": [
+    { "pattern": "analiseto.gr", "custom_domain": true },
+    { "pattern": "www.analiseto.gr", "custom_domain": true }
+  ],
+  // No public test addresses: the WAF and rate limit protect the domain, not these.
+  "workers_dev": false,
+  "preview_urls": false,
+  // Keeps only the Worker's own outcome words, not a record of each request.
+  "observability": {
+    "enabled": true,
+    "logs": { "invocation_logs": false }
+  },
+  "secrets": {
+    "required": ["TURNSTILE_SECRET_KEY", "RESEND_API_KEY"]
+  },
+  "vars": {
+    "SITE_ORIGINS": "https://analiseto.gr,https://www.analiseto.gr",
+    "MAIL_API": "https://api.resend.com/emails",
+    "MAIL_FROM": "ΑΜ Ανάλυσέ το <no-reply@forms.analiseto.gr>",
+    "MAIL_TO": "info@analiseto.gr"
+  }
+}

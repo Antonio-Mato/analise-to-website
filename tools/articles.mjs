@@ -14,6 +14,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { renderMarkdown } from './markdown.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const databasePath = base => join(base, 'database', 'articles.db');
@@ -63,6 +64,11 @@ function parseArticle(path, base) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(details.date)) throw new Error(`${slug}.md: write the date as YYYY-MM-DD.`);
   if (!draft && !body) throw new Error(`${slug}.md: the article has no text.`);
   if (details.cover && !existsSync(join(base, details.cover.replace(/^\//, '')))) throw new Error(`${slug}.md: the cover ${details.cover} was not found.`);
+  try {
+    renderMarkdown(body, ''); // a refused link stops here, before anything is saved
+  } catch (error) {
+    throw new Error(`${slug}.md: ${error.message}`);
+  }
   return {
     slug,
     title: details.title,

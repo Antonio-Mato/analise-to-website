@@ -14,3 +14,11 @@ node_modules/
 
 # SQLite's short-lived working file
 *.db-journal
+
+# Rebuilt for every deployment: see tools/build-dist.mjs
+dist/
+.wrangler/
+
+# Secrets for trying the Worker locally
+.dev.vars*
+.env*

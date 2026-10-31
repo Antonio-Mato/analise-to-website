@@ -49,7 +49,6 @@ function respond(bool $ok, int $status, string $message): void
     echo '<!doctype html><html lang="el"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<title>' . $title . ' | ' . SITE_NAME . '</title>'
-        . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400..800&amp;display=swap">'
         . '<link rel="stylesheet" href="/assets/css/site.css"></head>'
         . '<body class="form-reply">'
         . '<h1>' . $title . '</h1>'

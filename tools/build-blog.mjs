@@ -38,6 +38,19 @@ function indexPage(posts, parts) {
   });
 }
 
+// Shown for any unknown address, at any depth, so its links start from the site root.
+const notFoundPage = parts => page(parts, {
+  root: '/',
+  path: '404.html',
+  title: `Η σελίδα δεν βρέθηκε | ${BRAND}`,
+  description: 'Η σελίδα που ζητήσατε δεν υπάρχει.',
+  type: 'website',
+  pageFiles: 'blog',
+  inBlog: false,
+  schema: { '@context': 'https://schema.org', '@type': 'WebPage', name: `Η σελίδα δεν βρέθηκε | ${BRAND}`, inLanguage: 'el' },
+  main: fill(parts.templates['not-found'], { root: '/' })
+});
+
 function homeSection(posts, parts) {
   if (!posts.length) return '<!-- blog:latest --><!-- /blog:latest -->';
   const [lead, ...rest] = posts.slice(0, HOME_COUNT);
@@ -73,6 +86,7 @@ export function buildBlog(base = resolve(dirname(fileURLToPath(import.meta.url))
   for (const post of posts) new ArticlePage(post, posts, parts).write(base);
   writeFileSync(homePath, home.replace(/<!-- blog:latest[\s\S]*?<!-- \/blog:latest -->/, () => homeSection(posts, parts)));
   writeFileSync(join(base, 'sitemap.xml'), sitemap(posts));
+  writeFileSync(join(base, '404.html'), notFoundPage(parts));
   return posts.length;
 }
 

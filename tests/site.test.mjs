@@ -1,0 +1,137 @@
+// Rules the published pages and settings must keep. A change that breaks one of them would
+// break the strict content security policy or reopen something the audit closed.
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, sep } from 'node:path';
+import { test } from 'node:test';
+import { ROOT } from './helpers.mjs';
+
+const read = file => readFileSync(join(ROOT, file), 'utf8');
+const walk = dir => readdirSync(join(ROOT, dir), { recursive: true })
+  .map(file => `${dir}/${file.split(sep).join('/')}`)
+  .filter(file => statSync(join(ROOT, file)).isFile());
+
+const pages = ['index.html', '404.html', ...walk('blog').filter(file => file.endsWith('.html'))];
+const scripts = walk('assets/js');
+const styles = walk('assets/css');
+const headers = read('_headers');
+const policy = headers.match(/Content-Security-Policy: (.+)/)[1];
+const directive = name => policy.split('; ').find(part => part.startsWith(`${name} `));
+// wrangler.jsonc allows // comments; only whole comment lines are used in it.
+const wrangler = JSON.parse(read('wrangler.jsonc').replace(/^\s*\/\/.*$/gm, ''));
+
+test('no page loads anything from a font service', () => {
+  for (const file of [...pages, ...styles, ...scripts, 'contact.php', 'templates/page.html']) {
+    assert.doesNotMatch(read(file), /fonts\.(googleapis|gstatic)\.com|fonts\.bunny\.net|use\.typekit/, file);
+  }
+});
+
+test('the font is really here, under its licence', () => {
+  const css = read('assets/css/site.css');
+  for (const [, name] of css.matchAll(/url\("\.\.\/fonts\/([^"]+)"\)/g)) {
+    assert.equal(readFileSync(join(ROOT, 'assets', 'fonts', name)).subarray(0, 4).toString('latin1'), 'wOF2', name);
+  }
+  assert.match(read('assets/fonts/OFL.txt'), /SIL OPEN FONT LICENSE/);
+});
+
+test('every font-family in the styles is the one font', () => {
+  for (const file of styles) {
+    for (const [, family] of read(file).matchAll(/font-family:\s*([^;}]+)/g)) {
+      assert.match(family, /^(var\(--font\)|"Commissioner"|inherit)/, `${file}: ${family}`);
+    }
+  }
+});
+
+test('pages have no inline scripts, styles or event handlers', () => {
+  for (const file of pages) {
+    const html = read(file);
+    assert.doesNotMatch(html, /<style[\s>]/, `${file}: <style>`);
+    assert.doesNotMatch(html, /\sstyle="/, `${file}: style attribute`);
+    assert.doesNotMatch(html, /\son[a-z]+\s*=\s*["']/, `${file}: event handler`);
+    assert.doesNotMatch(html, /href\s*=\s*["']\s*javascript:/i, `${file}: javascript link`);
+    for (const [, attributes] of html.matchAll(/<script\b([^>]*)>/g)) {
+      assert.match(attributes, /\bsrc="|type="application\/ld\+json"/, `${file}: inline script`);
+    }
+  }
+});
+
+test('scripts write no inline styles or stored values into HTML', () => {
+  for (const file of scripts) {
+    const code = read(file);
+    assert.doesNotMatch(code, /<style|style="|setAttribute\('style'/, file);
+    assert.doesNotMatch(code, /\beval\(|new Function\(|document\.write\(/, file);
+    // logo-intro.js builds its drawing only from the constants at the top of that file.
+    if (file !== 'assets/js/logo-intro.js') assert.doesNotMatch(code, /(innerHTML|insertAdjacentHTML)[^;]*\$\{(?!icon\()/, `${file}: value written into HTML`);
+  }
+});
+
+test('links that open a new tab cannot reach back to this page', () => {
+  for (const file of pages) {
+    for (const [tag] of read(file).matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)) assert.match(tag, /rel="[^"]*noopener/, tag);
+  }
+});
+
+test('outside addresses in the pages are only the known ones', () => {
+  const allowed = new Set(['analiseto.gr', 'schema.org', 'www.google.com']);
+  for (const file of pages) {
+    for (const [, host] of read(file).matchAll(/(?:src|href|action|content)="https?:\/\/([^/"]+)/g)) assert.ok(allowed.has(host), `${file}: ${host}`);
+  }
+});
+
+test('the content policy stays strict', () => {
+  assert.doesNotMatch(policy, /unsafe-inline|unsafe-eval|\*/);
+  assert.equal(directive('default-src'), "default-src 'none'");
+  assert.equal(directive('script-src'), "script-src 'self' https://challenges.cloudflare.com");
+  assert.equal(directive('style-src'), "style-src 'self'");
+  assert.equal(directive('font-src'), "font-src 'self'");
+  assert.equal(directive('connect-src'), "connect-src 'self'");
+  assert.equal(directive('form-action'), "form-action 'self'");
+  assert.equal(directive('base-uri'), "base-uri 'none'");
+  assert.equal(directive('frame-ancestors'), "frame-ancestors 'none'");
+});
+
+test('the other security headers are present', () => {
+  assert.match(headers, /^\/\*$/m);
+  assert.match(headers, /X-Content-Type-Options: nosniff/);
+  assert.match(headers, /Referrer-Policy: strict-origin-when-cross-origin/);
+  assert.match(headers, /Permissions-Policy: /);
+  assert.ok(headers.split('\n').every(line => line.length <= 2000), 'Cloudflare\'s line limit');
+});
+
+test('only the font files are cached for long', () => {
+  assert.deepEqual(headers.split('\n').filter(line => /^\S/.test(line) && !line.startsWith('#')), ['/*', '/assets/fonts/*']);
+  assert.equal(headers.match(/Cache-Control/g).length, 1);
+  assert.match(headers, /\/assets\/fonts\/\*\n\s+Cache-Control: public, max-age=31536000, immutable/);
+});
+
+test('the only public addresses are the site\'s own', () => {
+  assert.equal(wrangler.workers_dev, false);
+  assert.equal(wrangler.preview_urls, false);
+  assert.deepEqual(wrangler.routes.map(route => route.pattern), ['analiseto.gr', 'www.analiseto.gr']);
+});
+
+test('only the form runs code; everything else is a plain file', () => {
+  assert.equal(wrangler.assets.directory, './dist');
+  assert.deepEqual(wrangler.assets.run_worker_first, ['/api/contact']);
+  assert.equal(wrangler.assets.not_found_handling, '404-page');
+  assert.equal(wrangler.assets.html_handling, 'none');
+  assert.equal(read('index.html').match(/<form[^>]*action="([^"]+)"/)[1], '/api/contact');
+});
+
+test('secrets are required by name and never written in the settings', () => {
+  assert.deepEqual(wrangler.secrets.required, ['TURNSTILE_SECRET_KEY', 'RESEND_API_KEY']);
+  assert.deepEqual(Object.keys(wrangler.vars).sort(), ['MAIL_API', 'MAIL_FROM', 'MAIL_TO', 'SITE_ORIGINS']);
+});
+
+test('deploying runs the tests and the safe build first', () => {
+  assert.match(wrangler.build.command, /node --test .*&& node tools\/build-dist\.mjs/);
+});
+
+test('local secrets and build output stay out of Git', () => {
+  const ignored = read('.gitignore').split('\n');
+  for (const entry of ['dist/', '.dev.vars*', '.env*', '.wrangler/']) assert.ok(ignored.includes(entry), entry);
+});
+
+test('the Turnstile script is loaded from Cloudflare\'s own address, as it must be', () => {
+  assert.match(read('assets/js/contact.js'), /'https:\/\/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js\?render=explicit'/);
+});

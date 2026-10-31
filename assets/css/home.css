@@ -795,6 +795,7 @@ select.field__input { padding-right: 2.75rem; appearance: none; cursor: pointer;
 
 .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 
+.form__check.is-visible { margin-top: 1.5rem; }
 .form__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.5rem; }
 .form__submit[disabled] { cursor: progress; opacity: .75; transform: none; }
 .form__submit[disabled] .btn__icon .ico { animation: none; }

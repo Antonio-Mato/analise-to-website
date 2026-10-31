@@ -1,12 +1,14 @@
 // Minimal static server for local preview — no dependencies.
 // Usage: node tools/serve.mjs [root=.] [port=4173]
+// Serves only what would go online, only to this computer, with the live site's headers.
 // Form submissions (POST) are answered with 501, so the contact form shows its
 // honest "not sent" state during preview. The blog is built once at the start;
 // after that tools/articles.mjs rebuilds it whenever the articles change.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { extname, join, normalize, resolve, sep } from 'node:path';
+import { extname, join, normalize, relative, resolve, sep } from 'node:path';
 import { buildBlog } from './build-blog.mjs';
+import { PUBLIC } from './build-dist.mjs';
 
 const root = resolve(process.argv[2] || '.');
 const port = Number(process.argv[3] || process.env.PORT || 4173);
@@ -15,6 +17,9 @@ try {
 } catch (error) {
   console.error(`Blog not built: ${error.message}`);
 }
+const siteHeaders = Object.fromEntries((await readFile(join(root, '_headers'), 'utf8')).split('\n')
+  .filter(line => /^\s+[\w-]+:/.test(line) && !line.includes('Cache-Control'))
+  .map(line => [line.slice(0, line.indexOf(':')).trim(), line.slice(line.indexOf(':') + 1).trim()]));
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -35,6 +40,11 @@ const types = {
 };
 
 createServer(async (req, res) => {
+  // Another site can point its own name at this address, but it cannot fake this header.
+  if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host || '')) {
+    res.writeHead(403).end('Forbidden');
+    return;
+  }
   let url, pathname;
   try {
     url = new URL(req.url, 'http://localhost');
@@ -49,8 +59,9 @@ createServer(async (req, res) => {
     return;
   }
   let file = normalize(join(root, pathname));
-  if (file !== root && !file.startsWith(root + sep)) {
-    res.writeHead(403).end('Forbidden');
+  const [top] = relative(root, file).split(sep);
+  if (pathname.includes(':') || (top && (!PUBLIC.includes(top) || top.startsWith('_')))) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found');
     return;
   }
   try {
@@ -63,6 +74,7 @@ createServer(async (req, res) => {
     }
     const body = await readFile(file);
     res.writeHead(200, {
+      ...siteHeaders,
       'Content-Type': types[extname(file).toLowerCase()] || 'application/octet-stream',
       'Cache-Control': 'no-store'
     });

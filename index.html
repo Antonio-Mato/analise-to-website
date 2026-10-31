@@ -19,9 +19,6 @@
 
   <script src="assets/js/intro-guard.js"></script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400..800&amp;display=swap">
   <link rel="stylesheet" href="assets/css/site.css">
   <link rel="stylesheet" href="assets/css/cards.css">
   <link rel="stylesheet" href="assets/css/home.css">
@@ -475,9 +472,10 @@
             <p class="contact__company">ΑΜ Ανάλυσέ το ΙΚΕ</p>
           </div>
 
-          <form class="form" id="contact-form" action="contact.php" method="post" aria-labelledby="form-title" data-reveal>
+          <form class="form" id="contact-form" action="/api/contact" method="post" aria-labelledby="form-title" data-reveal>
             <h3 class="form__title" id="form-title">Στείλτε μας μήνυμα</h3>
             <p class="form__note">Τα πεδία με αστερίσκο (<span aria-hidden="true">*</span>) είναι υποχρεωτικά.</p>
+            <noscript><p class="form__note">Η φόρμα χρειάζεται JavaScript. Μπορείτε να μας καλέσετε στο <a href="tel:+302104810111">210 481 0111</a> ή να γράψετε στο <a href="mailto:info@analiseto.gr">info@analiseto.gr</a>.</p></noscript>
 
             <div class="form__grid">
               <div class="field">
@@ -525,6 +523,8 @@
                 <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
               </div>
             </div>
+
+            <div class="form__check" id="form-check" data-sitekey="1x00000000000000000000BB"></div>
 
             <div class="form__actions">
               <button class="btn btn--primary form__submit" type="submit">

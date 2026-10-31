@@ -1,9 +1,10 @@
 # ΑΜ Ανάλυσέ το — website
 
-A responsive website with a blog for the accounting and tax firm **ΑΜ Ανάλυσέ το ΙΚΕ** (analiseto.gr). It is plain HTML, CSS and JavaScript, with no framework or third-party script. A small script with no dependencies generates the blog pages. The homepage is about 45 KB gzipped, plus the web font.
+A responsive website with a blog for the accounting and tax firm **ΑΜ Ανάλυσέ το ΙΚΕ** (analiseto.gr). It is plain HTML, CSS and JavaScript, with no framework and no packages. A small script with no dependencies generates the blog pages. The only outside script is Cloudflare Turnstile, which loads when someone starts on the contact form. The homepage is about 45 KB gzipped, plus the web font.
 
 ```
 index.html               The main page: content, Greek metadata, structured data
+404.html                  Shown for unknown addresses (generated)
 assets/css/site.css       Every page: design tokens, header, footer, reveals
 assets/css/cards.css      Article cards and covers
 assets/css/home.css       Main page sections
@@ -18,13 +19,17 @@ assets/js/home.js         Main page: hero, steps, service links
 assets/js/contact.js      Contact form
 assets/js/blog.js         Article list: search, filters
 assets/js/article.js      Every article: the ArticleReader class
+assets/fonts/             Commissioner and its licence
 assets/img/art/           Illustrations used in the hero and on the covers
 assets/img/logo.svg       HD vector logo (header and footer; same paths as the intro)
 assets/img/logo.png       Original 404×108 logo, kept for the structured data
 assets/img/favicon.svg    √ mark from the logo
 assets/img/careers-interview.svg  Illustration in the careers section
-contact.php               Optional mail handler for the contact form
-database/articles.db      The articles, in their own SQLite database (never uploaded)
+worker/contact.js         The contact form's server side, on Cloudflare Workers
+contact.php               Older PHP handler: not used on Cloudflare, never deployed
+_headers, _redirects      Security headers and folder addresses for Cloudflare
+wrangler.jsonc            Cloudflare settings
+database/articles.db      The articles, in their own SQLite database (never deployed)
 database/article-template.md  The format of an article file
 blog/                     Generated pages, one .html file per article (do not edit)
 templates/                The one layout for all articles, cards and blog pages
@@ -34,7 +39,10 @@ tools/article-page.mjs    The ArticlePage class: makes every article page
 tools/build-blog.mjs      Builds the blog from the database
 tools/site-parts.mjs      Parts shared by the generated pages
 tools/markdown.mjs        Turns article text into HTML
+tools/build-dist.mjs      Builds dist/, the only folder that goes online
 tools/serve.mjs           Local preview server (development only)
+tests/                    Security and regression tests
+docs/                     The security audit and report (private: they list weaknesses)
 ```
 
 ## Preview locally
@@ -47,11 +55,29 @@ node tools/serve.mjs
 
 Then open http://localhost:4173. Double-clicking `index.html` in the folder also works: every page and article opens, and only the contact form needs a real server.
 
-The server answers contact form submissions with an error, so in preview the form correctly reports that the message was not sent. It listens on this computer only.
+The server answers contact form submissions with an error, so in preview the form correctly reports that the message was not sent. It listens on this computer only, answers only requests for `localhost`, serves only the files that would go online, and sends the live site's security headers, so anything they would block shows up here first.
+
+## Tests
+
+```bash
+node --test "tests/*.test.mjs"
+```
+
+They need no packages and change nothing: builds and servers run on a throwaway copy, and Turnstile and the mail service are stand-ins. Run them after any change to the form, the build or the headers. Publishing runs them too.
 
 ## Deploy
 
-Upload `index.html`, `assets/`, `blog/`, `contact.php`, `robots.txt` and `sitemap.xml` to the web root. Do not upload `database/`, `templates/`, `tools/`, `.claude/` or this README. Back up the current WordPress site before replacing it, and serve the site over HTTPS.
+The site runs on Cloudflare Workers, on the Free plan. Only `dist/` goes online. `tools/build-dist.mjs` copies the files named in its `PUBLIC` list and nothing else, so `database/`, `tools/`, `docs/` and this README can't be published by accident, and a new file stays private until it is added to that list.
+
+```bash
+npx wrangler@4.153.0 deploy
+```
+
+That one command runs the tests, rebuilds the blog and `dist/`, and publishes. It stops if a test fails, if a secret is missing, or if `index.html` still has Cloudflare's test key.
+
+First-time setup is in section 4 of `docs/security-report.md`: the Cloudflare and Resend accounts, the two secrets, the DNS move and the dashboard settings. Back up the current WordPress site first, and copy every mail record before changing nameservers, or the firm's email will stop.
+
+Pages stay at their real `.html` addresses, online and when opened from the folder. Keep `html_handling` in `wrangler.jsonc` as `none`, or Cloudflare will redirect every one of those links.
 
 ## Articles
 
@@ -61,7 +87,7 @@ The articles live in `database/articles.db`, a SQLite database kept apart from t
 
 Ask Claude in this project, with the text or the topic, and say whether it should go on the site or stay a draft. Claude saves it in the database and rebuilds the blog, so it appears in the preview straight away.
 
-To put new or changed articles online, upload `blog/`, `index.html`, `sitemap.xml` and, if there are new photos, `assets/img/blog/`. The database itself stays on this computer and in the private GitHub repository.
+To put new or changed articles online, run the deploy command above. The database itself stays on this computer and in the private GitHub repository.
 
 ### The commands
 
@@ -111,7 +137,7 @@ The details block at the top of an article file:
 | `cover` | No | A photo instead of the generated cover, as `assets/img/blog/photo.jpg` |
 | `updated` | No | The date of a later revision |
 
-In the text you can use `## Heading`, `### Subheading`, `**bold**`, `*italic*`, `***both***`, `[a link](https://example.gr)`, `- lists`, `1. numbered lists`, `> a highlighted quote`, `---` for a divider and `![description](/assets/img/blog/photo.jpg)` for an image. Links within the site start with `/`, as in `/#epikoinonia`.
+In the text you can use `## Heading`, `### Subheading`, `**bold**`, `*italic*`, `***both***`, `[a link](https://example.gr)`, `- lists`, `1. numbered lists`, `> a highlighted quote`, `---` for a divider and `![description](/assets/img/blog/photo.jpg)` for an image. Links within the site start with `/`, as in `/#epikoinonia`. Links may only be `https:`, `http:`, `mailto:`, `tel:`, `#` or `/` addresses, and images must be files on this site. Anything else is refused when the article is saved.
 
 If an article has a problem, `save` says what to fix and changes nothing.
 
@@ -136,17 +162,17 @@ The chosen text size and progress stay in the visitor's own browser (`localStora
 
 ## Contact form
 
-The form validates in the browser and posts to `contact.php`. It shows success only when the server answers `{"ok": true}`. On any other answer it says the message was not sent and offers the phone number and email instead.
+The form validates in the browser and posts to `/api/contact`, a small Cloudflare Worker (`worker/contact.js`) with no packages. It shows success only when the server answers `{"ok": true}`. On any other answer it says the message was not sent and offers the phone number and email instead.
 
-`contact.php` needs PHP 7.4+ and a working `mail()` on the host. The current site runs WordPress, so PHP is likely available. Before going live:
+The Worker checks the sending site and the size of the request, then the hidden trap field, then every field, then Cloudflare Turnstile, and only then asks Resend to deliver the message to info@analiseto.gr. A message is never stored, and the logs keep one outcome word, never what someone wrote.
 
-1. Set `FROM_ADDRESS` in `contact.php` to a real mailbox on analiseto.gr, so SPF/DKIM checks pass. Messages go to `RECIPIENT`, which is info@analiseto.gr.
-2. Send a test message from the live site and confirm it arrives. PHP was not installed on the machine used to build this site, so the handler has not been run yet.
-3. If `mail()` delivery is unreliable on the host, switch `send_message()` to SMTP, for example with PHPMailer.
+Turnstile's script loads when someone starts on the form, so other visitors never reach it. Most people never see it; it appears only if it needs a click. It needs JavaScript, so without JavaScript the form says so and offers the phone number and email.
 
-To use a form service such as Formspree instead, change the form's `action` attribute to the service's endpoint. The service must return JSON with `"ok": true` when the request has `Accept: application/json`, or you will need to adjust the check in `assets/js/contact.js`.
+`index.html` carries a Cloudflare test key in `data-sitekey`. Replace it with the real site key before the first deployment. The site key is public. The two secrets, `TURNSTILE_SECRET_KEY` and `RESEND_API_KEY`, are held by Cloudflare and never go in the project: section 4 of `docs/security-report.md` shows how to enter them the first time. To change one later, use `npx wrangler@4.153.0 secret put <NAME>`.
 
-The form has a hidden honeypot field against basic spam. Add rate limiting or a CAPTCHA if spam becomes a problem.
+To change mail provider, change `sendMessage` in `worker/contact.js` and the `MAIL_API` setting.
+
+`contact.php` is the earlier PHP handler. It doesn't run on Cloudflare, is never deployed and has never been executed, and it stays only as a reference.
 
 ## Opening animation
 
@@ -163,7 +189,7 @@ Component additions: the `dock`, `speed`, `skip-label` and `skip-aria-label` att
 
 ## Version history
 
-The whole project is kept in the private GitHub repository [analise-to-website](https://github.com/Antonio-Mato/analise-to-website), so any saved version can be brought back. GitHub only keeps the history: the live site still comes from the upload described under Deploy.
+The whole project is kept in the private GitHub repository [analise-to-website](https://github.com/Antonio-Mato/analise-to-website), so any saved version can be brought back. GitHub only keeps the history: the live site still comes from the command described under Deploy.
 
 The tag `before-services-redesign` marks the site with the earlier left-to-right services layout. To list the saved versions:
 
@@ -181,9 +207,7 @@ git push
 
 ## Fonts
 
-The whole site uses one font: Commissioner (variable, Greek and Latin), loaded from Google Fonts. Keep it that way: add no second font, and use only characters Commissioner contains, because a missing one is drawn from a different font. The numbers inside the illustrations in `assets/img/art/` are outlines cut from Commissioner, because an SVG shown as an image can't load a web font.
-
-For GDPR, consider self-hosting it: download the WOFF2 files (for example via google-webfonts-helper), put them in `assets/fonts/`, replace the Google Fonts `<link>` tags with `@font-face` rules, and remove the two `preconnect` links.
+The whole site uses one font: Commissioner (variable, Greek and Latin), served from `assets/fonts/` under the SIL Open Font License (`assets/fonts/OFL.txt`). No visitor's address goes to a font service. Keep it that way: add no second font, and use only characters Commissioner contains, because a missing one is drawn from a different font. The numbers inside the illustrations in `assets/img/art/` are outlines cut from Commissioner, because an SVG shown as an image can't load a web font.
 
 ## Content
 
@@ -194,7 +218,7 @@ All copy is rewritten from the current analiseto.gr pages (Η Εταιρία, Υ
 - **The four sample articles.** They were written for this site, not taken from the firm, to show the blog with real content. They contain general guidance only, with no rates, deadlines or legal specifics. Have the accountant review or replace them before launch, and set their real dates.
 - **Opening hours.** None are published, so none are shown.
 - **ΓΕΜΗ number and ΑΦΜ.** Companies are generally expected to show their ΓΕΜΗ number on their website. Add both to the footer once confirmed.
-- **Privacy policy.** The contact form collects personal data. Add a privacy notice and link to it from the consent checkbox.
+- **Privacy policy.** The contact form collects personal data. Add a privacy notice and link to it from the consent checkbox. It must name Cloudflare and Resend, which handle form messages.
 - **Careers submissions.** The current site has a CV upload form. This site links to an email to info@analiseto.gr instead, because file uploads need a backend.
 - **Social sharing image (`og:image`) and social media profiles.** None were found. Add a 1200×630 image and the profile links if they exist.
 - **Map.** The address links to Google Maps directions. No map is embedded, which avoids third-party cookies.
