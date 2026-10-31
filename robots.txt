@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://analiseto.gr/sitemap.xml

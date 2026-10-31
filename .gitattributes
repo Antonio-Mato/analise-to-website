@@ -1,0 +1,2 @@
+# Keep the same line endings on every computer, so restoring a version changes nothing else.
+* text=auto eol=lf
