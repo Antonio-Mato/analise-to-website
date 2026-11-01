@@ -182,8 +182,6 @@
   transform: scaleX(var(--read));
   transform-origin: left center;
 }
-.post__done { display: inline-flex; align-items: center; gap: .25rem; color: var(--teal-700); font-weight: 650; }
-.post__done .ico { width: 1.05em; height: 1.05em; stroke-width: 2.4; }
 
 .posts { display: grid; gap: 1.5rem; }
 @media (min-width: 700px) { .posts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

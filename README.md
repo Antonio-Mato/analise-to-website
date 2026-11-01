@@ -175,7 +175,7 @@ Each article is one plain column: the title on a teal band, then the text, with 
 
 The «Ενημέρωση» pages double as the site's reading room, so there is no second copy of the articles.
 
-- **On `enimerosi/`:** a dated feed with the newest item first, the date of the latest update under the headline, and a «Συνεχίστε την ανάγνωση» row for unfinished articles. Finished ones show «Διαβάστηκε».
+- **On `enimerosi/`:** a dated feed with the newest item first, the date of the latest update under the headline, and a «Συνεχίστε την ανάγνωση» row for unfinished articles.
 - **On each article:** the text, then a way to reach the firm and links to three other articles.
 
 How far a visitor has read stays in their own browser (`localStorage`). Nothing is sent anywhere, and everything still reads normally without JavaScript or stored data. Printing an article, or saving it as a PDF, gives clean pages with only the title and the text.
