@@ -1,5 +1,6 @@
 // dist/ is what goes online, so these tests decide what the public can ever reach.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, posix, sep } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -94,7 +95,16 @@ test('the fonts announced early are the very files the styles ask for', () => {
     assert.equal(announced.length, 2, file);
     for (const font of announced) assert.ok(css.includes(`url("..${font.replace('/assets', '')}")`), `${file}: ${font}`);
   }
-  assert.doesNotMatch(readFileSync(join(dist, 'index.html'), 'utf8'), /rel="preload"/, 'the opening animation hides the text at first');
+  assert.doesNotMatch(readFileSync(join(dist, 'index.html'), 'utf8'), /as="font"/, 'the opening animation hides the text at first');
+});
+
+test('the hero chart is announced before any script or stylesheet, with its own version', () => {
+  const html = readFileSync(join(dist, 'index.html'), 'utf8');
+  const version = createHash('sha256').update(readFileSync(join(dist, 'assets/img/art/hero-chart.svg'))).digest('hex').slice(0, 10);
+  const link = `<link rel="preload" id="hero-chart" href="assets/img/art/hero-chart.svg?v=${version}" as="image">`;
+  assert.ok(html.includes(link), link);
+  assert.ok(html.indexOf(link) < html.indexOf('<script'));
+  assert.ok(html.indexOf(link) < html.indexOf('<link rel="stylesheet"'));
 });
 
 test('a page has one address, so links never end in index.html', () => {

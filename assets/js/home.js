@@ -27,7 +27,7 @@
   /* The chart builds itself once the logo has landed */
   if (root.classList.contains('intro-pending')) {
     const chart = $('.piece--chart .art-svg');
-    const building = chart.src.replace('chart.svg', 'hero-chart.svg');
+    const building = $('#hero-chart').href;
     new Image().src = building;
     document.addEventListener('intro-docked', () => { chart.src = building; }, { once: true });
   }
