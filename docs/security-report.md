@@ -189,7 +189,7 @@ Bot Fight Mode stays off because skip rules have no effect on it and it may chal
 
 ### F. Resend (required)
 
-The site can deploy without this step, but the form can't deliver anything until it's done, so finish it before the domain moves.
+The site can deploy without this step, but the form can't deliver anything until it's done, so finish it before the domain moves. For now `wrangler.jsonc` is set up for testing: messages go to a personal address from Resend's test sender. When this step is finished, put `MAIL_FROM` and `MAIL_TO` back to the firm's addresses, as the note in that file says.
 
 1. Create a free account with two-factor login.
 2. Add the domain `forms.analiseto.gr`, choosing the **Ireland** region if offered. A subdomain keeps Google's mail records untouched.

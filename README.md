@@ -241,7 +241,7 @@ All copy is rewritten from the current analiseto.gr pages (Η Εταιρία, Υ
 
 ### Not available on the current site: please confirm or supply
 
-- **Form delivery.** The contact form can't deliver messages until a free Resend account is set up and `RESEND_API_KEY` is added (step F in section 4 of `docs/security-report.md`). Do this before the domain moves, so visitors never see a form that can't send.
+- **Form delivery.** The contact form can't deliver messages until a free Resend account is set up and `RESEND_API_KEY` is added (step F in section 4 of `docs/security-report.md`). For testing, `wrangler.jsonc` sends messages to a personal address from Resend's test sender. Before the domain moves, finish step F and put both settings back, as the note in that file says, or the firm won't receive what visitors send.
 - **The four sample articles.** They were written for this site, not taken from the firm, to show the Ενημέρωση section with real content. They contain general guidance only, with no rates, deadlines or legal specifics. Have the accountant review or replace them before launch, and set their real dates. The section promises current developments, so it needs real, dated updates from the firm to live up to its title.
 - **Reviews, client names, credentials, team photos.** None were found, so none are shown. They are what a visitor weighs most before calling an accountant.
 - **Google Business Profile.** Searches like «λογιστής Μοσχάτο» show the map results first, and those come from this profile, not from the website. Confirm the firm has one, with the same name, address and phone as here.

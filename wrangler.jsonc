@@ -32,10 +32,13 @@
   "secrets": {
     "required": ["TURNSTILE_SECRET_KEY"]
   },
+  // MAIL_FROM and MAIL_TO are set for testing. Until a domain is verified, Resend accepts only its
+  // own test sender, and delivers only to the address the account was opened with. Before the
+  // domain moves, put back "ΑΜ Ανάλυσέ το <no-reply@forms.analiseto.gr>" and "info@analiseto.gr".
   "vars": {
     "SITE_ORIGINS": "https://analiseto.gr,https://www.analiseto.gr",
     "MAIL_API": "https://api.resend.com/emails",
-    "MAIL_FROM": "ΑΜ Ανάλυσέ το <no-reply@forms.analiseto.gr>",
-    "MAIL_TO": "info@analiseto.gr"
+    "MAIL_FROM": "ΑΜ Ανάλυσέ το <onboarding@resend.dev>",
+    "MAIL_TO": "matoantonio795@gmail.com"
   }
 }
