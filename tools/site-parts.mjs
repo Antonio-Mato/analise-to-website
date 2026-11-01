@@ -73,14 +73,13 @@ function coverLook(post) {
   return CATEGORY_COVERS[post.category] || [TONES[hash % TONES.length], names[hash % names.length]];
 }
 
-export function cover(post, root, { extra = '', tone } = {}) {
-  const classes = `post__cover cover ${extra}`.trim();
+function cover(post, root) {
   if (post.cover) {
-    return `<div class="${classes}"><img class="cover__img" src="${root}${esc(post.cover.replace(/^\//, ''))}" alt=""${extra ? '' : ' loading="lazy"'} decoding="async"></div>`;
+    return `<div class="post__cover cover"><img class="cover__img" src="${root}${esc(post.cover.replace(/^\//, ''))}" alt="" loading="lazy" decoding="async"></div>`;
   }
-  const [cardTone, scene] = coverLook(post);
-  const pieces = SCENES[scene].map(name => `<img class="cover__piece art-svg" src="${root}assets/img/art/${name}.svg" width="${ART_SIZES[name][0]}" height="${ART_SIZES[name][1]}" alt=""${extra ? '' : ' loading="lazy"'} decoding="async">`).join('');
-  return `<div class="${classes} cover--${tone || cardTone} cover--${scene}" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art">${pieces}</div></div>`;
+  const [tone, scene] = coverLook(post);
+  const pieces = SCENES[scene].map(name => `<img class="cover__piece art-svg" src="${root}assets/img/art/${name}.svg" width="${ART_SIZES[name][0]}" height="${ART_SIZES[name][1]}" alt="" loading="lazy" decoding="async">`).join('');
+  return `<div class="post__cover cover cover--${tone} cover--${scene}" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art">${pieces}</div></div>`;
 }
 
 // The address of an article's page, from the site root.

@@ -1,5 +1,5 @@
-/* Article cards and their covers, shown on the main page, the Ενημέρωση page and at the
-   end of each article. Loaded after site.css. */
+/* Article cards and their covers, shown on the main page and the Ενημέρωση page.
+   Loaded after site.css. */
 
 /* The illustrations in assets/img/art */
 .art-svg {
@@ -24,7 +24,7 @@
 }
 .latest__lead { margin-top: .9rem; font-size: 1.125rem; }
 
-/* Equal cards: all four side by side, two by two on tablets, one under the other on phones */
+/* Equal cards, one under the other: the cover sits beside the text, or above it on phones */
 .latest__grid { display: grid; grid-auto-rows: 1fr; gap: 1.25rem; }
 @media (min-width: 620px) {
   .latest__grid .post { flex-direction: row; }
@@ -204,32 +204,3 @@
 @media (min-width: 700px) { .posts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1040px) { .posts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .posts__empty { color: var(--muted); font-size: 1.1rem; }
-
-/* Opening an article: the clicked card's cover (named in cards.js) grows into the whole
-   cover while the title rises onto it. The header and tools stay above the growing
-   cover. Both pages of a transition must opt in, so this lives here, in a file every
-   page loads. Browsers without view transitions simply open the page. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  .article__cover { view-transition-name: article-cover; }
-  .article__intro { view-transition-name: article-intro; }
-  .article__sheet { view-transition-name: article-sheet; }
-  body:has(.article__head, .blog-head) .site-header { view-transition-name: site-header; }
-  .reader { view-transition-name: reading-tools; }
-  ::view-transition-group(article-cover) { animation-duration: .7s; animation-timing-function: var(--ease-out); }
-  ::view-transition-old(article-cover),
-  ::view-transition-new(article-cover) { height: 100%; object-fit: cover; overflow: clip; }
-  ::view-transition-group(article-intro),
-  ::view-transition-group(article-sheet) { animation: none; }
-  ::view-transition-old(article-intro),
-  ::view-transition-old(article-sheet) { animation: article-out .16s linear both; }
-  ::view-transition-new(article-intro) { animation: intro-in .4s linear .16s both; } /* once the cover is under it */
-  ::view-transition-new(article-sheet) { animation: sheet-in .7s var(--ease-out) both; }
-  ::view-transition-old(site-header),
-  ::view-transition-old(reading-tools) { display: none; }
-  ::view-transition-new(site-header),
-  ::view-transition-new(reading-tools) { animation: none; opacity: 1; }
-}
-@keyframes article-out { to { opacity: 0; } }
-@keyframes intro-in { from { opacity: 0; } }
-@keyframes sheet-in { from { transform: translateY(14vh); } }

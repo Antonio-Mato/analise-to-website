@@ -645,7 +645,7 @@ main:focus { outline: none; }
 
 /* ---------- Print ---------- */
 @media print {
-  logo-intro, .skip-link, .site-header, .hero__art, .hero__backdrop, .form, .reader, .read-progress, .search, .filters, .call-bar { display: none !important; }
+  logo-intro, .skip-link, .site-header, .hero__art, .hero__backdrop, .form, .search, .filters, .call-bar { display: none !important; }
   [data-intro], [data-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; animation: none !important; }
   .process, .contact__panel { background: none !important; color: #000 !important; }
   .process h2, .process h3, .contact__info h2, .contact__value { color: #000 !important; }

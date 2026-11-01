@@ -3,12 +3,11 @@
 // all articles look and work the same. To change the format, change those files.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { BRAND, COMPANY, FIRM_ID, HUB, SHARE_IMAGE, SITE, articleAddress, breadcrumbs, cover, esc, fill, greekDate, icon, page, postCard, readTime } from './site-parts.mjs';
+import { BRAND, COMPANY, FIRM_ID, HUB, SHARE_IMAGE, SITE, articleAddress, breadcrumbs, esc, fill, greekDate, icon, page } from './site-parts.mjs';
 
 const ROOT = '../'; // article pages sit one folder down from the site root
 const RELATED_COUNT = 3;
-const LONG_TITLE = 58; // characters; longer titles get a smaller size on the cover
-const COVER_COLOR = '#0b4a50';
+const BAND_COLOR = '#0b4a50';
 
 export class ArticlePage {
   constructor(post, posts, parts) {
@@ -27,60 +26,15 @@ export class ArticlePage {
     return [...this.others.filter(sameCategory), ...this.others.filter(other => !sameCategory(other))].slice(0, RELATED_COUNT);
   }
 
-  get hasContents() {
-    return this.post.toc.length > 1;
-  }
-
-  get contentsList() {
-    return `<ol>${this.post.toc.map(item => `<li><a href="#${item.id}">${item.text}</a></li>`).join('')}</ol>`;
-  }
-
-  get contents() {
-    if (!this.hasContents) return '';
-    return `<aside class="toc" aria-labelledby="toc-title">
-            <p class="toc__title" id="toc-title">Σε αυτό το άρθρο</p>
-            ${this.contentsList}
-          </aside>`;
-  }
-
-  get contentsFolded() {
-    if (!this.hasContents) return '';
-    return `<details class="toc-inline">
-              <summary>Σε αυτό το άρθρο${icon('arrow')}</summary>
-              ${this.contentsList}
-            </details>`;
-  }
-
-  pagerLink(other, label, side) {
-    if (!other) return '';
-    return `<a class="read-next__link read-next__link--${side}" href="${other.slug}.html">
-                <span class="read-next__label">${icon('arrow')}${label}</span>
-                <span class="read-next__title">${esc(other.title)}</span>
-              </a>`;
-  }
-
-  get pager() {
-    if (!this.others.length) return '';
-    const position = this.posts.indexOf(this.post);
-    return `<nav class="read-next" aria-label="Άλλες δημοσιεύσεις">
-              ${this.pagerLink(this.posts[position - 1], 'Προηγούμενο', 'prev')}
-              ${this.pagerLink(this.posts[position + 1], 'Επόμενο', 'next')}
-            </nav>`;
-  }
-
   get relatedSection() {
     if (!this.related.length) return '';
     return `
-    <section class="related" aria-labelledby="related-title">
-      <div class="container">
-        <div class="latest__head">
-          <h2 id="related-title">Διαβάστε επίσης</h2>
-          <a class="link-arrow" href="index.html"><span>Όλη η ενημέρωση</span>${icon('arrow')}</a>
-        </div>
-        <div class="posts">
-        ${this.related.map(other => postCard(other, this.parts, ROOT)).join('\n        ')}
-        </div>
-      </div>
+    <section class="article__column related" aria-labelledby="related-title">
+      <h2 id="related-title">Διαβάστε επίσης</h2>
+      <ul class="related__list">
+        ${this.related.map(other => `<li><a href="${other.slug}.html">${esc(other.title)}</a></li>`).join('\n        ')}
+      </ul>
+      <a class="link-arrow" href="index.html"><span>Όλη η ενημέρωση</span>${icon('arrow')}</a>
     </section>`;
   }
 
@@ -115,25 +69,15 @@ export class ArticlePage {
     return fill(parts.templates.article, {
       root: ROOT,
       slug: post.slug,
-      minutes: post.minutes,
-      readTime: readTime(post.minutes),
-      focusIcon: icon('focus'),
-      alertIcon: icon('alert'),
       arrowIcon: icon('arrow'),
       phoneIcon: icon('phone'),
-      photoClass: post.cover ? ' article__head--photo' : '',
-      cover: cover(post, ROOT, { extra: 'article__cover', tone: 'deep' }),
       category: esc(post.category),
       date: post.date,
       dateText: greekDate(post.date),
-      longTitle: post.title.length > LONG_TITLE ? ' article__title--long' : '',
       title: esc(post.title),
       excerpt: esc(post.excerpt),
-      contents: this.contents,
-      contentsFolded: this.contentsFolded,
-      sections: this.hasContents ? ' prose--sections' : '',
+      photo: post.cover ? `<img class="article__photo" src="${ROOT}${esc(post.cover.replace(/^\//, ''))}" alt="" decoding="async">` : '',
       text: post.html,
-      pager: this.pager,
       related: this.relatedSection
     });
   }
@@ -147,7 +91,7 @@ export class ArticlePage {
       description: post.excerpt,
       type: 'article',
       pageFiles: 'article',
-      themeColor: COVER_COLOR,
+      themeColor: BAND_COLOR,
       schema: this.schema,
       main: this.main
     });

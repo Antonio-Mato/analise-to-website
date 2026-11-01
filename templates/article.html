@@ -1,65 +1,27 @@
-    <div class="read-progress" aria-hidden="true"></div>
-    <div class="reader" role="group" aria-label="Εργαλεία ανάγνωσης">
-      <div class="reader__bar">
-        <svg class="reader__ring" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><circle cx="18" cy="18" r="15"/><circle class="reader__ring-value" cx="18" cy="18" r="15" pathLength="100"/></svg>
-        <span class="reader__left">{{readTime}}</span>
-        <button class="reader__open" type="button" aria-expanded="false" aria-controls="reader-panel" aria-label="Αα, ρυθμίσεις ανάγνωσης">Αα</button>
-      </div>
-      <button class="reader__resume" type="button" hidden></button>
-      <div class="reader__panel" id="reader-panel" hidden>
-        <p class="reader__label" id="reader-size">Μέγεθος κειμένου</p>
-        <div class="reader__sizes" role="group" aria-labelledby="reader-size">
-          <button class="reader__size" type="button" data-size="-1" aria-label="Μικρότερο κείμενο">Α</button>
-          <span class="reader__value"></span>
-          <button class="reader__size reader__size--up" type="button" data-size="1" aria-label="Μεγαλύτερο κείμενο">Α</button>
-        </div>
-        <button class="reader__focus" type="button" aria-pressed="false">{{focusIcon}}Εστίαση στο κείμενο</button>
-      </div>
-    </div>
-    <article class="article" data-article="{{slug}}" data-minutes="{{minutes}}">
-      <header class="article__head{{photoClass}} on-dark">
-        {{cover}}
-        <div class="container article__intro">
+    <article class="article" data-article="{{slug}}">
+      <header class="article__head on-dark">
+        <div class="article__column">
           <nav class="crumbs" aria-label="Διαδρομή">
             <ol><li><a href="{{root}}index.html">Αρχική</a></li><li><a href="index.html">Ενημέρωση</a></li></ol>
           </nav>
-          <div class="article__titles">
-            <p class="post__meta"><span class="post__cat">{{category}}</span><time datetime="{{date}}">{{dateText}}</time><span>{{readTime}}</span></p>
-            <div class="article__root">
-              <svg class="article__tick" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M2 60 13 100 37 0" vector-effect="non-scaling-stroke"/></svg>
-              <span class="article__bar" aria-hidden="true"></span>
-              <h1 class="article__title{{longTitle}}">{{title}}</h1>
-            </div>
-            <p class="article__lead">{{excerpt}}</p>
-          </div>
+          <h1 class="article__title">{{title}}</h1>
+          <p class="article__lead">{{excerpt}}</p>
+          <p class="article__meta"><time datetime="{{date}}">{{dateText}}</time><span>{{category}}</span></p>
         </div>
       </header>
-      <div class="article__sheet">
-        <div class="container article__layout">
-          {{contents}}
-          <div class="article__body">
-            {{contentsFolded}}
-            <div class="prose{{sections}}">
+      <div class="article__column article__body">
+        {{photo}}
+        <div class="prose">
 {{text}}
-            </div>
-            <p class="article__note">{{alertIcon}}<span>Το άρθρο έχει ενημερωτικό χαρακτήρα και δεν αποτελεί εξατομικευμένη λογιστική ή φορολογική συμβουλή.</span></p>
-            {{pager}}
-          </div>
         </div>
+        <p class="article__note">Το άρθρο έχει ενημερωτικό χαρακτήρα και δεν αποτελεί εξατομικευμένη λογιστική ή φορολογική συμβουλή.</p>
       </div>
     </article>
-    <section class="article-cta" aria-labelledby="cta-title">
-      <div class="container">
-        <div class="article-cta__panel on-dark">
-          <svg class="contact__root" viewBox="0 0 520 200" aria-hidden="true" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg>
-          <div>
-            <h2 id="cta-title">Έχετε ερωτήσεις για το θέμα;</h2>
-            <p>Πείτε μας για την επιχείρησή σας και θα το δούμε μαζί.</p>
-          </div>
-          <div class="article-cta__actions">
-            <a class="btn btn--light" href="{{root}}index.html#epikoinonia"><span class="btn__icon" aria-hidden="true">{{arrowIcon}}</span>Επικοινωνήστε μαζί μας</a>
-            <a class="article-cta__phone" href="tel:+302104810111">{{phoneIcon}}210 481 0111</a>
-          </div>
-        </div>
+    <section class="article__column article-cta" aria-labelledby="cta-title">
+      <h2 id="cta-title">Έχετε ερωτήσεις για το θέμα;</h2>
+      <p>Πείτε μας για την επιχείρησή σας και θα το δούμε μαζί.</p>
+      <div class="article-cta__actions">
+        <a class="btn btn--primary" href="{{root}}index.html#epikoinonia"><span class="btn__icon" aria-hidden="true">{{arrowIcon}}</span>Επικοινωνήστε μαζί μας</a>
+        <a class="article-cta__phone" href="tel:+302104810111">{{phoneIcon}}210 481 0111</a>
       </div>
     </section>{{related}}

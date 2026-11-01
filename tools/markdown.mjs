@@ -25,7 +25,8 @@ export function renderMarkdown(source, root) {
     })
     .replaceAll(LITERAL_STAR, '*');
   const startsBlock = line => /^(#{1,3}\s|>|[-*]\s|\d+\.\s|!\[|-{3,}\s*$|\*{3,}\s*$)/.test(line);
-  const lines = source.split('\n'), html = [], toc = [];
+  const lines = source.split('\n'), html = [];
+  let sections = 0;
   for (let i = 0; i < lines.length;) {
     const line = lines[i];
     const heading = line.match(/^(#{1,3})\s+(.+)$/), image = line.match(/^!\[(.*?)\]\((\S+?)\)\s*$/);
@@ -34,8 +35,7 @@ export function renderMarkdown(source, root) {
     } else if (heading) {
       const text = inline(heading[2].trim());
       if (heading[1].length < 3) {
-        toc.push({ id: `enotita-${toc.length + 1}`, text });
-        html.push(`<h2 id="${toc[toc.length - 1].id}">${text}</h2>`);
+        html.push(`<h2 id="enotita-${++sections}">${text}</h2>`);
       } else {
         html.push(`<h3>${text}</h3>`);
       }
@@ -63,5 +63,5 @@ export function renderMarkdown(source, root) {
       html.push(`<p>${inline(text.join(' '))}</p>`);
     }
   }
-  return { html: html.join('\n'), toc };
+  return { html: html.join('\n') };
 }

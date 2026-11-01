@@ -119,7 +119,7 @@ window.Site = (() => {
     [...group.children].forEach((child, index) => child.style.setProperty('--d', `${index * 110}ms`));
   });
   if ('IntersectionObserver' in window && !reduceMotion.matches) {
-    const targets = [...$$('[data-reveal]'), ...$$('.flow__link'), ...$$('.prose > :is(h2, blockquote)')];
+    const targets = [...$$('[data-reveal]'), ...$$('.flow__link')];
     const observer = new IntersectionObserver((entries, self) => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
