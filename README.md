@@ -17,7 +17,7 @@ assets/js/site.js         Every page: helpers, menu, reveals on scroll
 assets/js/cards.js        Article cards
 assets/js/home.js         Main page: hero, services arrows, steps, service links
 assets/js/contact.js      Contact form
-assets/js/blog.js         The Ενημέρωση page: search, filters
+assets/js/blog.js         The Ενημέρωση page: the row of unfinished articles
 assets/js/article.js      Every article: the ArticleReader class
 assets/fonts/             Commissioner and its licence
 assets/img/art/           Illustrations used in the hero and on the covers
@@ -152,7 +152,7 @@ The details block at the top of an article file:
 | --- | --- | --- |
 | `title` | Yes | The article's title |
 | `date` | Yes | Publication date, as `2026-11-05` |
-| `category` | Yes | Any text. A new category gets its own cover and filter button automatically |
+| `category` | Yes | Any text. A new category gets its own cover automatically |
 | `excerpt` | Yes | One or two sentences for the cards and search results |
 | `featured: true` | No | Pins the article first, as the large card |
 | `draft: true` | No | Keeps the article off the site until you remove this line |
@@ -169,18 +169,16 @@ Change the articles in the database, never in `enimerosi/` or the block between 
 
 All articles share one format: `templates/article.html`, the `ArticlePage` class in `tools/article-page.mjs`, `assets/css/article.css` and the `ArticleReader` class in `assets/js/article.js`. Change those files and every article changes with them.
 
-Each article opens like a magazine: the same dark teal cover, with the title under the √ from the logo. On roomy screens the cover stays in place and the text slides over it on a sheet of paper. The text has a large first letter, numbered sections, quotations under a small √, wide images, and a √ marking the end of the article. A very long title gets a smaller size by itself.
-
-In browsers that support cross-document view transitions (Chromium-based browsers and recent Safari), the clicked card's cover grows into the article's cover while the sheet rises. Other browsers, and visitors who prefer reduced motion, simply get the page.
+Each article is one plain column: the title on a teal band, then the text, with a large first letter and larger quotations beside a gold line. Nothing on the page moves.
 
 ## Reading articles
 
 The «Ενημέρωση» pages double as the site's reading room, so there is no second copy of the articles.
 
-- **On `enimerosi/`:** a dated feed with the newest item first, the date of the latest update under the headline, search as you type (accents and capitals don't matter), filters by category, and a «Συνεχίστε την ανάγνωση» row for unfinished articles. Finished ones show «Διαβάστηκε».
-- **On each article:** the pill at the bottom right shows progress and the minutes left, and its «Αα» button opens the reading settings: text size, and a focus mode that leaves only the title and the text (Escape closes it). Returning to an unfinished article offers «Συνέχεια από το 42%». The header steps aside while scrolling down, and the end of each article links to the previous and next one.
+- **On `enimerosi/`:** a dated feed with the newest item first, the date of the latest update under the headline, and a «Συνεχίστε την ανάγνωση» row for unfinished articles. Finished ones show «Διαβάστηκε».
+- **On each article:** the text, then a way to reach the firm and links to three other articles.
 
-The chosen text size and progress stay in the visitor's own browser (`localStorage`). Nothing is sent anywhere, and everything still reads normally without JavaScript or stored data. Printing an article, or saving it as a PDF, gives clean pages with only the title and the text.
+How far a visitor has read stays in their own browser (`localStorage`). Nothing is sent anywhere, and everything still reads normally without JavaScript or stored data. Printing an article, or saving it as a PDF, gives clean pages with only the title and the text.
 
 ## Contact form
 

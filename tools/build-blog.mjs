@@ -7,18 +7,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ArticlePage } from './article-page.mjs';
 import { readArticles } from './articles.mjs';
 import { renderMarkdown } from './markdown.mjs';
-import { BRAND, FIRM_ID, HUB, SITE, articleAddress, breadcrumbs, esc, fill, greekDate, icon, page, postCard, sharedParts, updateRow } from './site-parts.mjs';
+import { BRAND, FIRM_ID, HUB, SITE, articleAddress, breadcrumbs, fill, greekDate, icon, page, postCard, sharedParts, updateRow } from './site-parts.mjs';
 
 const HOME_COUNT = 4;
 const newestDate = posts => posts.reduce((latest, post) => [post.date, post.updated || ''].reduce((a, b) => (b > a ? b : a), latest), '');
 
 function indexPage(posts, parts) {
   const root = '../';
-  const categories = [...new Set(posts.map(post => post.category))];
-  const filters = categories.length < 2 ? '' : `<div class="filters" role="group" aria-label="Φιλτράρισμα ανά κατηγορία">
-          <button class="filter" type="button" data-filter="" aria-pressed="true">Όλα</button>
-          ${categories.map(name => `<button class="filter" type="button" data-filter="${esc(name)}" aria-pressed="false">${esc(name)}</button>`).join('\n          ')}
-        </div>`;
   const [lead, ...rest] = posts;
   const feed = [
     ...(lead ? [postCard(lead, parts, root, { variant: 'featured', heading: 'h2' })] : []),
@@ -28,11 +23,6 @@ function indexPage(posts, parts) {
   const newest = newestDate(posts);
   const status = !newest ? '' : `<p class="blog-head__status">Τελευταία ενημέρωση: <time datetime="${newest}">${greekDate(newest)}</time></p>`;
   const description = 'Ενημέρωση για όλα όσα πρέπει να γνωρίζετε για τις τρέχουσες εξελίξεις στα φορολογικά και λογιστικά θέματα της επιχείρησής σας, από την ΑΜ Ανάλυσέ το.';
-  const search = !posts.length ? '' : `<div class="search">
-          ${icon('search')}
-          <label class="visually-hidden" for="article-search">Αναζήτηση στην ενημέρωση</label>
-          <input class="search__input" id="article-search" type="search" placeholder="Αναζήτηση στην ενημέρωση…" autocomplete="off" enterkeyhint="search">
-        </div>`;
   const url = `${SITE}${HUB}/`;
   return page(parts, {
     root,
@@ -48,7 +38,7 @@ function indexPage(posts, parts) {
         breadcrumbs(['Αρχική', SITE], ['Ενημέρωση', url])
       ]
     },
-    main: fill(parts.templates.blog, { search, filters, status, feed: feed || empty, phoneIcon: icon('phone') })
+    main: fill(parts.templates.blog, { status, feed: feed || empty, phoneIcon: icon('phone') })
   });
 }
 

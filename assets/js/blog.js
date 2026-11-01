@@ -1,37 +1,8 @@
-/* The Ενημέρωση page: search, category filters and the row of unfinished articles. */
+/* The Ενημέρωση page: the row of unfinished articles. */
 (() => {
   const { $, $$, readMemory, timeLeft } = window.Site;
 
-  /* Search and filter by category, ignoring accents and final sigma */
-  const filters = $$('.filter');
   const posts = $$('.posts > .post');
-  const search = $('#article-search');
-  const count = $('.blog-list__count');
-  const none = $('.posts__none');
-  const plain = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/ς/g, 'σ');
-  let category = '';
-  const showPosts = () => {
-    const words = plain(search?.value || '').split(/\s+/).filter(Boolean);
-    let shown = 0;
-    posts.forEach(post => {
-      const text = plain(post.textContent);
-      post.hidden = Boolean(category && post.dataset.category !== category) || !words.every(word => text.includes(word));
-      if (!post.hidden) shown++;
-    });
-    if (count) count.textContent = `${shown} ${shown === 1 ? 'δημοσίευση' : 'δημοσιεύσεις'}`;
-    if (none) none.hidden = shown > 0;
-  };
-  filters.forEach(button => {
-    button.addEventListener('click', () => {
-      category = button.dataset.filter;
-      filters.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
-      showPosts();
-    });
-  });
-  search?.addEventListener('input', showPosts);
-  if (count) showPosts();
-
-  /* What to continue reading */
   const resumeList = $('#resume .resume__list');
   if (resumeList) {
     const unfinished = Object.entries(readMemory().articles || {})
