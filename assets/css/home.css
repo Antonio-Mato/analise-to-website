@@ -68,7 +68,13 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
 }
 
 @media (min-width: 960px) {
-  .hero { display: grid; align-items: center; min-height: min(100svh, 62.5rem); }
+  .hero {
+    display: grid;
+    align-items: center;
+    min-height: min(100svh, 62.5rem);
+    padding-top: calc(var(--header-top) + var(--header-h) + clamp(1.5rem, 4.5vh, 3.5rem));
+    padding-bottom: 1.75rem;
+  }
 }
 
 
@@ -84,7 +90,12 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
 
 .hero__inner { display: grid; gap: clamp(2.5rem, 6vw, 4.5rem); align-items: center; }
 @media (min-width: 960px) {
-  .hero__inner { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
+  .hero__inner {
+    align-self: stretch;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    row-gap: clamp(1.5rem, 3vh, 2.5rem);
+  }
 }
 
 .hero__title {
@@ -96,7 +107,10 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
 }
 .hero__title .w { display: inline-block; }
 .br-lg { display: none; }
-@media (min-width: 1100px) { .br-lg { display: inline; } }
+@media (min-width: 960px) { /* beside the illustration: always three lines, sized to the column */
+  .hero__title { font-size: min(4.55vw, 3.7rem); }
+  .br-lg { display: inline; }
+}
 
 .intro-pending:not(.intro-docking) .root-word__tick path { stroke-dashoffset: 1; }
 .intro-pending:not(.intro-docking) .root-word__bar { transform: scaleX(0); }
@@ -118,23 +132,35 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
   margin-top: 2.25rem;
 }
 
+/* Three equal parts at every width, so the items stay evenly spread. Beside the text they
+   run the full width of the page; on phones and tablets they follow the buttons. */
 .hero__facts {
   display: grid;
-  gap: .85rem;
-  max-width: 38rem;
-  margin-top: clamp(2.5rem, 5vw, 3.5rem);
-  padding-top: 1.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-top: 1.1rem;
   border-top: 1px solid var(--line);
   color: var(--ink);
-  font-size: .95rem;
+  font-size: clamp(.72rem, .55rem + 1vw, .95rem);
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.3;
+  text-wrap: balance;
 }
-.hero__facts li { display: flex; align-items: center; gap: .65rem; }
-.hero__facts .ico { width: 1.35em; height: 1.35em; color: var(--teal-600); }
-@media (min-width: 560px) {
-  .hero__facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
-  .hero__facts li { display: grid; align-content: start; gap: .6rem; }
+.hero__facts li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: .4rem;
+  min-width: 0;
+  padding-inline: clamp(.15rem, 1.5vw, 1.25rem);
+  text-align: center;
+}
+.hero__facts li + li { border-left: 1px solid var(--line); }
+.hero__facts .ico { width: 1.4rem; height: 1.4rem; color: var(--teal-600); }
+@media (min-width: 960px) {
+  .hero__facts { grid-column: 1 / -1; }
+}
+@media (min-width: 1180px) { /* from here each item fits on one line beside its icon */
+  .hero__facts li { display: flex; align-items: center; justify-content: center; gap: .7rem; text-align: left; }
 }
 
 /* Hero composition: calculator, coins, receipt and chart */
@@ -147,9 +173,10 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
   max-width: 37.5rem;
   aspect-ratio: 1;
 }
-/* Beside the text, align the composition with the top of the copy so its panel
-   lines up with the headline, rather than centring on the whole column. */
-@media (min-width: 960px) { .hero__art { justify-self: end; align-self: start; } }
+/* Stacked, it comes after the strip. Beside the text, it gets smaller on a short screen,
+   so the strip stays on the first screen. */
+@media (max-width: 959.98px) { .hero__art { order: 1; } }
+@media (min-width: 960px) { .hero__art { justify-self: end; max-width: clamp(22rem, 100svh - 19rem, 37.5rem); } }
 
 .art__panel {
   position: absolute;
