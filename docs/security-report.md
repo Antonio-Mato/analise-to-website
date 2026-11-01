@@ -232,6 +232,8 @@ Later deployments need only `npx wrangler@4.153.0 deploy`. To change a secret, u
 
 **This site deploys through Cloudflare's GitHub connection.** The Worker is `analise-to-website`, and each push to `main` runs the same tests and safety check, then deploys. Add `TURNSTILE_SECRET_KEY` and `RESEND_API_KEY` once, in the dashboard under the Worker's **Settings, Variables and Secrets**, with the type **Secret**. Builds stop with "required secrets have not been set" until the Turnstile secret is there. They don't wait for `RESEND_API_KEY`, but until it's added the form tells visitors the message wasn't sent and offers the phone and email.
 
+**For now the site runs at a temporary address, `analise-to-website.matoantonio795.workers.dev`.** `analiseto.gr` isn't on Cloudflare yet, and attaching a domain Cloudflare doesn't manage stops the deployment, so the custom domains are out of `wrangler.jsonc`. For the form to work there, the address must be in `SITE_ORIGINS`, which it is, and in the Turnstile widget's hostnames. The firewall rules and rate limit protect the domain, not this address. Before launch, follow the notes in `wrangler.jsonc`: turn the address off, put the custom domains back, take the address out of `SITE_ORIGINS` and the widget, and update the matching test in `tests/site.test.mjs`.
+
 ### H. Finish (required)
 
 1. **Redirect www:** in Rules, Redirect Rules, use the "www to root" template if offered. Otherwise, when Hostname equals `www.analiseto.gr`, send a 301 to `concat("https://analiseto.gr", http.request.uri.path)`, keeping the query string. Free allows 10 of these rules.

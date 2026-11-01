@@ -15,12 +15,14 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/contact"]
   },
-  "routes": [
-    { "pattern": "analiseto.gr", "custom_domain": true },
-    { "pattern": "www.analiseto.gr", "custom_domain": true }
-  ],
-  // No public test addresses: the WAF and rate limit protect the domain, not these.
-  "workers_dev": false,
+  // Temporary, for testing at analise-to-website.matoantonio795.workers.dev before analiseto.gr is
+  // on Cloudflare. For launch, set workers_dev to false, because the WAF and rate limit protect the
+  // domain and not this address, take it out of SITE_ORIGINS, and put back:
+  //   "routes": [
+  //     { "pattern": "analiseto.gr", "custom_domain": true },
+  //     { "pattern": "www.analiseto.gr", "custom_domain": true }
+  //   ],
+  "workers_dev": true,
   "preview_urls": false,
   // Keeps only the Worker's own outcome words, not a record of each request.
   "observability": {
@@ -36,7 +38,7 @@
   // own test sender, and delivers only to the address the account was opened with. Before the
   // domain moves, put back "ΑΜ Ανάλυσέ το <no-reply@forms.analiseto.gr>" and "info@analiseto.gr".
   "vars": {
-    "SITE_ORIGINS": "https://analiseto.gr,https://www.analiseto.gr",
+    "SITE_ORIGINS": "https://analiseto.gr,https://www.analiseto.gr,https://analise-to-website.matoantonio795.workers.dev",
     "MAIL_API": "https://api.resend.com/emails",
     "MAIL_FROM": "ΑΜ Ανάλυσέ το <onboarding@resend.dev>",
     "MAIL_TO": "matoantonio795@gmail.com"
