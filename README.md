@@ -74,7 +74,7 @@ The site runs on Cloudflare Workers, on the Free plan. Only `dist/` goes online.
 npx wrangler@4.153.0 deploy
 ```
 
-That one command runs the tests, rebuilds the articles and `dist/`, and publishes. It stops if a test fails, if a secret is missing, or if `index.html` still has Cloudflare's test key.
+That one command runs the tests, rebuilds the articles and `dist/`, and publishes. It stops if a test fails, if a secret is missing, or if one of Cloudflare's test keys gets into `index.html`.
 
 First-time setup is in section 4 of `docs/security-report.md`: the Cloudflare and Resend accounts, the two secrets, the DNS move and the dashboard settings. Back up the current WordPress site first, and copy every mail record before changing nameservers, or the firm's email will stop.
 
@@ -190,7 +190,7 @@ The Worker checks the sending site and the size of the request, then the hidden 
 
 Turnstile's script loads when someone starts on the form, so other visitors never reach it. Most people never see it; it appears only if it needs a click. It needs JavaScript, so without JavaScript the form says so and offers the phone number and email.
 
-`index.html` carries a Cloudflare test key in `data-sitekey`. Replace it with the real site key before the first deployment. The site key is public. The two secrets, `TURNSTILE_SECRET_KEY` and `RESEND_API_KEY`, are held by Cloudflare and never go in the project: section 4 of `docs/security-report.md` shows how to enter them the first time. To change one later, use `npx wrangler@4.153.0 secret put <NAME>`.
+`index.html` carries the real site key in `data-sitekey`. The site key is public, so it is safe there. Turnstile refuses it on `localhost`, so the local preview can't pass the check, and the form reports that the message wasn't sent. The two secrets, `TURNSTILE_SECRET_KEY` and `RESEND_API_KEY`, are held by Cloudflare and never go in the project: section 4 of `docs/security-report.md` shows how to enter them the first time. To change one later, use `npx wrangler@4.153.0 secret put <NAME>`.
 
 To change mail provider, change `sendMessage` in `worker/contact.js` and the `MAIL_API` setting.
 

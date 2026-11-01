@@ -184,7 +184,7 @@ Bot Fight Mode stays off because skip rules have no effect on it and it may chal
 
 1. Open **Turnstile**, then **Add widget**.
 2. Hostnames: `analiseto.gr` and `www.analiseto.gr`. Widget mode: **Managed**. Pre-clearance: **No**.
-3. Paste the **site key** into `data-sitekey` in `index.html`. It is public.
+3. The **site key** goes in `data-sitekey` in `index.html`. It is public, and yours is already there. Change it only if you replace the widget.
 4. Keep the **secret key** for step G. Don't paste it into any project file except the temporary one in step G.
 
 ### F. Resend (required)
@@ -228,6 +228,8 @@ rm .dev.vars.first-deploy
 
 Later deployments need only `npx wrangler@4.153.0 deploy`. To change a secret, use `npx wrangler@4.153.0 secret put <NAME>`.
 
+**Using Cloudflare's GitHub connection instead?** Each build runs the same tests and safety check on the connected branch, so the real site key must already be in that branch, and a push to it starts a build. Cloudflare can't hold secrets for a Worker that doesn't exist yet, so a first deployment without `--secrets-file` stops with "required secrets have not been set". Either make the first deployment with the command above, or create a Worker named `analiseto` in the dashboard, add both secrets under its **Settings, Variables and Secrets**, and then run the build.
+
 ### H. Finish (required)
 
 1. **Redirect www:** in Rules, Redirect Rules, use the "www to root" template if offered. Otherwise, when Hostname equals `www.analiseto.gr`, send a 301 to `concat("https://analiseto.gr", http.request.uri.path)`, keeping the query string. Free allows 10 of these rules.
@@ -267,7 +269,7 @@ Later deployments need only `npx wrangler@4.153.0 deploy`. To change a secret, u
 ### Could not be tested
 
 - **Cloudflare's real network.** The WAF, the rate limit, HSTS, Custom Domains, the www redirect and the 10 ms CPU limit have not run for real. The local runtime is close, but it isn't the same thing.
-- **Real Turnstile keys.** Only Cloudflare's test keys were used, so real challenges and hostname checks are untested.
+- **Real Turnstile challenges.** The real site key is in place and Cloudflare recognises it, but it only works on the live domain. The form was tested with Cloudflare's test keys, so real challenges and hostname checks are untested.
 - **Real email.** A stand-in received the messages, so Resend's API, delivery and inbox placement are untested.
 - **Other browsers.** Testing was in Chrome only. Firefox and Safari were not available, including for the intro's adopted stylesheet and Turnstile under the strict policy.
 - **The live site and its server**, which were deliberately left alone.
