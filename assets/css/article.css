@@ -7,24 +7,9 @@
 
 body:has(.article__head) .header-shell { background: rgb(255 255 255 / .95); } /* solid enough on the band */
 .article__head {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
   padding-block: calc(var(--header-top) + var(--header-h) + clamp(1.25rem, 3vw, 2.5rem)) clamp(2.25rem, 5vw, 3.5rem);
   background: linear-gradient(150deg, var(--teal-800), var(--teal-950));
   color: #dcedee;
-}
-.article__mark { /* the root from the logo, faint behind the title */
-  position: absolute;
-  right: -4%;
-  bottom: -9%;
-  z-index: -1;
-  width: min(100%, 58rem);
-  fill: none;
-  stroke: rgb(255 255 255 / .07);
-  stroke-width: 20;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .crumbs ol { display: flex; flex-wrap: wrap; gap: .4rem; color: #cfe6e7; font-size: .9rem; }
@@ -71,27 +56,7 @@ body:has(.article__head) .header-shell { background: rgb(255 255 255 / .95); } /
 @supports (initial-letter: 3) {
   .prose > p:first-child::first-letter { float: none; margin: 0 .09em 0 0; font-size: inherit; line-height: inherit; initial-letter: 3; }
 }
-.prose > p:last-child::after { /* the mark magazines print at the end of a story */
-  content: "";
-  display: inline-block;
-  width: 1.3em;
-  height: .74em;
-  margin-left: .45em;
-  background: var(--accent);
-  -webkit-mask: var(--root-mark) center / contain no-repeat;
-  mask: var(--root-mark) center / contain no-repeat;
-}
 .prose h2 { margin-top: 2.2em; font-size: clamp(1.45rem, 1.25rem + .6vw, 1.75rem); line-height: 1.2; letter-spacing: -.02em; }
-.prose h2::before { /* each part opens with the small gold root */
-  content: "";
-  display: block;
-  width: 1.5rem;
-  height: .86rem;
-  margin-bottom: .6rem;
-  background: var(--accent);
-  -webkit-mask: var(--root-mark) left center / contain no-repeat;
-  mask: var(--root-mark) left center / contain no-repeat;
-}
 .prose h3 { margin-top: 1.8em; font-size: 1.14em; font-weight: 680; letter-spacing: -.015em; }
 .prose h2 + p, .prose h3 + p { margin-top: .6em; }
 .prose strong { color: var(--ink); font-weight: 650; }
@@ -140,7 +105,7 @@ body:has(.article__head) .header-shell { background: rgb(255 255 255 / .95); } /
 /* An article prints as clean pages: the title, then the text */
 @media print {
   @page { margin: 2cm 2.2cm; }
-  .crumbs, .article__mark, .article-cta, .related, body:has(.article) .site-footer { display: none !important; }
+  .crumbs, .article-cta, .related, body:has(.article) .site-footer { display: none !important; }
   .article__head { padding: 0; background: none; color: #222; }
   .article__column { width: auto; }
   .article__title { margin-top: 0; color: #000; font-size: 26pt; }

@@ -79,7 +79,7 @@ function cover(post, root) {
   }
   const [tone, scene] = coverLook(post);
   const pieces = SCENES[scene].map(name => `<img class="cover__piece art-svg" src="${root}assets/img/art/${name}.svg" width="${ART_SIZES[name][0]}" height="${ART_SIZES[name][1]}" alt="" loading="lazy" decoding="async">`).join('');
-  return `<div class="post__cover cover cover--${tone} cover--${scene}" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art">${pieces}</div></div>`;
+  return `<div class="post__cover cover cover--${tone} cover--${scene}" aria-hidden="true"><div class="cover__art">${pieces}</div></div>`;
 }
 
 // The address of an article's page, from the site root.

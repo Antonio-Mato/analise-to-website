@@ -106,7 +106,6 @@
 /* Article covers: the hero illustration's pieces on a branded background */
 .cover {
   --grid: rgb(255 255 255 / .07);
-  --root: rgb(255 255 255 / .09);
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -132,34 +131,19 @@
 }
 .cover--brand {
   --grid: rgb(255 255 255 / .1);
-  --root: rgb(255 255 255 / .13);
   background:
     radial-gradient(80% 95% at 12% 0%, rgb(127 207 212 / .4), transparent 62%),
     linear-gradient(150deg, var(--teal-500), var(--teal-700));
 }
 .cover--soft {
   --grid: rgb(0 147 157 / .1);
-  --root: #fff;
   background: radial-gradient(120% 110% at 16% 6%, #fff, var(--teal-50) 45%, var(--teal-200));
 }
 .cover--sand {
   --grid: rgb(150 100 20 / .08);
-  --root: rgb(255 255 255 / .55);
   background:
     radial-gradient(90% 100% at 88% 0%, #fffaf0, transparent 60%),
     linear-gradient(150deg, #fbecc9, #f3d596);
-}
-.cover__root {
-  position: absolute;
-  right: -7%;
-  bottom: -9%;
-  z-index: -1;
-  width: 92%;
-  fill: none;
-  stroke: var(--root);
-  stroke-width: 24;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .cover__art {
   position: absolute;
