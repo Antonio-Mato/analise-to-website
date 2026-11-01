@@ -68,11 +68,9 @@ const notFoundPage = parts => page(parts, {
 
 function homeSection(posts, parts) {
   if (!posts.length) return '<!-- blog:latest --><!-- /blog:latest -->';
-  const [lead, ...rest] = posts.slice(0, HOME_COUNT);
   return fill(parts.templates.latest, {
     arrowIcon: icon('arrow'),
-    lead: postCard(lead, parts, '', { variant: 'lead' }),
-    rest: rest.map(post => postCard(post, parts, '', { variant: 'row' })).join('\n        ')
+    cards: posts.slice(0, HOME_COUNT).map(post => postCard(post, parts, '')).join('\n        ')
   });
 }
 
