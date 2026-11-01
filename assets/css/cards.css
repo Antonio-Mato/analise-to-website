@@ -27,10 +27,11 @@
 /* Equal cards, one under the other: the cover sits beside the text, or above it on phones */
 .latest__grid { display: grid; grid-auto-rows: 1fr; gap: 1.25rem; }
 @media (min-width: 620px) {
-  .latest__grid .post { flex-direction: row; }
+  .latest__grid .post { flex-direction: row; min-height: 16rem; }
   .latest__grid .post__cover { flex: 0 0 34%; aspect-ratio: auto; container-type: size; }
   .latest__grid .cover__art { width: min(160cqh, 118cqw); } /* fills a tall cover, and a wide one without cutting it */
-  .latest__grid .post__body { padding: .9rem 1.25rem .9rem 1.75rem; }
+  .latest__grid .post__body { gap: .8rem; padding: 1.1rem 1.25rem 1.1rem 1.75rem; }
+  .latest__grid .post__title { font-size: clamp(1.3rem, 1.15rem + .45vw, 1.6rem); }
 }
 
 /* ---------- Blog: article cards ---------- */
