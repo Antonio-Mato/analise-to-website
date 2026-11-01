@@ -410,7 +410,11 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
   .reveal-ready .phase:not(.is-drawn) .tree circle { opacity: 0; }
   .reveal-ready .phase:not(.is-drawn) .phase__head { opacity: 0; transform: translateY(-12px); }
   .reveal-ready .phase:not(.is-drawn) .svc,
-  .reveal-ready .phase:not(.is-drawn) + .flow__end { opacity: 0; animation: none; }
+  .reveal-ready .phase:not(.is-through) + .flow__end { opacity: 0; animation: none; }
+
+  /* The line out of a stage grows as the page scrolls. Its arrowhead waits until it's through. */
+  .reveal-ready .phase:not(.is-through) .tree__out path:first-child { stroke-dashoffset: calc((1 - var(--reach, 0)) * 1.02px); }
+  .reveal-ready .phase:not(.is-through) .tree__out path:last-child { stroke-dashoffset: 1.02; }
 }
 
 /* On phones the tree is one straight path: an arrow, a card, the next arrow. Each arrow

@@ -33,15 +33,18 @@
   }
 
   /* Services: the tree of arrows. Lines and arrowheads are drawn together, to the real
-     positions of the labels and cards, so a head can never sit off its line. A stage
-     starts once the line from the stage above has landed, and each card arrives as its
-     own arrow lands. Phones use the plain arrows in home.css. */
+     positions of the labels and cards, so a head can never sit off its line. Each card
+     arrives as its own arrow lands. The line out of a stage then grows as the page
+     scrolls, and the next stage starts as it lands. Phones use the plain arrows in
+     home.css. */
   const flow = $('[data-flow]');
   const stages = $$('.phase', flow);
   const closing = $('.flow__end', flow);
   const wide = matchMedia('(min-width: 700px)');
   const landings = new Map();
-  const WEIGHT = 3, CORNER = 18, ARROW = 9, CLEARANCE = 4.5, SPLIT = .66, SPEED = 900, SETTLE = .25;
+  const exits = new Map();
+  const growing = new Set();
+  const WEIGHT = 3, CORNER = 18, ARROW = 9, CLEARANCE = 4.5, SPLIT = .66, SPEED = 900, SETTLE = .25, TIP = .7;
   let unit = 1; // sizes grow with the text on very wide screens
 
   const shape = (parent, name, attributes) => {
@@ -74,6 +77,7 @@
     const { paddingTop, rowGap } = getComputedStyle(flow);
     flow.style.setProperty('--tree-weight', `${weight / scale}px`);
 
+    let landed = 0; // when the line into a stage lands, once it's that stage's turn
     stages.forEach((stage, index) => {
       const svg = trees[index];
       svg.replaceChildren();
@@ -82,22 +86,22 @@
       const row = $('.phase__cards', stage);
       const middle = snap(box.width / 2);
       const split = snap(row.offsetTop - (row.offsetTop - label.offsetHeight) * SPLIT);
-      let begin = SETTLE;
 
       if (index === 0) {
         const top = snap(-parseFloat(paddingTop));
         shape(svg, 'circle', { cx: middle, cy: top, r: 6 * unit });
-        const landed = line(svg, `M${middle} ${top}V${-clearance}`, -top, 0);
+        landed = line(svg, `M${middle} ${top}V${-clearance}`, -top, 0);
         arrowhead(svg, middle, -clearance, landed);
-        label.style.setProperty('--pill', `${landed}s`);
-        begin += landed;
       }
+      label.style.setProperty('--pill', `${landed}s`);
+      const begin = landed + SETTLE;
 
       // The trunk starts behind the label. It stops at a card in its way, so the line ends
       // at that arrow's tip, and carries on from behind the card's bottom edge.
-      let from = label.offsetHeight - 2;
+      const stem = label.offsetHeight - 2;
+      let from = stem;
       let start = begin;
-      const branches = begin + (split - from) / SPEED;
+      let settled = begin;
 
       $$('.svc', stage).forEach(card => {
         const rect = card.getBoundingClientRect();
@@ -114,37 +118,58 @@
           start = arrival + (from - tip) / SPEED;
         } else {
           const side = Math.sign(x - middle);
-          const arm = `M${middle} ${split}H${x - side * corner}A${corner} ${corner} 0 0 ${side > 0 ? 1 : 0} ${x} ${split + corner}V${tip}`;
-          arrival = line(svg, arm, offset + tip - split - corner * .43, branches);
+          const arm = `M${middle} ${stem}V${split}H${x - side * corner}A${corner} ${corner} 0 0 ${side > 0 ? 1 : 0} ${x} ${split + corner}V${tip}`;
+          arrival = line(svg, arm, offset + tip - stem - corner * .43, begin);
         }
-        arrowhead(svg, x, tip, arrival);
+        settled = Math.max(settled, arrowhead(svg, x, tip, arrival));
         card.style.setProperty('--d', `${arrival}s`);
       });
 
-      const trunkEnd = snap(box.height + parseFloat(rowGap)) - clearance;
-      const landed = line(svg, `M${middle} ${from}V${trunkEnd}`, trunkEnd - from, start);
-      arrowhead(svg, middle, trunkEnd, landed);
-      landings.set(stage, landed);
-      if (index === stages.length - 1) closing.style.setProperty('--d', `${landed}s`);
+      // The rest of the trunk follows the scroll, so it takes the shortest time to catch up.
+      const exit = Math.max(from, split);
+      const end = snap(box.height + parseFloat(rowGap)) - clearance;
+      const out = shape(svg, 'g', { class: 'tree__out' });
+      landed = line(out, `M${middle} ${exit}V${end}`, 0, 0);
+      arrowhead(out, middle, end, landed);
+      landings.set(stage, settled);
+      exits.set(stage, [exit, end]);
     });
   };
   const sizes = new ResizeObserver(drawTree);
   stages.forEach(stage => sizes.observe(stage));
 
+  // A line's tip stays at the same height on the screen, and never goes back up.
+  const grow = () => {
+    if (!wide.matches || !exits.size) return;
+    growing.forEach(stage => {
+      const [from, to] = exits.get(stage);
+      const reach = clamp((innerHeight * TIP - stage.getBoundingClientRect().top - from) / (to - from), 0, 1);
+      if (reach <= (parseFloat(stage.style.getPropertyValue('--reach')) || 0)) return;
+      stage.style.setProperty('--reach', reach.toFixed(4));
+      if (reach < 1) return;
+      growing.delete(stage);
+      stage.classList.add('is-through');
+      if (stage === stages.at(-1)) closing.classList.add('is-visible');
+    });
+  };
+
   if (root.classList.contains('reveal-ready')) {
-    let free = 0; // when the line already on its way down will have landed
+    let free = 0; // when the arrows already on their way will have landed
     const arrive = new IntersectionObserver((entries, self) => {
       entries.filter(entry => entry.isIntersecting).forEach(({ target }) => {
         self.unobserve(target);
         const now = performance.now();
         const wait = Math.max(0, free - now);
-        free = now + wait + (landings.get(target) || 0) * 1000;
+        const drawing = (landings.get(target) || 0) * 1000;
+        free = now + wait + drawing;
         setTimeout(() => {
           target.classList.add('is-drawn');
-          if (!wide.matches) return; // on phones each card follows its own arrow
-          $$('.svc', target).forEach(card => card.classList.add('is-visible'));
-          if (target === stages.at(-1)) closing.classList.add('is-visible');
+          if (wide.matches) $$('.svc', target).forEach(card => card.classList.add('is-visible')); // on phones each card follows its own arrow
         }, wait);
+        setTimeout(() => {
+          growing.add(target);
+          request();
+        }, wait + drawing);
       });
     }, { rootMargin: '0px 0px -30% 0px' });
     stages.forEach(stage => arrive.observe(stage));
@@ -157,6 +182,7 @@
   const firstCircle = $('.step__num', items[0]);
   const request = trackScroll(() => {
     if (scale && devicePixelRatio !== scale) drawTree(); // the window moved to a screen with another display scale
+    grow();
     const centre = firstCircle.offsetTop + firstCircle.offsetHeight / 2;
     const length = items.at(-1).offsetTop;
     steps.style.setProperty('--line', `${length}px`);
