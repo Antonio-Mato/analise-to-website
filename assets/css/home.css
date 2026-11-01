@@ -170,13 +170,14 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
   position: relative;
   justify-self: center;
   width: 100%;
-  max-width: 37.5rem;
+  max-width: 40rem;
   aspect-ratio: 1;
 }
-/* Stacked, it comes after the strip. Beside the text, it gets smaller on a short screen,
-   so the strip stays on the first screen. */
-@media (max-width: 959.98px) { .hero__art { order: 1; } }
-@media (min-width: 960px) { .hero__art { justify-self: end; max-width: clamp(22rem, 100svh - 19rem, 37.5rem); } }
+/* Stacked, it comes after the strip and runs a little into the side margins. Beside the text,
+   it runs a little into the gap, and gets smaller on a short screen, so the strip stays on
+   the first screen. */
+@media (max-width: 959.98px) { .hero__art { order: 1; width: calc(100% + 1rem); } }
+@media (min-width: 960px) { .hero__art { justify-self: end; width: 108%; max-width: clamp(24rem, 100svh - 15.5rem, 41rem); } }
 
 .art__panel {
   position: absolute;
