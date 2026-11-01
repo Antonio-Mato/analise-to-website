@@ -118,8 +118,8 @@ test('only the form runs code; everything else is a plain file', () => {
   assert.equal(read('index.html').match(/<form[^>]*action="([^"]+)"/)[1], '/api/contact');
 });
 
-test('secrets are required by name and never written in the settings', () => {
-  assert.deepEqual(wrangler.secrets.required, ['TURNSTILE_SECRET_KEY', 'RESEND_API_KEY']);
+test('the Turnstile secret is required by name, and no secret is written in the settings', () => {
+  assert.deepEqual(wrangler.secrets.required, ['TURNSTILE_SECRET_KEY']);
   assert.deepEqual(Object.keys(wrangler.vars).sort(), ['MAIL_API', 'MAIL_FROM', 'MAIL_TO', 'SITE_ORIGINS']);
 });
 

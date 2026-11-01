@@ -240,11 +240,12 @@ test('with no Turnstile secret configured, nothing is sent', async () => {
   assert.equal(calls.mail.length, 0);
 });
 
-test('with no mail key configured, success is not claimed', async () => {
-  mailAnswer = () => Response.json({ message: 'missing key' }, { status: 401 });
+test('with no mail key configured, success is not claimed and nothing leaves the site', async () => {
   const response = await post(goodForm, {}, { ...env, RESEND_API_KEY: undefined });
-  assert.equal(response.status, 502);
+  assert.equal(response.status, 503);
   assert.equal((await response.json()).ok, false);
+  assert.equal(calls.mail.length, 0);
+  assert.equal(calls.check.length, 0);
 });
 
 test('if Turnstile cannot be reached, nothing is sent and the visitor is told', async () => {

@@ -27,8 +27,10 @@
     "enabled": true,
     "logs": { "invocation_logs": false }
   },
+  // RESEND_API_KEY isn't listed, so the site can go up before the mail account exists. Until it
+  // is added, the form tells visitors the message wasn't sent and offers the phone and email.
   "secrets": {
-    "required": ["TURNSTILE_SECRET_KEY", "RESEND_API_KEY"]
+    "required": ["TURNSTILE_SECRET_KEY"]
   },
   "vars": {
     "SITE_ORIGINS": "https://analiseto.gr,https://www.analiseto.gr",

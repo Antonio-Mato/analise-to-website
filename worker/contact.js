@@ -138,6 +138,9 @@ async function handleForm(request, env) {
   const invalid = invalidFields(message);
   if (invalid.length) return reply(request, 'invalid', false, 422, `Ελέγξτε τα πεδία: ${invalid.join(', ')}.`);
 
+  // With no mail account set up nothing can be delivered, so what they typed goes nowhere.
+  if (!env.RESEND_API_KEY) return reply(request, 'mail-not-set-up', false, 503, NOT_SENT);
+
   if (!await passedCheck(field(form, 'cf-turnstile-response'), request, env, origins)) {
     return reply(request, 'check-failed', false, 403, NOT_SENT);
   }

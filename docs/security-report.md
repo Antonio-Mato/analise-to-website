@@ -65,7 +65,7 @@ The security work is its own commit in the private GitHub repository, separate f
 | File | What it does | Finding |
 |---|---|---|
 | `worker/contact.js` | The form's server side: origin, size, trap, field checks, Turnstile, then delivery. No packages. | S1, S2 |
-| `wrangler.jsonc` | Cloudflare settings. Turns off public test addresses and requires both secrets. | S1, S2, S3 |
+| `wrangler.jsonc` | Cloudflare settings. Turns off public test addresses and requires the Turnstile secret. | S1, S2, S3 |
 | `tools/build-dist.mjs` | Copies only the listed public files into `dist/`. Refuses private file types and Cloudflare's test key. | S3 |
 | `_headers` | Strict content policy and other security headers. Long cache for `/assets/` only, never for pages. The script policy also allows `'inline-speculation-rules'`, which covers only the page-prefetch rule the build adds, not ordinary inline scripts. | S4 |
 | `_redirects` | Keeps `/` and `/enimerosi/` working with real `.html` addresses. | S3 |
@@ -189,6 +189,8 @@ Bot Fight Mode stays off because skip rules have no effect on it and it may chal
 
 ### F. Resend (required)
 
+The site can deploy without this step, but the form can't deliver anything until it's done, so finish it before the domain moves.
+
 1. Create a free account with two-factor login.
 2. Add the domain `forms.analiseto.gr`, choosing the **Ireland** region if offered. A subdomain keeps Google's mail records untouched.
 3. Add the DNS records Resend shows, in Cloudflare, with DKIM set to **DNS only**.
@@ -228,7 +230,7 @@ rm .dev.vars.first-deploy
 
 Later deployments need only `npx wrangler@4.153.0 deploy`. To change a secret, use `npx wrangler@4.153.0 secret put <NAME>`.
 
-**This site deploys through Cloudflare's GitHub connection.** The Worker is `analise-to-website`, and each push to `main` runs the same tests and safety check, then deploys. Add `TURNSTILE_SECRET_KEY` and `RESEND_API_KEY` once, in the dashboard under the Worker's **Settings, Variables and Secrets**, with the type **Secret**. Until both are there, builds stop with "required secrets have not been set".
+**This site deploys through Cloudflare's GitHub connection.** The Worker is `analise-to-website`, and each push to `main` runs the same tests and safety check, then deploys. Add `TURNSTILE_SECRET_KEY` and `RESEND_API_KEY` once, in the dashboard under the Worker's **Settings, Variables and Secrets**, with the type **Secret**. Builds stop with "required secrets have not been set" until the Turnstile secret is there. They don't wait for `RESEND_API_KEY`, but until it's added the form tells visitors the message wasn't sent and offers the phone and email.
 
 ### H. Finish (required)
 

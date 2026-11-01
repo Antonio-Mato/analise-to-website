@@ -74,7 +74,7 @@ The site runs on Cloudflare Workers, on the Free plan. Only `dist/` goes online.
 npx wrangler@4.153.0 deploy
 ```
 
-That one command runs the tests, rebuilds the articles and `dist/`, and publishes. It stops if a test fails, if a secret is missing, or if one of Cloudflare's test keys gets into `index.html`.
+That one command runs the tests, rebuilds the articles and `dist/`, and publishes. It stops if a test fails, if the Turnstile secret is missing, or if one of Cloudflare's test keys gets into `index.html`.
 
 First-time setup is in section 4 of `docs/security-report.md`: the Cloudflare and Resend accounts, the two secrets, the DNS move and the dashboard settings. Back up the current WordPress site first, and copy every mail record before changing nameservers, or the firm's email will stop.
 
@@ -192,6 +192,8 @@ Turnstile's script loads when someone starts on the form, so other visitors neve
 
 `index.html` carries the real site key in `data-sitekey`. The site key is public, so it is safe there. Turnstile refuses it on `localhost`, so the local preview can't pass the check, and the form reports that the message wasn't sent. The two secrets, `TURNSTILE_SECRET_KEY` and `RESEND_API_KEY`, are held by Cloudflare and never go in the project: section 4 of `docs/security-report.md` shows how to enter them the first time. To change one later, use `npx wrangler@4.153.0 secret put <NAME>`.
 
+Deployment stops without the Turnstile secret, but not without `RESEND_API_KEY`. Until that key is added, the form tells visitors the message wasn't sent, offers the phone and email, and passes nothing to Resend.
+
 To change mail provider, change `sendMessage` in `worker/contact.js` and the `MAIL_API` setting.
 
 `contact.php` is the earlier PHP handler. It doesn't run on Cloudflare, is never deployed and has never been executed, and it stays only as a reference.
@@ -239,6 +241,7 @@ All copy is rewritten from the current analiseto.gr pages (Η Εταιρία, Υ
 
 ### Not available on the current site: please confirm or supply
 
+- **Form delivery.** The contact form can't deliver messages until a free Resend account is set up and `RESEND_API_KEY` is added (step F in section 4 of `docs/security-report.md`). Do this before the domain moves, so visitors never see a form that can't send.
 - **The four sample articles.** They were written for this site, not taken from the firm, to show the Ενημέρωση section with real content. They contain general guidance only, with no rates, deadlines or legal specifics. Have the accountant review or replace them before launch, and set their real dates. The section promises current developments, so it needs real, dated updates from the firm to live up to its title.
 - **Reviews, client names, credentials, team photos.** None were found, so none are shown. They are what a visitor weighs most before calling an accountant.
 - **Google Business Profile.** Searches like «λογιστής Μοσχάτο» show the map results first, and those come from this profile, not from the website. Confirm the firm has one, with the same name, address and phone as here.
