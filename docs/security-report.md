@@ -228,7 +228,7 @@ rm .dev.vars.first-deploy
 
 Later deployments need only `npx wrangler@4.153.0 deploy`. To change a secret, use `npx wrangler@4.153.0 secret put <NAME>`.
 
-**Using Cloudflare's GitHub connection instead?** Each build runs the same tests and safety check on the connected branch, so the real site key must already be in that branch, and a push to it starts a build. Cloudflare can't hold secrets for a Worker that doesn't exist yet, so a first deployment without `--secrets-file` stops with "required secrets have not been set". Either make the first deployment with the command above, or create a Worker named `analiseto` in the dashboard, add both secrets under its **Settings, Variables and Secrets**, and then run the build.
+**This site deploys through Cloudflare's GitHub connection.** The Worker is `analise-to-website`, and each push to `main` runs the same tests and safety check, then deploys. Add `TURNSTILE_SECRET_KEY` and `RESEND_API_KEY` once, in the dashboard under the Worker's **Settings, Variables and Secrets**, with the type **Secret**. Until both are there, builds stop with "required secrets have not been set".
 
 ### H. Finish (required)
 

@@ -1,7 +1,7 @@
 // Cloudflare settings for the site. To publish: npx wrangler@4.153.0 deploy
 // That command runs the tests and builds dist/, and stops if either fails.
 {
-  "name": "analiseto",
+  "name": "analise-to-website",
   "main": "worker/contact.js",
   "compatibility_date": "2026-10-01",
   "build": {
