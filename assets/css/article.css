@@ -64,7 +64,7 @@ body:has(.article__head) .header-shell { background: rgb(255 255 255 / .95); } /
 
 .crumbs ol { display: flex; flex-wrap: wrap; gap: .4rem; color: var(--hero-soft); font-size: .9rem; }
 .crumbs li + li::before { content: "/"; margin-right: .4rem; opacity: .6; }
-.crumbs a { border-radius: 4px; color: var(--hero-ink); font-weight: 600; text-decoration: none; }
+.crumbs a { display: inline-block; padding-block: .45rem; border-radius: 4px; color: var(--hero-ink); font-weight: 600; text-decoration: none; }
 .crumbs a:hover { text-decoration: underline; }
 
 /* The title sits under the root: the line stretches with however many lines it needs */
@@ -586,6 +586,8 @@ body:has(.article__head) .header-shell { background: rgb(255 255 255 / .95); } /
 .is-reading-on .site-header:not(.is-open, :focus-within) { transform: translateY(calc(-100% - 2 * var(--header-top))); }
 @media (max-width: 699.98px) {
   .is-reading-on .reader { transform: translateY(calc(100% + 24px)); }
+  .is-reading-on .call-bar { visibility: hidden; transform: translateY(100%); }
+  :root:not(.is-reading-on):has(.call-bar.is-shown) .reader { transform: translateY(calc(-4rem - env(safe-area-inset-bottom))); }
 }
 
 /* Focus: only the title, the text and the way to the next article */

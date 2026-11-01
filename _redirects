@@ -1,5 +1,5 @@
 # The two folder addresses. Every other page keeps its real .html address (html_handling
 # in wrangler.jsonc), so links work the same online and when opened from the folder.
-/blog /blog/ 301
+/enimerosi /enimerosi/ 301
 / /index.html 200
-/blog/ /blog/index.html 200
+/enimerosi/ /enimerosi/index.html 200

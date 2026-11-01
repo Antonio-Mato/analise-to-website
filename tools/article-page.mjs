@@ -1,9 +1,9 @@
-// The format of every article. Each page in blog/ comes from this one class, the one
+// The format of every article. Each page in enimerosi/ comes from this one class, the one
 // template in templates/article.html and the one stylesheet assets/css/article.css, so
 // all articles look and work the same. To change the format, change those files.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { BRAND, COMPANY, SITE, articleAddress, cover, esc, fill, greekDate, icon, page, postCard, readTime } from './site-parts.mjs';
+import { BRAND, COMPANY, FIRM_ID, HUB, SHARE_IMAGE, SITE, articleAddress, breadcrumbs, cover, esc, fill, greekDate, icon, page, postCard, readTime } from './site-parts.mjs';
 
 const ROOT = '../'; // article pages sit one folder down from the site root
 const RELATED_COUNT = 3;
@@ -62,7 +62,7 @@ export class ArticlePage {
   get pager() {
     if (!this.others.length) return '';
     const position = this.posts.indexOf(this.post);
-    return `<nav class="read-next" aria-label="Άλλα άρθρα">
+    return `<nav class="read-next" aria-label="Άλλες δημοσιεύσεις">
               ${this.pagerLink(this.posts[position - 1], 'Προηγούμενο', 'prev')}
               ${this.pagerLink(this.posts[position + 1], 'Επόμενο', 'next')}
             </nav>`;
@@ -75,7 +75,7 @@ export class ArticlePage {
       <div class="container">
         <div class="latest__head">
           <h2 id="related-title">Διαβάστε επίσης</h2>
-          <a class="link-arrow" href="index.html"><span>Όλα τα άρθρα</span>${icon('arrow')}</a>
+          <a class="link-arrow" href="index.html"><span>Όλη η ενημέρωση</span>${icon('arrow')}</a>
         </div>
         <div class="posts">
         ${this.related.map(other => postCard(other, this.parts, ROOT)).join('\n        ')}
@@ -87,18 +87,26 @@ export class ArticlePage {
   get schema() {
     const { post } = this;
     const url = SITE + articleAddress(post);
+    const firm = { '@type': 'Organization', '@id': FIRM_ID, name: COMPANY, url: SITE, logo: { '@type': 'ImageObject', url: `${SITE}assets/img/logo.png` } };
     return {
       '@context': 'https://schema.org',
-      '@type': 'BlogPosting',
-      headline: post.title,
-      description: post.excerpt,
-      datePublished: post.date,
-      dateModified: post.updated || post.date,
-      inLanguage: 'el',
-      url,
-      mainEntityOfPage: url,
-      author: { '@type': 'Organization', name: COMPANY, url: SITE },
-      publisher: { '@type': 'Organization', name: COMPANY, logo: { '@type': 'ImageObject', url: `${SITE}assets/img/logo.png` } }
+      '@graph': [
+        {
+          '@type': 'Article',
+          headline: post.title,
+          description: post.excerpt,
+          image: SHARE_IMAGE,
+          datePublished: post.date,
+          dateModified: post.updated || post.date,
+          articleSection: post.category,
+          inLanguage: 'el',
+          url,
+          mainEntityOfPage: url,
+          author: firm,
+          publisher: firm
+        },
+        breadcrumbs(['Αρχική', SITE], ['Ενημέρωση', `${SITE}${HUB}/`], [post.title, url])
+      ]
     };
   }
 

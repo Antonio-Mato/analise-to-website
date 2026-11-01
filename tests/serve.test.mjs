@@ -54,7 +54,7 @@ after(async () => {
 });
 
 test('the public site is served, with the live site\'s headers', async () => {
-  for (const path of ['/', '/index.html', '/blog/', '/blog/index.html', '/assets/css/site.css', '/assets/fonts/commissioner-greek.woff2', '/robots.txt', '/sitemap.xml', '/404.html']) {
+  for (const path of ['/', '/index.html', '/enimerosi/', '/enimerosi/index.html', '/assets/css/site.css', '/assets/fonts/commissioner-greek.woff2', '/robots.txt', '/sitemap.xml', '/404.html']) {
     assert.equal((await request(path)).status, 200, path);
   }
   const { headers } = await request('/');
@@ -74,7 +74,7 @@ test('private files are not served', async () => {
 
 test('tricks with the path reach nothing private', async () => {
   for (const path of [
-    '/blog/..%2fdatabase/articles.db',
+    '/enimerosi/..%2fdatabase/articles.db',
     '/assets/..%5cdatabase%5carticles.db',
     '/%2e%2e/%2e%2e/Windows/win.ini',
     '/..%2f..%2f..%2fWindows%2fwin.ini',

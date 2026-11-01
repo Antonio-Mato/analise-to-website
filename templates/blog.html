@@ -1,23 +1,34 @@
     <section class="blog-head" aria-labelledby="blog-title">
       <div class="hero__backdrop" aria-hidden="true"><div class="hero__grid"></div></div>
       <div class="container">
-        <p class="eyebrow">Αναγνωστήριο</p>
-        <h1 class="blog-head__title" id="blog-title">Λογιστικά &amp; φορολογικά, με <span class="root-word root-word--ink">απλά λόγια<svg class="root-word__tick" viewBox="0 0 44 100" aria-hidden="true" focusable="false"><path d="M4 55 15 86 37 9" pathLength="1"/></svg><span class="root-word__bar" aria-hidden="true"></span></span></h1>
-        <p class="blog-head__lead">Οδηγοί και σκέψεις για όσα απασχολούν μια επιχείρηση: από την έναρξη και τα βιβλία έως τους φορολογικούς ελέγχους.</p>
+        <p class="eyebrow">Φορολογικά &amp; λογιστικά νέα</p>
+        <h1 class="blog-head__title" id="blog-title">Ενημέρωση για όλα όσα πρέπει να γνωρίζετε για τις τρέχουσες <span class="root-word root-word--ink">εξελίξεις<svg class="root-word__tick" viewBox="0 0 44 100" aria-hidden="true" focusable="false"><path d="M4 55 15 86 37 9" pathLength="1"/></svg><span class="root-word__bar" aria-hidden="true"></span></span></h1>
+        <p class="blog-head__lead">Ό,τι αλλάζει στα φορολογικά, τα λογιστικά και τη λειτουργία της επιχείρησής σας, εξηγημένο με απλά λόγια από το λογιστικό μας γραφείο στο Μοσχάτο.</p>
+        {{status}}
         {{search}}
         {{filters}}
       </div>
     </section>
-    <section class="blog-list" aria-label="Όλα τα άρθρα">
-      <div class="container">
-        <section class="resume" id="resume" aria-labelledby="resume-title" hidden>
-          <h2 class="resume__title" id="resume-title">Συνεχίστε την ανάγνωση</h2>
-          <div class="resume__list"></div>
-        </section>
-        <p class="blog-list__count" role="status"></p>
-        <div class="posts">
-        {{cards}}
+    <section class="updates" aria-label="Όλη η ενημέρωση">
+      <div class="container updates__layout">
+        <div class="updates__main">
+          <section class="resume" id="resume" aria-labelledby="resume-title" hidden>
+            <h2 class="resume__title" id="resume-title">Συνεχίστε την ανάγνωση</h2>
+            <div class="resume__list"></div>
+          </section>
+          <p class="blog-list__count" role="status"></p>
+          <div class="posts posts--feed">
+          {{feed}}
+          </div>
+          <p class="posts__none" hidden>Δεν βρέθηκε κάτι. Δοκιμάστε άλλη λέξη ή κατηγορία.</p>
         </div>
-        <p class="posts__none" hidden>Δεν βρέθηκαν άρθρα. Δοκιμάστε άλλη λέξη ή κατηγορία.</p>
+        <aside class="updates__side" aria-labelledby="updates-help-title">
+          <div class="updates__help on-dark" data-reveal>
+            <h2 id="updates-help-title">Σας αφορά κάτι από όσα αλλάζουν;</h2>
+            <p>Πείτε μας για την επιχείρησή σας και θα το δούμε μαζί.</p>
+            <a class="btn btn--light" href="tel:+302104810111"><span class="btn__icon" aria-hidden="true">{{phoneIcon}}</span>210 481 0111</a>
+            <a class="updates__message" href="../index.html#epikoinonia">Στείλτε μας μήνυμα</a>
+          </div>
+        </aside>
       </div>
     </section>

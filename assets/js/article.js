@@ -25,10 +25,12 @@
       this.savedAt = 0;
 
       this.bindTools();
-      this.stepAsideWhileReading();
-      this.offerToContinue();
       this.showSize();
       trackScroll(() => this.followScroll());
+      requestAnimationFrame(() => { // both read the scroll position, so they wait for the first frame
+        this.stepAsideWhileReading();
+        this.offerToContinue();
+      });
       addEventListener('pagehide', () => this.save());
       this.watchContents();
     }

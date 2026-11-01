@@ -24,7 +24,7 @@ test('allowed links work, and outside ones open safely', () => {
   assert.match(render('[a](mailto:info@analiseto.gr)'), /href="mailto:info@analiseto\.gr"/);
   assert.match(render('[a](tel:+302104810111)'), /href="tel:\+302104810111"/);
   assert.match(render('[a](#enotita-1)'), /href="#enotita-1"/);
-  assert.match(render('[a](/blog/index.html)'), /href="\.\.\/blog\/index\.html"/);
+  assert.match(render('[a](/enimerosi/index.html)'), /href="\.\.\/enimerosi\/index\.html"/);
   assert.match(render('[a](/#epikoinonia)'), /href="\.\.\/index\.html#epikoinonia"/);
 });
 

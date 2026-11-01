@@ -9,7 +9,9 @@ window.Site = (() => {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
-  /* Runs update now, then at most once per frame on scroll and resize */
+  /* Runs update at most once per frame on scroll and resize, starting with the first frame.
+     Nothing here reads a position any sooner: that would force the page's first layout
+     in the middle of the scripts and keep the phone busy for longer in one go. */
   const trackScroll = update => {
     let queued = false;
     const request = () => {
@@ -22,7 +24,7 @@ window.Site = (() => {
     };
     addEventListener('scroll', request, { passive: true });
     addEventListener('resize', request);
-    update();
+    request();
     return request;
   };
 
@@ -49,7 +51,7 @@ window.Site = (() => {
   const header = $('#site-header');
   const onScroll = () => header.classList.toggle('is-scrolled', scrollY > 8);
   addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  requestAnimationFrame(onScroll);
 
   /* Mobile menu (disclosure) */
   const toggle = $('.menu-toggle');
@@ -98,25 +100,34 @@ window.Site = (() => {
     });
   }
 
-  /* Reveal sections and draw the service connectors as they enter */
+  /* Phones: the call bar appears once the first screen has gone by, and steps aside at
+     the contact form, where it would only cover what someone is typing. */
+  const callBar = $('.call-bar');
+  const contact = $('#epikoinonia');
+  let contactInView = false;
+  const placeCallBar = () => callBar.classList.toggle('is-shown', scrollY > innerHeight * .7 && !contactInView);
+  addEventListener('scroll', placeCallBar, { passive: true });
+  if (contact && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      contactInView = entry.isIntersecting;
+      placeCallBar();
+    }).observe(contact);
+  }
+
+  /* Reveal sections and draw the phone arrows as they enter */
   $$('[data-stagger]').forEach(group => {
     [...group.children].forEach((child, index) => child.style.setProperty('--d', `${index * 110}ms`));
   });
   if ('IntersectionObserver' in window && !reduceMotion.matches) {
-    const targets = [...$$('[data-reveal]'), ...$$('.phase'), ...$$('.flow__link'), ...$$('.prose > :is(h2, blockquote)')];
-    const show = element => element.classList.add(element.matches('.phase') ? 'is-drawn' : 'is-visible');
+    const targets = [...$$('[data-reveal]'), ...$$('.flow__link'), ...$$('.prose > :is(h2, blockquote)')];
     const observer = new IntersectionObserver((entries, self) => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
-        show(entry.target);
+        entry.target.classList.add('is-visible');
         self.unobserve(entry.target);
       });
     }, { rootMargin: '0px 0px -10% 0px', threshold: .15 });
-    targets.forEach(element => {
-      const rect = element.getBoundingClientRect();
-      if (rect.top < innerHeight * .9 && rect.bottom > 0) show(element);
-      else observer.observe(element);
-    });
+    targets.forEach(element => observer.observe(element));
     root.classList.add('reveal-ready');
   }
 

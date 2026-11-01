@@ -1,4 +1,4 @@
-/* Article cards and their covers, shown on the main page, the article list and at the
+/* Article cards and their covers, shown on the main page, the Ενημέρωση page and at the
    end of each article. Loaded after site.css. */
 
 /* The illustrations in assets/img/art */
@@ -51,6 +51,7 @@
 .post__cover { flex: none; border-radius: 1.2rem; }
 .post__body { display: flex; flex: 1; flex-direction: column; gap: .65rem; padding: 1.15rem 1rem 1rem; }
 .post__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .8rem; color: var(--muted); font-size: .85rem; }
+.post .post__meta time { color: var(--ink); font-weight: 600; }
 .post__cat {
   padding: .2rem .68rem;
   border-radius: 999px;
@@ -90,7 +91,7 @@
 .post--lead .post__title { font-size: clamp(1.45rem, 1.15rem + 1vw, 1.9rem); line-height: 1.16; letter-spacing: -.025em; }
 
 .post--row { flex-direction: row; }
-.post--row .post__cover { flex: 0 0 clamp(104px, 34%, 200px); min-height: 124px; aspect-ratio: auto; }
+.post--row .post__cover { flex: 0 0 clamp(6.5rem, 34%, 12.5rem); min-height: 7.75rem; aspect-ratio: auto; }
 .post--row .cover__art { width: 136%; }
 .post--row .post__body { justify-content: center; gap: .45rem; padding: .6rem 1rem .6rem 1.1rem; }
 .post--row .post__title { font-size: clamp(1rem, .95rem + .3vw, 1.14rem); line-height: 1.28; letter-spacing: -.015em; }
@@ -100,7 +101,7 @@
 .post--featured { grid-column: 1 / -1; }
 @media (min-width: 900px) {
   .post--featured { flex-direction: row; }
-  .post--featured .post__cover { flex: 1.3; min-height: 390px; aspect-ratio: auto; }
+  .post--featured .post__cover { flex: 1.3; min-height: 24.375rem; aspect-ratio: auto; }
   .post--featured .post__body { flex: 1; justify-content: center; gap: .85rem; padding: 2rem clamp(1.5rem, 3vw, 2.75rem); }
   .post--featured .post__title { font-size: clamp(1.7rem, 1.2rem + 1.3vw, 2.4rem); line-height: 1.14; letter-spacing: -.028em; }
   .post--featured .post__excerpt { font-size: 1.05rem; }

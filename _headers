@@ -1,11 +1,12 @@
 # Security headers for every file of the site. Cloudflare reads this file from dist/.
 # Replies from the Worker set their own: see worker/contact.js.
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'inline-speculation-rules' https://challenges.cloudflare.com; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
 
-# The font files never change, so browsers can keep them. To replace one, give it a new name.
-/assets/fonts/*
+# The build gives every file here a version or a fingerprint in its address, so browsers
+# can keep them for a year and still get a new file the moment one changes.
+/assets/*
   Cache-Control: public, max-age=31536000, immutable

@@ -11,7 +11,7 @@ const walk = dir => readdirSync(join(ROOT, dir), { recursive: true })
   .map(file => `${dir}/${file.split(sep).join('/')}`)
   .filter(file => statSync(join(ROOT, file)).isFile());
 
-const pages = ['index.html', '404.html', ...walk('blog').filter(file => file.endsWith('.html'))];
+const pages = ['index.html', '404.html', ...walk('enimerosi').filter(file => file.endsWith('.html'))];
 const scripts = walk('assets/js');
 const styles = walk('assets/css');
 const headers = read('_headers');
@@ -81,7 +81,7 @@ test('outside addresses in the pages are only the known ones', () => {
 test('the content policy stays strict', () => {
   assert.doesNotMatch(policy, /unsafe-inline|unsafe-eval|\*/);
   assert.equal(directive('default-src'), "default-src 'none'");
-  assert.equal(directive('script-src'), "script-src 'self' https://challenges.cloudflare.com");
+  assert.equal(directive('script-src'), "script-src 'self' 'inline-speculation-rules' https://challenges.cloudflare.com");
   assert.equal(directive('style-src'), "style-src 'self'");
   assert.equal(directive('font-src'), "font-src 'self'");
   assert.equal(directive('connect-src'), "connect-src 'self'");
@@ -98,10 +98,10 @@ test('the other security headers are present', () => {
   assert.ok(headers.split('\n').every(line => line.length <= 2000), 'Cloudflare\'s line limit');
 });
 
-test('only the font files are cached for long', () => {
-  assert.deepEqual(headers.split('\n').filter(line => /^\S/.test(line) && !line.startsWith('#')), ['/*', '/assets/fonts/*']);
+test('only assets are cached for long, never a page', () => {
+  assert.deepEqual(headers.split('\n').filter(line => /^\S/.test(line) && !line.startsWith('#')), ['/*', '/assets/*']);
   assert.equal(headers.match(/Cache-Control/g).length, 1);
-  assert.match(headers, /\/assets\/fonts\/\*\n\s+Cache-Control: public, max-age=31536000, immutable/);
+  assert.match(headers, /\/assets\/\*\n\s+Cache-Control: public, max-age=31536000, immutable/);
 });
 
 test('the only public addresses are the site\'s own', () => {

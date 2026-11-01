@@ -1,5 +1,5 @@
-/* The main page: the hero's depth and chart, the "how we work" line, and the service
-   links that preselect a subject in the contact form. */
+/* The main page: the hero's depth and chart, the services tree, the "how we work" line,
+   and the service links that preselect a subject in the contact form. */
 (() => {
   const { root, $, $$, clamp, reduceMotion, trackScroll } = window.Site;
 
@@ -32,10 +32,134 @@
     document.addEventListener('intro-docked', () => { chart.src = building; }, { once: true });
   }
 
-  /* "How we work": the line fills as the steps scroll past */
+  /* Services: the tree of arrows. Lines and arrowheads are drawn together, to the real
+     positions of the labels and cards, so a head can never sit off its line. A stage
+     starts once the line from the stage above has landed, and each card arrives as its
+     own arrow lands. Phones use the plain arrows in home.css. */
+  const flow = $('[data-flow]');
+  const stages = $$('.phase', flow);
+  const closing = $('.flow__end', flow);
+  const wide = matchMedia('(min-width: 700px)');
+  const landings = new Map();
+  const WEIGHT = 3, CORNER = 18, ARROW = 9, CLEARANCE = 4.5, SPLIT = .66, SPEED = 900, SETTLE = .25;
+  let unit = 1; // sizes grow with the text on very wide screens
+
+  const shape = (parent, name, attributes) => {
+    const element = document.createElementNS('http://www.w3.org/2000/svg', name);
+    Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+    parent.append(element);
+    return element;
+  };
+  // Returns when the line lands, in seconds. A line can't take less than .24s to draw.
+  const line = (svg, d, length, start) => {
+    const time = Math.max(length / SPEED, .24);
+    const path = shape(svg, 'path', { d, pathLength: 1 });
+    path.style.setProperty('--start', `${start}s`);
+    path.style.setProperty('--time', `${time}s`);
+    return start + time;
+  };
+  // Both arms open from the tip, which is the exact end of the line.
+  const arrowhead = (svg, x, y, start) => line(svg, `M${x} ${y}l${-ARROW * unit} ${-ARROW * unit}M${x} ${y}l${ARROW * unit} ${-ARROW * unit}`, 0, start);
+
+  const trees = stages.map(stage => shape(stage, 'svg', { class: 'tree', 'aria-hidden': 'true', focusable: 'false' }));
+  let scale = 0;
+  const drawTree = () => {
+    if (!wide.matches) return;
+    scale = devicePixelRatio;
+    unit = parseFloat(getComputedStyle(root).fontSize) / 16;
+    const corner = CORNER * unit, clearance = CLEARANCE * unit;
+    const weight = Math.round(WEIGHT * unit * scale);
+    // Whole screen pixels keep the lines as crisp as a border at any display scale.
+    const snap = value => (Math.round(value * scale - weight / 2) + weight / 2) / scale;
+    const { paddingTop, rowGap } = getComputedStyle(flow);
+    flow.style.setProperty('--tree-weight', `${weight / scale}px`);
+
+    stages.forEach((stage, index) => {
+      const svg = trees[index];
+      svg.replaceChildren();
+      const box = stage.getBoundingClientRect();
+      const label = $('.phase__head', stage);
+      const row = $('.phase__cards', stage);
+      const middle = snap(box.width / 2);
+      const split = snap(row.offsetTop - (row.offsetTop - label.offsetHeight) * SPLIT);
+      let begin = SETTLE;
+
+      if (index === 0) {
+        const top = snap(-parseFloat(paddingTop));
+        shape(svg, 'circle', { cx: middle, cy: top, r: 6 * unit });
+        const landed = line(svg, `M${middle} ${top}V${-clearance}`, -top, 0);
+        arrowhead(svg, middle, -clearance, landed);
+        label.style.setProperty('--pill', `${landed}s`);
+        begin += landed;
+      }
+
+      // The trunk starts behind the label. It stops at a card in its way, so the line ends
+      // at that arrow's tip, and carries on from behind the card's bottom edge.
+      let from = label.offsetHeight - 2;
+      let start = begin;
+      const branches = begin + (split - from) / SPEED;
+
+      $$('.svc', stage).forEach(card => {
+        const rect = card.getBoundingClientRect();
+        const centre = snap(rect.left - box.left + rect.width / 2);
+        const offset = Math.abs(centre - middle);
+        const onTrunk = offset < corner;
+        const x = onTrunk ? middle : centre;
+        const top = snap(row.offsetTop + card.offsetTop);
+        const tip = top - clearance;
+        let arrival;
+        if (onTrunk) {
+          arrival = line(svg, `M${x} ${from}V${tip}`, tip - from, start);
+          from = top + card.offsetHeight - 2;
+          start = arrival + (from - tip) / SPEED;
+        } else {
+          const side = Math.sign(x - middle);
+          const arm = `M${middle} ${split}H${x - side * corner}A${corner} ${corner} 0 0 ${side > 0 ? 1 : 0} ${x} ${split + corner}V${tip}`;
+          arrival = line(svg, arm, offset + tip - split - corner * .43, branches);
+        }
+        arrowhead(svg, x, tip, arrival);
+        card.style.setProperty('--d', `${arrival}s`);
+      });
+
+      const trunkEnd = snap(box.height + parseFloat(rowGap)) - clearance;
+      const landed = line(svg, `M${middle} ${from}V${trunkEnd}`, trunkEnd - from, start);
+      arrowhead(svg, middle, trunkEnd, landed);
+      landings.set(stage, landed);
+      if (index === stages.length - 1) closing.style.setProperty('--d', `${landed}s`);
+    });
+  };
+  const sizes = new ResizeObserver(drawTree);
+  stages.forEach(stage => sizes.observe(stage));
+
+  if (root.classList.contains('reveal-ready')) {
+    let free = 0; // when the line already on its way down will have landed
+    const arrive = new IntersectionObserver((entries, self) => {
+      entries.filter(entry => entry.isIntersecting).forEach(({ target }) => {
+        self.unobserve(target);
+        const now = performance.now();
+        const wait = Math.max(0, free - now);
+        free = now + wait + (landings.get(target) || 0) * 1000;
+        setTimeout(() => {
+          target.classList.add('is-drawn');
+          if (!wide.matches) return; // on phones each card follows its own arrow
+          $$('.svc', target).forEach(card => card.classList.add('is-visible'));
+          if (target === stages.at(-1)) closing.classList.add('is-visible');
+        }, wait);
+      });
+    }, { rootMargin: '0px 0px -30% 0px' });
+    stages.forEach(stage => arrive.observe(stage));
+  }
+
+  /* "How we work": the line fills as the steps scroll past. It runs from the first
+     circle's centre to the last one's, however long the text is. */
   const steps = $('[data-steps]');
   const items = $$('.step', steps);
+  const firstCircle = $('.step__num', items[0]);
   const request = trackScroll(() => {
+    if (scale && devicePixelRatio !== scale) drawTree(); // the window moved to a screen with another display scale
+    const centre = firstCircle.offsetTop + firstCircle.offsetHeight / 2;
+    const length = items.at(-1).offsetTop;
+    steps.style.setProperty('--line', `${length}px`);
     if (reduceMotion.matches) {
       steps.style.setProperty('--progress', '1');
       items.forEach(item => item.classList.add('is-active'));
@@ -43,9 +167,8 @@
     }
     const line = innerHeight * .6;
     const rect = steps.getBoundingClientRect();
-    const track = rect.height - 90; // matches the inset of .steps::after
-    steps.style.setProperty('--progress', clamp((line - rect.top - 30) / track, 0, 1).toFixed(4));
-    items.forEach(item => item.classList.toggle('is-active', item.getBoundingClientRect().top + 44 <= line));
+    steps.style.setProperty('--progress', clamp((line - rect.top - centre) / length, 0, 1).toFixed(4));
+    items.forEach(item => item.classList.toggle('is-active', item.getBoundingClientRect().top + centre <= line));
   });
   reduceMotion.addEventListener('change', request);
 

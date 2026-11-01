@@ -67,8 +67,8 @@ The security work is its own commit in the private GitHub repository, separate f
 | `worker/contact.js` | The form's server side: origin, size, trap, field checks, Turnstile, then delivery. No packages. | S1, S2 |
 | `wrangler.jsonc` | Cloudflare settings. Turns off public test addresses and requires both secrets. | S1, S2, S3 |
 | `tools/build-dist.mjs` | Copies only the listed public files into `dist/`. Refuses private file types and Cloudflare's test key. | S3 |
-| `_headers` | Strict content policy and other security headers. Long cache for fonts only. | S4 |
-| `_redirects` | Keeps `/` and `/blog/` working with real `.html` addresses. | S3 |
+| `_headers` | Strict content policy and other security headers. Long cache for `/assets/` only, never for pages. The script policy also allows `'inline-speculation-rules'`, which covers only the page-prefetch rule the build adds, not ordinary inline scripts. | S4 |
+| `_redirects` | Keeps `/` and `/enimerosi/` working with real `.html` addresses. | S3 |
 | `assets/fonts/` | Commissioner in three subsets, with its licence. | S5 |
 | `templates/not-found.html`, `404.html` | A designed 404 page. Without one, junk addresses would run the Worker and use up its daily quota. | S2 |
 | `tests/` | 65 regression tests. They need no packages and run on a throwaway copy. | All fixes |

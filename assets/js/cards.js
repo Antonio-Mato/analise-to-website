@@ -12,7 +12,7 @@
       const bar = document.createElement('span');
       bar.className = 'post__read';
       bar.style.setProperty('--read', Number(state.read) || 0);
-      $('.cover', post).append(bar);
+      ($('.cover', post) || post).append(bar);
     }
   });
 
@@ -24,7 +24,7 @@
       const banner = $('.article__cover');
       if (banner) banner.style.viewTransitionName = 'none';
       openingCover = link.closest('.post').querySelector('.cover');
-      openingCover.style.viewTransitionName = 'article-cover';
+      if (openingCover) openingCover.style.viewTransitionName = 'article-cover';
     });
   });
   // A cover already hidden behind the sheet must not jump above it while leaving.

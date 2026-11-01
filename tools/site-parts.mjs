@@ -7,6 +7,9 @@ import { join } from 'node:path';
 export const SITE = 'https://analiseto.gr/';
 export const BRAND = 'ΑΜ Ανάλυσέ το';
 export const COMPANY = 'ΑΜ Ανάλυσέ το ΙΚΕ';
+export const HUB = 'enimerosi'; // the folder and address of the Ενημέρωση pages
+export const FIRM_ID = `${SITE}#firm`; // the firm as described in index.html's structured data
+export const SHARE_IMAGE = `${SITE}assets/img/og-image.jpg`;
 
 // The illustrations on each cover, from assets/img/art. Their places are in cards.css.
 const SCENES = {
@@ -48,16 +51,16 @@ export function sharedParts(home, base) {
   // Links lead to real .html files, so they also work when a page is opened from the folder.
   const relink = (html, root) => html
     .replace('class="to-top" href="#top"', 'class="to-top" href="#main"')
-    .replace(/href="#arthra"/g, `href="${root}blog/index.html"`)
+    .replace(/href="#enimerosi"/g, `href="${root}${HUB}/index.html"`)
     .replace(/href="(#(?!i-|main|footer-nav)[^"]*)"/g, (all, target) => `href="${root}index.html${target}"`)
-    .replace(/href="blog\//g, `href="${root}blog/`)
+    .replace(new RegExp(`href="${HUB}/`, 'g'), `href="${root}${HUB}/`)
     .replace(/src="assets\//g, `src="${root}assets/`);
   const template = name => readFileSync(join(base, 'templates', `${name}.html`), 'utf8').trimEnd();
   return {
     sprite,
-    templates: Object.fromEntries(['page', 'article', 'blog', 'card', 'latest', 'not-found'].map(name => [name, template(name)])),
+    templates: Object.fromEntries(['page', 'article', 'blog', 'card', 'update', 'latest', 'not-found'].map(name => [name, template(name)])),
     header: (root, inBlog) => inBlog
-      ? relink(header, root).replace(`class="nav__link" href="${root}blog/index.html"`, `class="nav__link is-active" aria-current="true" href="${root}blog/index.html"`)
+      ? relink(header, root).replace(`class="nav__link" href="${root}${HUB}/index.html"`, `class="nav__link is-active" aria-current="true" href="${root}${HUB}/index.html"`)
       : relink(header, root),
     footer: root => relink(footer, root)
   };
@@ -76,12 +79,12 @@ export function cover(post, root, { extra = '', tone } = {}) {
     return `<div class="${classes}"><img class="cover__img" src="${root}${esc(post.cover.replace(/^\//, ''))}" alt=""${extra ? '' : ' loading="lazy"'} decoding="async"></div>`;
   }
   const [cardTone, scene] = coverLook(post);
-  const pieces = SCENES[scene].map(name => `<img class="cover__piece art-svg" src="${root}assets/img/art/${name}.svg" width="${ART_SIZES[name][0]}" height="${ART_SIZES[name][1]}" alt="" decoding="async">`).join('');
+  const pieces = SCENES[scene].map(name => `<img class="cover__piece art-svg" src="${root}assets/img/art/${name}.svg" width="${ART_SIZES[name][0]}" height="${ART_SIZES[name][1]}" alt=""${extra ? '' : ' loading="lazy"'} decoding="async">`).join('');
   return `<div class="${classes} cover--${tone || cardTone} cover--${scene}" aria-hidden="true"><svg class="cover__root" viewBox="0 0 520 200" focusable="false"><path d="M10 120 44 104l52 86 74-178h340"/></svg><div class="cover__art">${pieces}</div></div>`;
 }
 
 // The address of an article's page, from the site root.
-export const articleAddress = post => `blog/${post.slug}.html`;
+export const articleAddress = post => `${HUB}/${post.slug}.html`;
 
 export const postCard = (post, parts, root, { variant = '', heading = 'h3' } = {}) => fill(parts.templates.card, {
   variant: variant ? ` post--${variant}` : '',
@@ -99,8 +102,33 @@ export const postCard = (post, parts, root, { variant = '', heading = 'h3' } = {
   arrowIcon: icon('arrow')
 });
 
+// A dated row in the Ενημέρωση feed: the date leads, the way a news list reads.
+export function updateRow(post, parts, root) {
+  const date = new Date(`${post.date}T00:00:00Z`);
+  const part = options => date.toLocaleDateString('el-GR', { timeZone: 'UTC', ...options }).replace('.', '');
+  return fill(parts.templates.update, {
+    slug: post.slug,
+    minutes: post.minutes,
+    category: esc(post.category),
+    date: post.date,
+    day: part({ day: 'numeric' }),
+    month: part({ month: 'short' }),
+    year: part({ year: 'numeric' }),
+    readTime: readTime(post.minutes),
+    href: root + articleAddress(post),
+    title: esc(post.title),
+    excerpt: esc(post.excerpt),
+    arrowIcon: icon('arrow')
+  });
+}
+
+export const breadcrumbs = (...steps) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: steps.map(([name, url], index) => ({ '@type': 'ListItem', position: index + 1, name, item: url }))
+});
+
 // The page around the content. pageFiles names the page's own .css and .js in assets/.
-export const page = (parts, { root, path, title, description, type, schema, main, pageFiles, inBlog = true, themeColor = '#ffffff' }) => fill(parts.templates.page, {
+export const page = (parts, { root, path, title, description, type, schema, main, pageFiles, inBlog = true, robots = 'max-image-preview:large', themeColor = '#ffffff' }) => fill(parts.templates.page, {
   root,
   title: esc(title),
   description: esc(description),
@@ -108,6 +136,8 @@ export const page = (parts, { root, path, title, description, type, schema, main
   themeColor,
   type,
   brand: BRAND,
+  robots,
+  shareImage: SHARE_IMAGE,
   pageFiles,
   schema: jsonLd(schema),
   header: parts.header(root, inBlog),

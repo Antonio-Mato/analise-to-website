@@ -1,4 +1,4 @@
-/* The article list: search, category filters and the row of unfinished articles. */
+/* The Ενημέρωση page: search, category filters and the row of unfinished articles. */
 (() => {
   const { $, $$, readMemory, timeLeft } = window.Site;
 
@@ -18,7 +18,7 @@
       post.hidden = Boolean(category && post.dataset.category !== category) || !words.every(word => text.includes(word));
       if (!post.hidden) shown++;
     });
-    if (count) count.textContent = `${shown} ${shown === 1 ? 'άρθρο' : 'άρθρα'}`;
+    if (count) count.textContent = `${shown} ${shown === 1 ? 'δημοσίευση' : 'δημοσιεύσεις'}`;
     if (none) none.hidden = shown > 0;
   };
   filters.forEach(button => {

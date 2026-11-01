@@ -1,6 +1,6 @@
 # ΑΜ Ανάλυσέ το — website
 
-A responsive website with a blog for the accounting and tax firm **ΑΜ Ανάλυσέ το ΙΚΕ** (analiseto.gr). It is plain HTML, CSS and JavaScript, with no framework and no packages. A small script with no dependencies generates the blog pages. The only outside script is Cloudflare Turnstile, which loads when someone starts on the contact form. The homepage is about 45 KB gzipped, plus the web font.
+A responsive website with an Ενημέρωση (news and updates) section for the accounting and tax firm **ΑΜ Ανάλυσέ το ΙΚΕ** (analiseto.gr). It is plain HTML, CSS and JavaScript, with no framework and no packages. A small script with no dependencies generates the Ενημέρωση pages. The only outside script is Cloudflare Turnstile, which loads when someone starts on the contact form. As it goes online, the homepage is about 111 KB compressed in 20 requests, fonts included.
 
 ```
 index.html               The main page: content, Greek metadata, structured data
@@ -8,21 +8,22 @@ index.html               The main page: content, Greek metadata, structured data
 assets/css/site.css       Every page: design tokens, header, footer, reveals
 assets/css/cards.css      Article cards and covers
 assets/css/home.css       Main page sections
-assets/css/blog.css       Article list
+assets/css/blog.css       The Ενημέρωση page
 assets/css/article.css    The format of every article
 assets/js/intro-guard.js  Main page: decides before first paint if the intro plays
-assets/js/head.js         Blog pages: runs before first paint
+assets/js/head.js         Ενημέρωση and article pages: runs before first paint
 assets/js/logo-intro.js   Opening animation component (adapted, see below)
 assets/js/site.js         Every page: helpers, menu, reveals on scroll
 assets/js/cards.js        Article cards
-assets/js/home.js         Main page: hero, steps, service links
+assets/js/home.js         Main page: hero, services arrows, steps, service links
 assets/js/contact.js      Contact form
-assets/js/blog.js         Article list: search, filters
+assets/js/blog.js         The Ενημέρωση page: search, filters
 assets/js/article.js      Every article: the ArticleReader class
 assets/fonts/             Commissioner and its licence
 assets/img/art/           Illustrations used in the hero and on the covers
 assets/img/logo.svg       HD vector logo (header and footer; same paths as the intro)
 assets/img/logo.png       Original 404×108 logo, kept for the structured data
+assets/img/og-image.jpg   The picture shown when the site is shared (1200×630)
 assets/img/favicon.svg    √ mark from the logo
 assets/img/careers-interview.svg  Illustration in the careers section
 worker/contact.js         The contact form's server side, on Cloudflare Workers
@@ -31,15 +32,15 @@ _headers, _redirects      Security headers and folder addresses for Cloudflare
 wrangler.jsonc            Cloudflare settings
 database/articles.db      The articles, in their own SQLite database (never deployed)
 database/article-template.md  The format of an article file
-blog/                     Generated pages, one .html file per article (do not edit)
-templates/                The one layout for all articles, cards and blog pages
-robots.txt, sitemap.xml   sitemap.xml is generated with the blog
+enimerosi/                Generated pages, one .html file per article (do not edit)
+templates/                The one layout for all articles, cards and Ενημέρωση pages
+robots.txt, sitemap.xml   sitemap.xml is generated with the articles
 tools/articles.mjs        Adds, changes and removes articles in the database
 tools/article-page.mjs    The ArticlePage class: makes every article page
-tools/build-blog.mjs      Builds the blog from the database
+tools/build-blog.mjs      Builds the Ενημέρωση pages from the database
 tools/site-parts.mjs      Parts shared by the generated pages
 tools/markdown.mjs        Turns article text into HTML
-tools/build-dist.mjs      Builds dist/, the only folder that goes online
+tools/build-dist.mjs      Builds dist/, the only folder that goes online, and prepares it for speed
 tools/serve.mjs           Local preview server (development only)
 tests/                    Security and regression tests
 docs/                     The security audit and report (private: they list weaknesses)
@@ -73,19 +74,40 @@ The site runs on Cloudflare Workers, on the Free plan. Only `dist/` goes online.
 npx wrangler@4.153.0 deploy
 ```
 
-That one command runs the tests, rebuilds the blog and `dist/`, and publishes. It stops if a test fails, if a secret is missing, or if `index.html` still has Cloudflare's test key.
+That one command runs the tests, rebuilds the articles and `dist/`, and publishes. It stops if a test fails, if a secret is missing, or if `index.html` still has Cloudflare's test key.
 
 First-time setup is in section 4 of `docs/security-report.md`: the Cloudflare and Resend accounts, the two secrets, the DNS move and the dashboard settings. Back up the current WordPress site first, and copy every mail record before changing nameservers, or the firm's email will stop.
 
 Pages stay at their real `.html` addresses, online and when opened from the folder. Keep `html_handling` in `wrangler.jsonc` as `none`, or Cloudflare will redirect every one of those links.
 
+## Speed
+
+The source files stay plain, so every page still opens from the folder. The speed work happens in `tools/build-dist.mjs`, on the copy in `dist/`:
+
+- **One stylesheet and one script per page.** They are combined into `assets/css/page-<fingerprint>.css` and `assets/js/page-<fingerprint>.js`, with comments and indentation removed. The fingerprint comes from the content.
+- **A year in the browser's cache.** Every file under `/assets/` is kept for a year (`_headers`), and every address carries a version, so a changed file reaches visitors at once. Pages themselves are never cached for long.
+- **Fonts first, where they help.** The Ενημέρωση and article pages announce their two fonts in advance. The homepage doesn't, because the opening animation hides the text at first, and announcing them only delays the script that starts it.
+- **The next page ahead of time.** A speculation rule fetches a page as a visitor's pointer rests on its link, in browsers that support it, which is why the content policy allows `'inline-speculation-rules'`. It allows nothing else that is inline.
+- **Images below the first screen load when they are near.** Keep `loading="lazy"` on them, and never on an image in the first screen.
+
+Two habits keep the pages fast. Scripts read positions (`scrollY`, `getBoundingClientRect`, `offsetTop`) only from the first frame onwards, through `trackScroll` or `requestAnimationFrame`, because reading one any sooner forces the page's first layout in the middle of the scripts. And anything new in the hero's first screen should be text or a small file: `.hero__art` takes the most to draw, so it appears only once the logo has landed.
+
+To measure the real thing, test a build served with compression, as `dist/` is online, and run Lighthouse more than once: one run can differ by several points.
+
+## Search engines
+
+- **Headline.** The homepage's `<h1>` is the phrase people search for, «Λογιστικό & φοροτεχνικό γραφείο στο Μοσχάτο». The firm's slogan sits just above it.
+- **Structured data.** `index.html` describes the firm, the seven services and the questions. The article pages and the Ενημέρωση page get theirs from `tools/article-page.mjs` and `tools/build-blog.mjs`. Add only what the site already says: opening hours, a service area or prices belong there only once the firm confirms them.
+- **Questions.** The answers in `index.html` appear twice, in the section and in the structured data, and a test checks that the two match word for word. Change both together.
+- **Share image.** `assets/img/og-image.jpg` is used on every page. Shared links are remembered by the sites they are posted on, and the build puts a version on its address, so a new picture takes effect there too.
+
 ## Articles
 
-The articles live in `database/articles.db`, a SQLite database kept apart from the site's code. Visitors never reach it: the build turns it into real pages in `blog/`, fills the «Άρθρα» section on the homepage with the latest four, and updates `sitemap.xml`. Any SQLite viewer can open the file, such as DB Browser for SQLite.
+The articles live in `database/articles.db`, a SQLite database kept apart from the site's code. Visitors never reach it: the build turns it into real pages in `enimerosi/`, fills the «Ενημέρωση» section on the homepage with the latest four, and updates `sitemap.xml`. Any SQLite viewer can open the file, such as DB Browser for SQLite.
 
 ### Adding an article
 
-Ask Claude in this project, with the text or the topic, and say whether it should go on the site or stay a draft. Claude saves it in the database and rebuilds the blog, so it appears in the preview straight away.
+Ask Claude in this project, with the text or the topic, and say whether it should go on the site or stay a draft. Claude saves it in the database and rebuilds the pages, so it appears in the preview straight away.
 
 To put new or changed articles online, run the deploy command above. The database itself stays on this computer and in the private GitHub repository.
 
@@ -114,11 +136,11 @@ node tools/articles.mjs restore nees-ypochreoseis
 ```
 
 - **`list`** shows every article with its date, status and address.
-- **`save`** adds an article from a text file, or replaces the one at the same address. Copy `database/article-template.md` to start one. The file name becomes the address, so use Latin lowercase letters, numbers and hyphens: `nees-ypochreoseis.md` becomes `/blog/nees-ypochreoseis.html`. Keep an address once it is published, so links keep working.
+- **`save`** adds an article from a text file, or replaces the one at the same address. Copy `database/article-template.md` to start one. The file name becomes the address, so use Latin lowercase letters, numbers and hyphens: `nees-ypochreoseis.md` becomes `/enimerosi/nees-ypochreoseis.html`. Keep an address once it is published, so links keep working.
 - **`show`** writes an article back to a file for editing; `save` then replaces it.
 - **`remove`** takes an article off the site but keeps it in the database, and `restore` brings it back. A `*` matches several at once, as in `"old-*"`.
 
-`save`, `remove` and `restore` rebuild the blog. After changing `index.html` or the build script, rebuild it yourself:
+`save`, `remove` and `restore` rebuild the pages. After changing `index.html` or the build script, rebuild them yourself:
 
 ```bash
 node tools/build-blog.mjs
@@ -141,7 +163,7 @@ In the text you can use `## Heading`, `### Subheading`, `**bold**`, `*italic*`, 
 
 If an article has a problem, `save` says what to fix and changes nothing.
 
-Change the articles in the database, never in `blog/` or the block between the `blog:latest` comments in `index.html`: those are overwritten on every build. The header, footer, fonts, icons and cover art come from `index.html` at build time. Card colours per category are in `tools/site-parts.mjs`, and the wording of the blog pages is in `templates/`.
+Change the articles in the database, never in `enimerosi/` or the block between the `blog:latest` comments in `index.html`: those are overwritten on every build. The header, footer, fonts, icons and cover art come from `index.html` at build time. Card colours per category are in `tools/site-parts.mjs`, and the wording of the Ενημέρωση pages is in `templates/`.
 
 ### How an article looks
 
@@ -153,9 +175,9 @@ In browsers that support cross-document view transitions (Chromium-based browser
 
 ## Reading articles
 
-The «Άρθρα» pages double as the site's reading room, so there is no second copy of the articles.
+The «Ενημέρωση» pages double as the site's reading room, so there is no second copy of the articles.
 
-- **On `blog/`:** search as you type (accents and capitals don't matter), filter by category, and a «Συνεχίστε την ανάγνωση» row for unfinished articles. Finished ones show «Διαβάστηκε».
+- **On `enimerosi/`:** a dated feed with the newest item first, the date of the latest update under the headline, search as you type (accents and capitals don't matter), filters by category, and a «Συνεχίστε την ανάγνωση» row for unfinished articles. Finished ones show «Διαβάστηκε».
 - **On each article:** the pill at the bottom right shows progress and the minutes left, and its «Αα» button opens the reading settings: text size, and a focus mode that leaves only the title and the text (Escape closes it). Returning to an unfinished article offers «Συνέχεια από το 42%». The header steps aside while scrolling down, and the end of each article links to the previous and next one.
 
 The chosen text size and progress stay in the visitor's own browser (`localStorage`). Nothing is sent anywhere, and everything still reads normally without JavaScript or stored data. Printing an article, or saving it as a PDF, gives clean pages with only the title and the text.
@@ -176,11 +198,13 @@ To change mail provider, change `sendMessage` in `worker/contact.js` and the `MA
 
 ## Opening animation
 
-`<logo-intro dock="#brand-logo" speed="1.7">` plays the original root-drawing reveal on the homepage, on every direct visit and refresh. `speed` multiplies the whole sequence, so at 1.7 the original 3.2 s reveal and hold takes about 1.9 s, and the intro takes about 2.6 s through to the header. Set `speed="1"` for the original timing. It doesn't play on blog pages, or when arriving at the homepage from a link within the site or with the browser's back button, so moving between pages isn't interrupted. Its exit has been changed: instead of fading out, the finished logo flies on a gentle arc into the header logo, measured from the rendered page at that moment, while the white backdrop clears. On landing, the header's identical `logo.svg` takes over beneath it and the overlay fades out in a fraction of a second, so the logo is never seen twice. The navigation and hero then enter in sequence.
+`<logo-intro dock="#brand-logo" speed="2.2">` plays the original root-drawing reveal on the homepage, on every direct visit and refresh. `speed` multiplies the whole sequence, so at 2.2 the 2.7 s reveal takes about 1.2 s, and the logo reaches the header about 0.5 s after that. Set `speed="1"` for the slowest timing; `duration` in `logo-intro.js` sets the length of the reveal. It doesn't play on the Ενημέρωση or article pages, or when arriving at the homepage from a link within the site or with the browser's back button, so moving between pages isn't interrupted. Its exit has been changed: instead of fading out, the finished logo flies on a gentle arc into the header logo, measured from the rendered page at that moment, while the white backdrop clears. On landing, the header's identical `logo.svg` takes over beneath it and the overlay fades out in a fraction of a second, so the logo is never seen twice.
+
+The page doesn't wait for the landing: the navigation, headline and buttons rise as the logo takes off. The hero illustration follows once the logo has landed, because drawing it for the first time takes far more work than the text, and doing that during the flight makes the logo stutter.
 
 **HD artwork.** The component originally cut each letter out of the embedded 404×108 PNG with rectangles. That PNG was soft when enlarged, and the ε's rectangle picked up a sliver of the dark edge under the √ bar, which flickered in with the ε. The artwork is now vector: every glyph was traced from the PNG's alpha channel into its own path. The tiny tagline was redrawn as monoline capitals on the measured letter positions. Colours are the logo's flat teal (#00939D) and black. Each piece of the animation is now exactly one glyph, so nothing can leak between letters. `assets/img/logo.svg` uses the same paths and 404×108 coordinates. If the designer has the original vector logo, replace the paths in both files, keeping that coordinate system.
 
-- **Skip:** the Skip button (labelled «Παράλειψη»), Escape, or tabbing into the page all show the finished page at once.
+- **Skip:** any tap, click, scroll or key shows the finished page at once, and so do the Skip button (labelled «Παράλειψη») and tabbing into the page.
 - **Reduced motion:** the site appears directly, with no opening, floating or scroll animation.
 - **Once per session instead:** add the `once` attribute to `<logo-intro>` and add a `sessionStorage` check (key `analyse-to-intro`) to the `<head>` script.
 - **Failure safety:** a script in `<head>` decides before first paint whether the intro will play, and only then hides the header logo and hero. If the component fails to load, or the sequence stalls for 12 s (for example in a background tab), the page is revealed. Without JavaScript nothing is hidden, and the mobile menu button links to the footer navigation instead.
@@ -211,16 +235,20 @@ The whole site uses one font: Commissioner (variable, Greek and Latin), served f
 
 ## Content
 
-All copy is rewritten from the current analiseto.gr pages (Η Εταιρία, Υπηρεσίες, Καριέρα, Επικοινωνία) and the home page description. No credentials, testimonials, client logos, statistics or prices were added. The services are grouped into three stages (start-up, day-to-day operation, analysis and growth) for presentation only. The two commitments in the original list (support and flexibility; confidentiality) appear in the four cards under «Η εταιρεία», whose points all come from the site's own text.
+All copy is rewritten from the current analiseto.gr pages (Η Εταιρία, Υπηρεσίες, Καριέρα, Επικοινωνία) and the home page description. No credentials, testimonials, client logos, statistics or prices were added. The services are grouped into three stages (start-up, day-to-day operation, analysis and growth) for presentation only. The two commitments in the original list (support and flexibility; confidentiality) appear in the four cards under «Η εταιρεία», whose points all come from the site's own text. The answers under «Συχνές ερωτήσεις» only repeat what the rest of the site already says.
 
 ### Not available on the current site: please confirm or supply
 
-- **The four sample articles.** They were written for this site, not taken from the firm, to show the blog with real content. They contain general guidance only, with no rates, deadlines or legal specifics. Have the accountant review or replace them before launch, and set their real dates.
+- **The four sample articles.** They were written for this site, not taken from the firm, to show the Ενημέρωση section with real content. They contain general guidance only, with no rates, deadlines or legal specifics. Have the accountant review or replace them before launch, and set their real dates. The section promises current developments, so it needs real, dated updates from the firm to live up to its title.
+- **Reviews, client names, credentials, team photos.** None were found, so none are shown. They are what a visitor weighs most before calling an accountant.
+- **Google Business Profile.** Searches like «λογιστής Μοσχάτο» show the map results first, and those come from this profile, not from the website. Confirm the firm has one, with the same name, address and phone as here.
+- **Pages for each service.** The services share one page. A page per service would help searches for a single service, but only with real detail from the firm, or it would be thin copy.
+- **Measuring results.** Nothing counts calls or messages yet, so what converts can't be measured. Cloudflare Web Analytics is free; the content policy must be updated first (see the end of section 4 of `docs/security-report.md`).
 - **Opening hours.** None are published, so none are shown.
 - **ΓΕΜΗ number and ΑΦΜ.** Companies are generally expected to show their ΓΕΜΗ number on their website. Add both to the footer once confirmed.
 - **Privacy policy.** The contact form collects personal data. Add a privacy notice and link to it from the consent checkbox. It must name Cloudflare and Resend, which handle form messages.
 - **Careers submissions.** The current site has a CV upload form. This site links to an email to info@analiseto.gr instead, because file uploads need a backend.
-- **Social sharing image (`og:image`) and social media profiles.** None were found. Add a 1200×630 image and the profile links if they exist.
+- **Social media profiles.** None were found. Add the profile links if they exist.
 - **Map.** The address links to Google Maps directions. No map is embedded, which avoids third-party cookies.
 - **Wording to double-check:** «ΚΕΦΟΔΕ» is kept as written on the current site. The phone number is shown as 210 481 0111 (the current site shows 210-4810111).
 - **Logo.** Only a 404×108 PNG was available, so the vector logo is a careful trace of it. The original vector files from the designer, if they exist, would be the definitive version.

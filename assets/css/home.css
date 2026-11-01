@@ -3,7 +3,7 @@
 /* ---------- Opening sequence ----------
    html.intro-pending is set before first paint (see assets/js/intro-guard.js) only
    when the intro will actually play. Nothing here applies without JavaScript. */
-logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
+logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
 
 .intro-pending logo-intro:not(:defined) {
   position: fixed;
@@ -16,43 +16,46 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
 .intro-pending:not(.intro-docking) { overflow: hidden; }
 .intro-pending .brand__logo { opacity: 0; }
 
-.intro-pending [data-intro] { opacity: 0; }
-.intro-pending [data-intro="up"] { transform: translateY(18px); }
-.intro-pending [data-intro="down"] { transform: translateY(-10px); }
-.intro-pending [data-intro="word"] { transform: translateY(.4em); filter: blur(6px); }
+.intro-pending:not(.intro-docking) [data-intro] { opacity: 0; }
+.intro-pending:not(.intro-docking) [data-intro="up"] { transform: translateY(18px); }
+.intro-pending:not(.intro-docking) [data-intro="down"] { transform: translateY(-10px); }
+.intro-pending:not(.intro-docking) [data-intro="word"] { transform: translateY(.4em); }
+
+/* The text comes up while the logo flies. The illustration takes far more to draw, so it
+   waits for the landing and never holds up the flight. */
+.intro-pending [data-intro="fade"], .intro-pending [data-intro="pop"] { opacity: 0; }
 .intro-pending [data-intro="pop"] { transform: translateY(14px) scale(.96); }
 
 .intro-reveal [data-intro] {
-  transition: opacity .75s var(--ease-out), transform 1s var(--ease-out), filter .8s var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 70ms + 60ms);
+  transition: opacity .55s var(--ease-out), transform .7s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 45ms + 40ms);
 }
 
 .intro-instant *, .intro-instant *::before, .intro-instant *::after { transition: none !important; }
 
-/* The order things appear in once the logo has landed. Each step is 70ms. */
+/* The order things appear in once the logo has landed. Each step is 45ms, and the way
+   to call comes up with the headline, not after it. */
 .art__panel { --i: 1; }
 .nav__list > li:nth-child(1) { --i: 0; }
 .nav__list > li:nth-child(2) { --i: .6; }
 .nav__list > li:nth-child(3) { --i: 1.2; }
 .nav__list > li:nth-child(4) { --i: 1.8; }
 .nav__list > li:nth-child(5) { --i: 2.4; }
-.header-phone { --i: 3; }
-.header-cta, .menu-toggle { --i: 3.6; }
-.hero__copy .eyebrow { --i: 2; }
-.hero__title .w:nth-of-type(1) { --i: 3; }
-.hero__title .w:nth-of-type(2) { --i: 3.5; }
-.hero__title .w:nth-of-type(3) { --i: 4; }
-.hero__title .w:nth-of-type(4) { --i: 4.5; }
-.hero__title .w:nth-of-type(5) { --i: 5; }
-.hero__title .w:nth-of-type(6) { --i: 5.5; }
-.hero__title .w:nth-of-type(7) { --i: 6; }
-.hero__title .w:nth-of-type(8) { --i: 6.5; }
-.hero__lead { --i: 7.5; }
-.hero__actions { --i: 8.5; }
-.hero__facts { --i: 9.5; }
-.hero__deco--calc { --i: 11; }
-.hero__deco--coins { --i: 12; }
-.hero__deco--pct { --i: 13; }
+.header-phone { --i: 1; }
+.header-cta, .menu-toggle { --i: 1.6; }
+.hero__copy .eyebrow { --i: 1; }
+.hero__actions { --i: 2; }
+.hero__title .w:nth-of-type(1) { --i: 2; }
+.hero__title .w:nth-of-type(2) { --i: 2.5; }
+.hero__title .w:nth-of-type(3) { --i: 3; }
+.hero__title .w:nth-of-type(4) { --i: 3.5; }
+.hero__title .w:nth-of-type(5) { --i: 4; }
+.hero__title .w:nth-of-type(6) { --i: 4.5; }
+.hero__lead { --i: 5; }
+.hero__facts { --i: 6; }
+.hero__deco--calc { --i: 7; }
+.hero__deco--coins { --i: 8; }
+.hero__deco--pct { --i: 9; }
 
 /* ---------- Hero ---------- */
 .hero {
@@ -65,7 +68,7 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
 }
 
 @media (min-width: 960px) {
-  .hero { display: grid; align-items: center; min-height: min(100svh, 1000px); }
+  .hero { display: grid; align-items: center; min-height: min(100svh, 62.5rem); }
 }
 
 
@@ -73,10 +76,11 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
   position: absolute;
   opacity: .6;
 }
-.hero__deco--calc { top: 19%; left: 47%; width: 46px; rotate: 12deg; }
-.hero__deco--coins { bottom: 7%; left: 2.5%; width: 64px; rotate: -8deg; }
-.hero__deco--pct { top: 13%; left: 2%; width: 30px; }
+.hero__deco--calc { top: 19%; left: 47%; width: 2.875rem; rotate: 12deg; }
+.hero__deco--coins { bottom: 7%; left: max(2.5%, (100% - var(--container)) / 2 - 6rem); width: 4rem; rotate: -8deg; }
+.hero__deco--pct { top: 13%; left: max(2%, (100% - var(--container)) / 2 - 4rem); width: 1.875rem; }
 @media (max-width: 959.98px) { .hero__deco { display: none; } }
+@media (max-width: 1399.98px) { .hero__deco--coins, .hero__deco--pct { display: none; } } /* the side margin must have room for them */
 
 .hero__inner { display: grid; gap: clamp(2.5rem, 6vw, 4.5rem); align-items: center; }
 @media (min-width: 960px) {
@@ -85,7 +89,7 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
 
 .hero__title {
   margin-top: 1.15rem;
-  font-size: clamp(2.45rem, 1.2rem + 3.7vw, 4.05rem);
+  font-size: clamp(2.3rem, 1.1rem + 3.2vw, 3.7rem);
   font-weight: 760;
   line-height: 1.07;
   letter-spacing: -.035em;
@@ -94,10 +98,10 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
 .br-lg { display: none; }
 @media (min-width: 1100px) { .br-lg { display: inline; } }
 
-.intro-pending .root-word__tick path { stroke-dashoffset: 1; }
-.intro-pending .root-word__bar { transform: scaleX(0); }
-.intro-reveal .root-word__tick path { transition: stroke-dashoffset .38s cubic-bezier(.5, 0, .3, 1) 1.05s; }
-.intro-reveal .root-word__bar { transition: transform .7s var(--ease-out) 1.4s; }
+.intro-pending:not(.intro-docking) .root-word__tick path { stroke-dashoffset: 1; }
+.intro-pending:not(.intro-docking) .root-word__bar { transform: scaleX(0); }
+.intro-reveal .root-word__tick path { transition: stroke-dashoffset .38s cubic-bezier(.5, 0, .3, 1) .55s; }
+.intro-reveal .root-word__bar { transition: transform .7s var(--ease-out) .85s; }
 
 .hero__lead {
   max-width: 36rem;
@@ -140,7 +144,7 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
   position: relative;
   justify-self: center;
   width: 100%;
-  max-width: 600px;
+  max-width: 37.5rem;
   aspect-ratio: 1;
 }
 /* Beside the text, align the composition with the top of the copy so its panel
@@ -201,10 +205,12 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
 
 /* A downward tree: each stage drops a line that splits into arrows landing on its
    cards. The trunk runs behind everything, so it shows in every gap, carries on to
-   the next stage and ends at the closing card. --card is one card's width. */
+   the next stage and ends at the closing card. home.js draws the tree from the real
+   positions of the labels and cards, so an arrowhead and its line are always one
+   shape. --card is one card's width. */
 .flow {
   --flow: var(--teal-600);
-  --node: 44px;
+  --node: 2.75rem;
   --gap: 2.25rem;
   --lead: 2.75rem;
   --drop: 4.5rem;
@@ -222,30 +228,26 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
 }
 
 .phase { position: relative; display: grid; row-gap: var(--drop); }
-.phase::after {
-  content: "";
+
+/* Lines grow at one steady speed; home.js sets when each starts and how long it takes */
+.tree {
   position: absolute;
-  top: 0;
-  bottom: calc(-1 * var(--row-gap));
-  left: calc(50% - 1.5px);
-  width: 3px;
-  border-radius: 3px;
-  background: var(--flow);
-  transform-origin: top;
-  transition: transform 1.2s var(--ease-io) .2s;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
-.phase:first-child::after { top: calc(-1 * var(--lead)); }
-.phase:first-child::before {
-  content: "";
-  position: absolute;
-  top: calc(-1 * var(--lead) - 6px);
-  left: calc(50% - 6px);
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--flow);
-  transition: opacity .4s;
+.tree path {
+  fill: none;
+  stroke: var(--flow);
+  stroke-width: var(--tree-weight, 3px);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  transition: stroke-dashoffset var(--time, 0s) linear var(--start, 0s);
 }
+.tree circle { fill: var(--flow); transition: opacity .3s; }
 
 /* Stage label */
 .phase__head {
@@ -262,7 +264,7 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
   border-radius: 34px;
   background: #fff;
   box-shadow: var(--shadow-sm);
-  transition: opacity .6s var(--ease-out), transform .7s var(--ease-out);
+  transition: opacity .6s var(--ease-out) var(--pill, 0s), transform .7s var(--ease-out) var(--pill, 0s);
 }
 .phase__node {
   grid-row: span 2;
@@ -281,34 +283,8 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
 
 .phase__cards { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap); }
 
-/* Arrowheads, pointing down where a line lands */
-.phase__head::before,
-.svc::before {
-  content: "";
-  position: absolute;
-  top: -20px;
-  left: 50%;
-  width: 14px;
-  height: 14px;
-  margin-left: -7px;
-  border-right: 3.5px solid var(--flow);
-  border-bottom: 3.5px solid var(--flow);
-  border-bottom-right-radius: 3px;
-  transform: rotate(45deg);
-  transition: opacity .5s var(--ease-out) var(--land), translate .7s var(--ease-out) var(--land);
-}
-.phase__head::before { top: -21px; }
-
-/* --land waits for the line to reach each arrowhead */
-.phase__head { --land: 1.25s; }
-.phase:first-child .phase__head { --land: .4s; }
-
 /* Service card */
-.phase__cards .svc:nth-of-type(1) { --d: 80ms; }
-.phase__cards .svc:nth-of-type(2) { --d: 160ms; }
-.phase__cards .svc:nth-of-type(3) { --d: 240ms; }
 .svc {
-  --land: 1.05s;
   position: relative;
   flex: 0 1 var(--card);
   min-width: 0;
@@ -328,15 +304,15 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
 .svc__icon {
   display: grid;
   place-items: center;
-  width: 50px;
-  height: 50px;
+  width: 3.125rem;
+  height: 3.125rem;
   border-radius: 15px;
   background: var(--teal-50);
   color: var(--teal-600);
   box-shadow: inset 0 0 0 1px rgb(0 147 157 / .14);
   transition: background-color .35s, color .35s, transform .5s var(--ease-out);
 }
-.svc__icon .ico { width: 24px; height: 24px; }
+.svc__icon .ico { width: 1.5rem; height: 1.5rem; }
 .svc:hover .svc__icon { background: var(--teal-600); color: #fff; transform: rotate(-6deg) scale(1.05); }
 .svc__num { color: var(--muted); font-size: .8125rem; font-weight: 700; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
 .svc__title { font-size: 1.2rem; line-height: 1.25; letter-spacing: -.015em; }
@@ -383,27 +359,9 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
 .svc--cta :focus-visible { outline-color: var(--accent); }
 
 /* Where the whole flow ends up */
-.flow__end { --land: 1.25s; z-index: 1; justify-self: center; width: min(100%, 50rem); }
+.flow__end { z-index: 1; justify-self: center; width: min(100%, 50rem); }
 
-/* The line splits in two and lands on the outer cards. A middle card takes the trunk.
-   The split sits near the label, which gives the arrows long shafts. */
 @media (min-width: 700px) {
-  .phase__cards {
-    --reach: calc(50% - var(--gap) / 2 - var(--card) / 2);
-  }
-  .phase__cards::before {
-    content: "";
-    position: absolute;
-    top: calc(var(--drop) * -.66);
-    left: var(--reach);
-    right: var(--reach);
-    height: calc(var(--drop) * .66 - 3px);
-    border: 3px solid var(--flow);
-    border-bottom: 0;
-    border-radius: 18px 18px 0 0;
-    clip-path: inset(0);
-    transition: clip-path .75s var(--ease-io) .55s;
-  }
   .flow__end {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -415,74 +373,51 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
   .flow__end .btn { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
 }
 
-@media (min-width: 1100px) {
-  .phase:not(.phase--pair) .phase__cards { --reach: calc(var(--card) / 2); }
-  .phase:not(.phase--pair) .svc:nth-of-type(2) { --land: .7s; }
-}
-
-@media (min-width: 700px) {
-  .reveal-ready .phase:not(.is-drawn)::before { opacity: 0; }
-  .reveal-ready .phase:not(.is-drawn)::after { transform: scaleY(0); }
-  .reveal-ready .phase:not(.is-drawn) .phase__head { opacity: 0; transform: translateY(-12px); }
-  .reveal-ready .phase:not(.is-drawn) .phase__cards::before { clip-path: inset(0 50%); }
-  .reveal-ready .phase:not(.is-drawn) .svc::before,
-  .reveal-ready .phase:first-child:not(.is-drawn) .phase__head::before,
-  .reveal-ready .phase:not(.is-drawn) + .phase .phase__head::before,
-  .reveal-ready .phase:not(.is-drawn) + .flow__end::before { opacity: 0; translate: 0 -10px; }
-}
-
-/* Cards arrive from above, the way the arrows point */
+/* Cards arrive from above, the way the arrows point, each as its own arrow lands */
 .reveal-ready .svc[data-reveal].is-visible { animation-name: reveal-down; }
 @keyframes reveal-down { from { opacity: 0; transform: translateY(-22px); } }
 
+@media (min-width: 700px) {
+  .reveal-ready .phase:not(.is-drawn) .tree path { stroke-dashoffset: 1.02; }
+  .reveal-ready .phase:not(.is-drawn) .tree circle { opacity: 0; }
+  .reveal-ready .phase:not(.is-drawn) .phase__head { opacity: 0; transform: translateY(-12px); }
+  .reveal-ready .phase:not(.is-drawn) .svc,
+  .reveal-ready .phase:not(.is-drawn) + .flow__end { opacity: 0; animation: none; }
+}
+
 /* On phones the tree is one straight path: an arrow, a card, the next arrow. Each arrow
-   has its own gap, so nothing runs behind a card. site.js reveals an arrow as it scrolls
-   in, and the card or label below it follows once the arrow has landed. */
+   has its own gap, so nothing runs behind a card, and is one shape, shaft and head
+   together. site.js reveals an arrow as it scrolls in, and the card or label below it
+   follows once the arrow has landed. */
 .flow__link { display: none; }
 @media (max-width: 699.98px) {
   .flow { --link: 4rem; gap: 0; padding-top: 0; }
   .phase { row-gap: 0; }
-  .phase::before, .phase::after, .phase__head::before, .svc::before { display: none; }
+  .tree { display: none; }
   .phase__cards { flex-direction: column; gap: 0; }
   .svc { flex: none; }
 
   .flow__link {
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 64' preserveAspectRatio='none'%3E%3Cpath d='M10.5 1.5V57M1.5 48l9 9 9-9' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     position: relative;
     display: block;
     align-self: center;
     justify-self: center;
-    width: 20px;
+    width: 21px;
     height: var(--link);
   }
   .phase:first-child > .flow__link { background: radial-gradient(circle at 50% 6px, var(--flow) 5.5px, transparent 6px); }
   .flow__link::before {
     content: "";
     position: absolute;
-    top: 0;
-    bottom: 7px;
-    left: calc(50% - 1.5px);
-    width: 3px;
-    border-radius: 3px;
+    inset: 0;
     background: var(--flow);
-    transform-origin: top;
-    transition: transform .42s var(--ease-io);
+    -webkit-mask: var(--arrow) 0 0 / 100% 100% no-repeat;
+    mask: var(--arrow) 0 0 / 100% 100% no-repeat;
+    clip-path: inset(0);
+    transition: clip-path .5s var(--ease-io);
   }
-  .flow__link::after {
-    content: "";
-    position: absolute;
-    bottom: 7px;
-    left: 50%;
-    width: 14px;
-    height: 14px;
-    margin-left: -7px;
-    border-right: 3.5px solid var(--flow);
-    border-bottom: 3.5px solid var(--flow);
-    border-bottom-right-radius: 3px;
-    transform: rotate(45deg);
-    transition: opacity .2s linear .3s, translate .35s var(--ease-out) .3s;
-  }
-  .reveal-ready .flow__link:not(.is-visible)::before { transform: scaleY(0); }
-  .reveal-ready .flow__link:not(.is-visible)::after { opacity: 0; translate: 0 -10px; }
+  .reveal-ready .flow__link:not(.is-visible)::before { clip-path: inset(0 0 100% 0); }
 
   .flow__link + .phase__head { transition-delay: .38s; }
   .reveal-ready .flow__link:not(.is-visible) + .phase__head { opacity: 0; transform: translateY(-12px); }
@@ -538,8 +473,8 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
 .value__icon {
   display: grid;
   place-items: center;
-  width: 60px;
-  height: 60px;
+  width: 3.75rem;
+  height: 3.75rem;
   margin-bottom: .55rem;
   border-radius: 50%;
   background: var(--teal-50);
@@ -547,7 +482,7 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
   box-shadow: inset 0 0 0 1px rgb(0 147 157 / .14);
   transition: background-color .35s, color .35s, box-shadow .35s;
 }
-.value__icon .ico { width: 27px; height: 27px; }
+.value__icon .ico { width: 1.6875rem; height: 1.6875rem; }
 .value:hover .value__icon { background: var(--teal-600); color: #fff; box-shadow: 0 0 0 7px rgb(0 147 157 / .12); }
 .value__title { font-size: 1.25rem; line-height: 1.22; letter-spacing: -.015em; }
 
@@ -568,10 +503,10 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
 /* The large faint symbol in the corner of every card */
 .value__mark {
   position: absolute;
-  right: -18px;
-  bottom: -22px;
-  width: 140px;
-  height: 140px;
+  right: -1.125rem;
+  bottom: -1.375rem;
+  width: 8.75rem;
+  height: 8.75rem;
   z-index: 0;
   color: var(--teal-500);
   stroke-width: 1.2;
@@ -619,14 +554,15 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
 .process__intro > p:not(.eyebrow) { max-width: 30rem; margin-top: 1.25rem; color: #bcd6d8; font-size: 1.125rem; }
 .process__intro .btn { margin-top: 2rem; }
 
-.steps { --progress: 0; position: relative; display: grid; }
+/* The line runs from the first circle's centre to the last one's. home.js sets --line. */
+.steps { --progress: 0; --line: calc(100% - 6.5rem); position: relative; display: grid; }
 .steps::before, .steps::after {
   content: "";
   position: absolute;
-  top: 30px;
-  bottom: 60px;
-  left: 27px;
+  top: 2.75rem;
+  left: calc(1.75rem - 1px);
   width: 2px;
+  height: var(--line);
   border-radius: 2px;
 }
 .steps::before { background: rgb(255 255 255 / .12); }
@@ -636,14 +572,14 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
   transform-origin: top;
 }
 
-.step { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 1.5rem; padding: 1rem 0 2.25rem; }
+.step { position: relative; display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: 1.5rem; padding: 1rem 0 2.25rem; }
 .step__num {
   position: relative;
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
+  width: 3.5rem;
+  height: 3.5rem;
   border: 2px solid rgb(255 255 255 / .16);
   border-radius: 50%;
   background: var(--teal-950);
@@ -660,6 +596,51 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
 }
 .step__title { margin-top: .75rem; font-size: 1.35rem; }
 .step__body p { max-width: 34rem; margin-top: .6rem; color: #bcd6d8; }
+
+/* ---------- Questions ---------- */
+.faq { padding-block: var(--section-y); }
+.faq__grid { display: grid; gap: 2.5rem 5rem; }
+@media (min-width: 960px) {
+  .faq__grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; }
+  .faq__head { position: sticky; top: calc(var(--header-top) + var(--header-h) + 3rem); }
+}
+.faq__head h2 { margin-top: .9rem; font-size: clamp(2rem, 1.35rem + 2.1vw, 3.1rem); font-weight: 740; line-height: 1.08; letter-spacing: -.03em; }
+.faq__head > p:not(.eyebrow) { margin-top: 1.1rem; font-size: 1.125rem; }
+.faq__head .btn { margin-top: 1.75rem; }
+
+.faq__list { border-top: 1px solid var(--line); }
+.faq__item { border-bottom: 1px solid var(--line); }
+.faq__item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.15rem .25rem;
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.35;
+  list-style: none;
+  cursor: pointer;
+  transition: color .25s;
+}
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary:hover { color: var(--teal-700); }
+.faq__item summary .ico {
+  box-sizing: content-box;
+  width: 1em;
+  height: 1em;
+  padding: .35em;
+  border-radius: 50%;
+  background: var(--teal-50);
+  color: var(--teal-700);
+  stroke-width: 2.1;
+  transform: rotate(90deg);
+  transition: transform .35s var(--ease-out), background-color .3s, color .3s;
+}
+.faq__item[open] summary .ico { background: var(--accent); color: var(--teal-950); transform: rotate(-90deg); }
+.faq__item p { max-width: 42rem; padding: 0 .25rem 1.4rem; }
+.faq__item a { color: var(--teal-700); font-weight: 600; }
 
 /* ---------- Careers ---------- */
 .careers { padding-block: clamp(3.5rem, 8vw, 6rem); }
@@ -683,7 +664,6 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
 .careers__art { justify-self: center; width: min(100%, 38rem); height: auto; }
 
 /* ---------- Contact ---------- */
-.contact { padding-bottom: var(--section-y); }
 .contact__panel {
   position: relative;
   display: grid;
@@ -720,8 +700,8 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
   display: grid;
   place-items: center;
   flex: none;
-  width: 48px;
-  height: 48px;
+  width: 3rem;
+  height: 3rem;
   border-radius: 14px;
   background: rgb(127 207 212 / .14);
   color: var(--accent);
@@ -756,7 +736,7 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 520px; }
 .field__opt { color: var(--muted); font-weight: 400; }
 .field__input {
   width: 100%;
-  min-height: 50px;
+  min-height: 3.125rem;
   padding: .75rem .95rem;
   border: 1.5px solid var(--line-strong);
   border-radius: 12px;

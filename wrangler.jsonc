@@ -9,7 +9,7 @@
   },
   "assets": {
     "directory": "./dist",
-    // Pages stay at their real .html addresses; _redirects covers / and /blog/.
+    // Pages stay at their real .html addresses; _redirects covers / and /enimerosi/.
     "html_handling": "none",
     // Unknown addresses get 404.html without running the Worker, so junk traffic can't use up its daily quota.
     "not_found_handling": "404-page",

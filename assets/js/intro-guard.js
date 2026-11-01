@@ -29,11 +29,15 @@
     if (el) el.remove();
     settle(true);
   }
-  d.addEventListener('intro-dock', function () { html.classList.add('intro-docking'); });
+  // The page appears as the logo takes off, not after it lands.
+  d.addEventListener('intro-dock', function () { html.classList.add('intro-docking', 'intro-reveal'); });
   d.addEventListener('intro-docked', function () { settle(false); });
   d.addEventListener('intro-complete', function (e) { settle(!!(e.detail && e.detail.skipped)); });
-  // Tabbing into the page skips straight to it.
+  // Tabbing into the page skips straight to it, and so does any tap, click, scroll or key.
   d.addEventListener('focusin', function (e) { if (!done && e.target.localName !== 'logo-intro') abort(); });
+  ['pointerdown', 'wheel', 'touchmove', 'keydown'].forEach(function (type) {
+    d.addEventListener(type, abort, { passive: true, once: true });
+  });
   // Deferred scripts have run by DOMContentLoaded: no component means no intro.
   d.addEventListener('DOMContentLoaded', function () {
     setTimeout(function () { if (!done && !w.customElements.get('logo-intro')) abort(); }, 0);
