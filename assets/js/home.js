@@ -1,36 +1,7 @@
-/* The main page: the hero's depth and chart, the services tree, the "how we work" line,
-   and the service links that preselect a subject in the contact form. */
+/* The main page: the services tree, the "how we work" line, and the service links that
+   preselect a subject in the contact form. */
 (() => {
   const { root, $, $$, clamp, reduceMotion, trackScroll } = window.Site;
-
-  /* Gentle depth for the hero composition (fine pointers only) */
-  const hero = $('.hero');
-  const art = $('.hero__art');
-  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
-  let frame = 0;
-  hero.addEventListener('pointermove', event => {
-    if (frame || !finePointer.matches || reduceMotion.matches) return;
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      const rect = art.getBoundingClientRect();
-      const x = (event.clientX - rect.left - rect.width / 2) / (rect.width / 2);
-      const y = (event.clientY - rect.top - rect.height / 2) / (rect.height / 2);
-      art.style.setProperty('--px', clamp(-x, -1, 1).toFixed(3));
-      art.style.setProperty('--py', clamp(-y, -1, 1).toFixed(3));
-    });
-  });
-  hero.addEventListener('pointerleave', () => {
-    art.style.setProperty('--px', '0');
-    art.style.setProperty('--py', '0');
-  });
-
-  /* The chart builds itself once the logo has landed */
-  if (root.classList.contains('intro-pending')) {
-    const chart = $('.piece--chart .art-svg');
-    const building = $('#hero-chart').href;
-    new Image().src = building;
-    document.addEventListener('intro-docked', () => { chart.src = building; }, { once: true });
-  }
 
   /* Services: the tree of arrows. Lines and arrowheads are drawn together, to the real
      positions of the labels and cards, so a head can never sit off its line. Each card

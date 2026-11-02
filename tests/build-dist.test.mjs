@@ -64,7 +64,7 @@ test('every file a page or stylesheet points to exists', () => {
   const stylesheets = files.filter(file => file.endsWith('.css'));
   for (const file of [...pages(), ...stylesheets]) {
     const text = readFileSync(join(dist, file), 'utf8');
-    const pointers = [...text.matchAll(/(?:src|href)="([^"]+)"|url\("(\.\.[^"]+)"\)/g)].map(match => match[1] || match[2]);
+    const pointers = [...text.matchAll(/(?:src|srcset|href)="([^"]+)"|url\("(\.\.[^"]+)"\)/g)].map(match => match[1] || match[2]);
     for (const pointer of pointers.filter(target => !/^(#|[a-z]+:|\/\/)/.test(target))) {
       const path = pointer.replace(/[?#].*$/, '');
       const target = path.startsWith('/') ? path.slice(1) : posix.normalize(posix.join(posix.dirname(file), path));
@@ -76,7 +76,7 @@ test('every file a page or stylesheet points to exists', () => {
 test('files that are kept for a year carry a version in their address', () => {
   for (const file of pages()) {
     const html = readFileSync(join(dist, file), 'utf8');
-    for (const [, pointer] of html.matchAll(/(?:src|href)="([^"]*assets\/[^"]+)"/g)) {
+    for (const [, pointer] of html.matchAll(/(?:src|srcset|href)="([^"]*assets\/[^"]+)"/g)) {
       assert.match(pointer, /\?v=[0-9a-f]{10}$|\/page-[0-9a-f]{10}\.(?:css|js)$/, `${file}: ${pointer}`);
     }
     for (const [, pointer] of html.matchAll(/https:\/\/analiseto\.gr\/(assets\/[^"]+)/g)) {
@@ -98,13 +98,18 @@ test('the fonts announced early are the very files the styles ask for', () => {
   assert.doesNotMatch(readFileSync(join(dist, 'index.html'), 'utf8'), /as="font"/, 'the opening animation hides the text at first');
 });
 
-test('the hero chart is announced before any script or stylesheet, with its own version', () => {
+test('the hero photo is announced before any script or stylesheet, and the page then asks for the same file', () => {
   const html = readFileSync(join(dist, 'index.html'), 'utf8');
-  const version = createHash('sha256').update(readFileSync(join(dist, 'assets/img/art/hero-chart.svg'))).digest('hex').slice(0, 10);
-  const link = `<link rel="preload" id="hero-chart" href="assets/img/art/hero-chart.svg?v=${version}" as="image">`;
-  assert.ok(html.includes(link), link);
-  assert.ok(html.indexOf(link) < html.indexOf('<script'));
-  assert.ok(html.indexOf(link) < html.indexOf('<link rel="stylesheet"'));
+  const version = file => createHash('sha256').update(readFileSync(join(dist, file))).digest('hex').slice(0, 10);
+  const tall = `assets/img/hero-desk-tall.webp?v=${version('assets/img/hero-desk-tall.webp')}`;
+  const wide = `assets/img/hero-desk.webp?v=${version('assets/img/hero-desk.webp')}`;
+  for (const link of [`<link rel="preload" as="image" href="${tall}" media="(max-width: 699.98px)">`, `<link rel="preload" as="image" href="${wide}" media="(min-width: 700px)">`]) {
+    assert.ok(html.includes(link), link);
+    assert.ok(html.indexOf(link) < html.indexOf('<script'));
+    assert.ok(html.indexOf(link) < html.indexOf('<link rel="stylesheet"'));
+  }
+  assert.ok(html.includes(`<source media="(max-width: 699.98px)" srcset="${tall}">`), 'phones');
+  assert.ok(html.includes(`<img class="hero__photo" src="${wide}"`), 'larger screens');
 });
 
 test('a page has one address, so links never end in index.html', () => {

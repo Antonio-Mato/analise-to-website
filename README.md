@@ -15,12 +15,13 @@ assets/js/head.js         Ενημέρωση and article pages: runs before firs
 assets/js/logo-intro.js   Opening animation component (adapted, see below)
 assets/js/site.js         Every page: helpers, menu, reveals on scroll
 assets/js/cards.js        Article cards
-assets/js/home.js         Main page: hero, services arrows, steps, service links
+assets/js/home.js         Main page: services arrows, steps, service links
 assets/js/contact.js      Contact form
 assets/js/blog.js         The Ενημέρωση page: the row of unfinished articles
 assets/js/article.js      Every article: the ArticleReader class
 assets/fonts/             Commissioner and its licence
-assets/img/art/           Illustrations used in the hero and on the covers
+assets/img/art/           Illustrations on the article covers, and the hero's small symbols
+assets/img/hero-desk.webp The hero photo (1672×941); hero-desk-tall.webp is its crop for phones
 assets/img/logo.svg       HD vector logo (header and footer; same paths as the intro)
 assets/img/logo.png       Original 404×108 logo, kept for the structured data
 assets/img/og-image.jpg   The picture shown when the site is shared (1200×630)
@@ -90,13 +91,13 @@ The source files stay plain, so every page still opens from the folder. The spee
 - **The next page ahead of time.** A speculation rule fetches a page as a visitor's pointer rests on its link, in browsers that support it, which is why the content policy allows `'inline-speculation-rules'`. It allows nothing else that is inline.
 - **Images below the first screen load when they are near.** Keep `loading="lazy"` on them, and never on an image in the first screen.
 
-Two habits keep the pages fast. Scripts read positions (`scrollY`, `getBoundingClientRect`, `offsetTop`) only from the first frame onwards, through `trackScroll` or `requestAnimationFrame`, because reading one any sooner forces the page's first layout in the middle of the scripts. And anything new in the hero's first screen should be text or a small file: `.hero__art` takes the most to draw, so it appears only once the logo has landed.
+Two habits keep the pages fast. Scripts read positions (`scrollY`, `getBoundingClientRect`, `offsetTop`) only from the first frame onwards, through `trackScroll` or `requestAnimationFrame`, because reading one any sooner forces the page's first layout in the middle of the scripts. And the hero photo is announced at the top of `<head>`, one file for phones and one for everything else, so it is ready before the white background lifts. A picture that fills the screen doesn't count as largest paint in Chrome, so that measure still comes from the text finishing its fade.
 
 To measure the real thing, test a build served with compression, as `dist/` is online, and run Lighthouse more than once: one run can differ by several points.
 
 ## Search engines
 
-- **Headline.** The homepage's `<h1>` is the phrase people search for, «Λογιστικό & φοροτεχνικό γραφείο στο Μοσχάτο». The firm's slogan sits just above it.
+- **Headline.** The homepage's `<h1>` is the phrase people search for, «Λογιστικό & φοροτεχνικό γραφείο». The firm's slogan sits just above it. Μοσχάτο stays in the page title, the description and the address, which is what local searches read.
 - **Structured data.** `index.html` describes the firm, the seven services and the questions. The article pages and the Ενημέρωση page get theirs from `tools/article-page.mjs` and `tools/build-blog.mjs`. Add only what the site already says: opening hours, a service area or prices belong there only once the firm confirms them.
 - **Questions.** The answers in `index.html` appear twice, in the section and in the structured data, and a test checks that the two match word for word. Change both together.
 - **Share image.** `assets/img/og-image.jpg` is used on every page. Shared links are remembered by the sites they are posted on, and the build puts a version on its address, so a new picture takes effect there too.
@@ -200,7 +201,7 @@ To change mail provider, change `sendMessage` in `worker/contact.js` and the `MA
 
 `<logo-intro dock="#brand-logo" speed="2.2">` plays the original root-drawing reveal on the homepage, on every direct visit and refresh. `speed` multiplies the whole sequence, so at 2.2 the 2.7 s reveal takes about 1.2 s, and the logo reaches the header about 0.5 s after that. Set `speed="1"` for the slowest timing; `duration` in `logo-intro.js` sets the length of the reveal. It doesn't play on the Ενημέρωση or article pages, or when arriving at the homepage from a link within the site or with the browser's back button, so moving between pages isn't interrupted. Its exit has been changed: instead of fading out, the finished logo flies on a gentle arc into the header logo, measured from the rendered page at that moment, while the white backdrop clears. On landing, the header's identical `logo.svg` takes over beneath it and the overlay fades out in a fraction of a second, so the logo is never seen twice.
 
-The page doesn't wait for the landing: the navigation, headline and buttons rise as the logo takes off. The hero illustration follows once the logo has landed, because drawing it for the first time takes far more work than the text, and doing that during the flight makes the logo stutter.
+The page doesn't wait for the landing: the photo is already there under the white background, and the navigation, headline and buttons rise as the logo takes off. The small symbols beside the headline follow once the logo has landed.
 
 **HD artwork.** The component originally cut each letter out of the embedded 404×108 PNG with rectangles. That PNG was soft when enlarged, and the ε's rectangle picked up a sliver of the dark edge under the √ bar, which flickered in with the ε. The artwork is now vector: every glyph was traced from the PNG's alpha channel into its own path. The tiny tagline was redrawn as monoline capitals on the measured letter positions. Colours are the logo's flat teal (#00939D) and black. Each piece of the animation is now exactly one glyph, so nothing can leak between letters. `assets/img/logo.svg` uses the same paths and 404×108 coordinates. If the designer has the original vector logo, replace the paths in both files, keeping that coordinate system.
 
@@ -256,4 +257,4 @@ All copy is rewritten from the current analiseto.gr pages (Η Εταιρία, Υ
 
 ## Credits
 
-Interface icons are based on Feather Icons (MIT licence). The landmark, stamp and building icons were drawn to match them. The hero illustration is original inline SVG. The careers illustration is «Interview» from [unDraw](https://undraw.co/license), recoloured to the site's palette; its licence allows free commercial use and changes, with no credit required.
+Interface icons are based on Feather Icons (MIT licence). The landmark, stamp and building icons were drawn to match them. The hero photo was supplied by the site's owner. The careers illustration is «Interview» from [unDraw](https://undraw.co/license), recoloured to the site's palette; its licence allows free commercial use and changes, with no credit required.

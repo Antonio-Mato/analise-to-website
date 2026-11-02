@@ -64,7 +64,7 @@ function optimise(out, pages) {
     let html = read(page);
     html = bundle(html, /<link rel="stylesheet" href="((?:\.\.\/|\/)?)assets\/css\/([\w-]+)\.css">\n?/g, 'css', css => smallerCss(versionedFonts(css)));
     html = bundle(html, /<script src="((?:\.\.\/|\/)?)assets\/js\/([\w-]+)\.js" defer><\/script>\n?/g, 'js', smallerJs);
-    html = html.replace(/((?:src|href)="(?:\.\.\/|\/)?|https:\/\/analiseto\.gr\/)(assets\/(?:img|js)\/[^"?#]+)"/g, (all, start, file) => (file.includes('/page-') ? all : `${start}${file}?v=${version(file)}"`));
+    html = html.replace(/((?:src|srcset|href)="(?:\.\.\/|\/)?|https:\/\/analiseto\.gr\/)(assets\/(?:img|js)\/[^"?#]+)"/g, (all, start, file) => (file.includes('/page-') ? all : `${start}${file}?v=${version(file)}"`));
     const fonts = FIRST_FONTS.map(font => `<link rel="preload" href="/assets/fonts/${font}?v=${version(`assets/fonts/${font}`)}" as="font" type="font/woff2" crossorigin>`).join('\n');
     if (!html.includes('<logo-intro')) html = html.replace('</title>', () => `</title>\n${fonts}`);
     html = html.replace('</head>', () => `${PREFETCH}\n</head>`);

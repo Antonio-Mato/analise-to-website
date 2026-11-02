@@ -21,7 +21,8 @@
   <meta property="og:image:alt" content="ΑΜ Ανάλυσέ το, λογιστικό και φοροτεχνικό γραφείο στο Μοσχάτο">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preload" id="hero-chart" href="assets/img/art/hero-chart.svg" as="image">
+  <link rel="preload" as="image" href="assets/img/hero-desk-tall.webp" media="(max-width: 699.98px)">
+  <link rel="preload" as="image" href="assets/img/hero-desk.webp" media="(min-width: 700px)">
 
   <script src="assets/js/intro-guard.js"></script>
 
@@ -142,77 +143,38 @@
 
   <main id="main" tabindex="-1">
     <!-- Hero -->
-    <section class="hero" id="top" aria-labelledby="hero-title">
+    <section class="hero on-dark" id="top" aria-labelledby="hero-title">
       <div class="hero__backdrop" aria-hidden="true">
-        <div class="hero__grid"></div>
-        <img class="hero__deco hero__deco--calc" data-intro="fade" src="assets/img/art/deco-calc.svg" width="64" height="80" alt="" decoding="async">
-        <img class="hero__deco hero__deco--coins" data-intro="fade" src="assets/img/art/deco-coins.svg" width="80" height="64" alt="" decoding="async">
-        <img class="hero__deco hero__deco--pct" data-intro="fade" src="assets/img/art/deco-pct.svg" width="48" height="48" alt="" decoding="async">
+        <picture>
+          <source media="(max-width: 699.98px)" srcset="assets/img/hero-desk-tall.webp">
+          <img class="hero__photo" src="assets/img/hero-desk.webp" width="1672" height="941" alt="" fetchpriority="high">
+        </picture>
       </div>
 
       <div class="container hero__inner">
         <div class="hero__copy">
-          <p class="eyebrow eyebrow--mark" data-intro="up">
+          <p class="eyebrow eyebrow--light" data-intro="up">
             <svg class="eyebrow__root" viewBox="0 0 28 16" aria-hidden="true" focusable="false"><path d="M2 9.5 5.5 8l3.5 6L14 2h12"/></svg>
-            Λογιστική που σας δίνει σιγουριά σε κάθε βήμα
+            Σιγουριά σε κάθε βήμα
           </p>
           <h1 class="hero__title" id="hero-title">
-            <span class="w" data-intro="word">Λογιστικό</span>
-            <span class="w" data-intro="word">&amp;</span><br class="br-lg">
-            <span class="w" data-intro="word">φοροτεχνικό</span>
-            <span class="w" data-intro="word">γραφείο</span><br class="br-lg">
-            <span class="w" data-intro="word">στο</span>
-            <span class="w root-word" data-intro="word">Μοσχάτο<svg class="root-word__tick" viewBox="0 0 44 100" aria-hidden="true" focusable="false"><path d="M4 55 15 86 37 9" pathLength="1"/></svg><span class="root-word__bar" aria-hidden="true"></span></span>
+            <span class="w hero__gold" data-intro="word">Λογιστικό</span>
+            <span class="w hero__gold" data-intro="word">&amp;</span><br>
+            <span class="w" data-intro="word">φοροτεχνικό</span><br>
+            <span class="w root-word root-word--ink root-word--gold" data-intro="word">γραφείο<svg class="root-word__tick" viewBox="0 0 44 100" aria-hidden="true" focusable="false"><path d="M4 55 15 86 37 9" pathLength="1"/></svg><span class="root-word__bar" aria-hidden="true"></span></span>
           </h1>
           <p class="hero__lead" data-intro="up">
-            Έναρξη επιχείρησης, τήρηση βιβλίων, μισθοδοσία, ΓΕΜΗ και φορολογικοί έλεγχοι για επιχειρήσεις κάθε μεγέθους, με γνώση των ελληνικών και διεθνών λογιστικών προτύπων. Είμαστε δίπλα σας με διαρκή υποστήριξη και ειλικρινείς απαντήσεις.
+            Από την έναρξη της επιχείρησης έως την τήρηση βιβλίων, τη μισθοδοσία και τους φορολογικούς ελέγχους, είμαστε δίπλα σας.
           </p>
           <div class="hero__actions" data-intro="up">
-            <a class="btn btn--primary" href="tel:+302104810111">
+            <a class="btn btn--light" href="tel:+302104810111">
               <span class="btn__icon" aria-hidden="true"><svg class="ico"><use href="#i-phone"/></svg></span>Καλέστε μας: 210&nbsp;481&nbsp;0111
             </a>
-            <a class="link-arrow" href="#epikoinonia"><span>Στείλτε μας μήνυμα</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn--ghost" href="#epikoinonia">Στείλτε μας μήνυμα<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
-        </div>
-
-        <div class="hero__art" aria-hidden="true">
-          <div class="art__panel" data-intro="fade"></div>
-
-          <div class="piece piece--chart" data-intro="pop">
-            <div class="piece__float"><div class="piece__tilt">
-              <img class="art-svg" src="assets/img/art/chart.svg" width="340" height="250" alt="" decoding="async">
-            </div></div>
-          </div>
-
-          <div class="piece piece--receipt" data-intro="pop">
-            <div class="piece__float"><div class="piece__tilt">
-              <img class="art-svg" src="assets/img/art/receipt.svg" width="150" height="224" alt="" decoding="async">
-            </div></div>
-          </div>
-
-          <div class="piece piece--calc" data-intro="pop">
-            <div class="piece__float"><div class="piece__tilt">
-              <img class="art-svg" src="assets/img/art/hero-calc.svg" width="170" height="230" alt="" decoding="async">
-            </div></div>
-          </div>
-
-          <div class="piece piece--coins" data-intro="pop">
-            <div class="piece__float"><div class="piece__tilt">
-              <img class="art-svg" src="assets/img/art/coins.svg" width="200" height="162" alt="" decoding="async">
-            </div></div>
-          </div>
-
-          <div class="piece piece--pct" data-intro="pop">
-            <div class="piece__float"><div class="piece__tilt">
-              <img class="art-svg" src="assets/img/art/pct.svg" width="80" height="80" alt="" decoding="async">
-            </div></div>
-          </div>
-
-          <div class="piece piece--check" data-intro="pop">
-            <div class="piece__float"><div class="piece__tilt">
-              <img class="art-svg" src="assets/img/art/check.svg" width="64" height="64" alt="" decoding="async">
-            </div></div>
-          </div>
+          <img class="hero__deco hero__deco--pct" data-intro="fade" src="assets/img/art/deco-pct.svg" width="48" height="48" alt="" decoding="async">
+          <img class="hero__deco hero__deco--calc" data-intro="fade" src="assets/img/art/deco-calc.svg" width="64" height="80" alt="" decoding="async">
+          <img class="hero__deco hero__deco--coins" data-intro="fade" src="assets/img/art/deco-coins.svg" width="80" height="64" alt="" decoding="async">
         </div>
 
         <ul class="hero__facts" data-intro="up">

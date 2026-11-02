@@ -35,7 +35,6 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
 
 /* The order things appear in once the logo has landed. Each step is 45ms, and the way
    to call comes up with the headline, not after it. */
-.art__panel { --i: 1; }
 .nav__list > li:nth-child(1) { --i: 0; }
 .nav__list > li:nth-child(2) { --i: .6; }
 .nav__list > li:nth-child(3) { --i: 1.2; }
@@ -49,68 +48,74 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
 .hero__title .w:nth-of-type(2) { --i: 2.5; }
 .hero__title .w:nth-of-type(3) { --i: 3; }
 .hero__title .w:nth-of-type(4) { --i: 3.5; }
-.hero__title .w:nth-of-type(5) { --i: 4; }
-.hero__title .w:nth-of-type(6) { --i: 4.5; }
-.hero__lead { --i: 5; }
-.hero__facts { --i: 6; }
-.hero__deco--calc { --i: 7; }
-.hero__deco--coins { --i: 8; }
-.hero__deco--pct { --i: 9; }
+.hero__lead { --i: 4; }
+.hero__facts { --i: 5; }
+.hero__deco--pct { --i: 7; }
+.hero__deco--calc { --i: 8; }
+.hero__deco--coins { --i: 9; }
 
 /* ---------- Hero ---------- */
+/* The photo fills the first screen, darkened behind the text and clear on the right. The
+   dark teal under it keeps the white text readable before the photo arrives. --title is
+   the headline's size, which the small symbols follow so they stay close to it, and
+   --reach is where the text ends, which the darkening follows at every width. */
 .hero {
+  --title: clamp(2.6rem, min(2rem + 3.7vw, 10.6vh), 5.4rem);
+  --reach: calc(max(var(--gutter), (100vw - var(--container)) / 2) + 36rem);
   position: relative;
   isolation: isolate;
+  display: grid;
   overflow: clip;
-  padding-top: calc(var(--header-top) + var(--header-h) + clamp(2.25rem, 6vw, 4.5rem));
-  padding-bottom: clamp(3.5rem, 7vw, 6rem);
-  background: linear-gradient(180deg, #fff 0%, #fff 50%, var(--teal-25) 100%);
+  min-height: min(100svh, 62.5rem);
+  padding-top: calc(var(--header-top) + var(--header-h) + clamp(1.75rem, 5vh, 3.5rem));
+  padding-bottom: clamp(1.1rem, 2.5vh, 1.75rem);
+  background: var(--teal-900);
 }
 
-@media (min-width: 960px) {
-  .hero {
-    display: grid;
-    align-items: center;
-    min-height: min(100svh, 62.5rem);
-    padding-top: calc(var(--header-top) + var(--header-h) + clamp(1.5rem, 4.5vh, 3.5rem));
-    padding-bottom: 1.75rem;
-  }
-}
-
-
-.hero__deco {
+.hero .hero__backdrop { container-type: size; }
+/* However narrow the screen, the photo's calculator stays near the right edge */
+.hero__photo {
   position: absolute;
-  opacity: .6;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 40% 82%;
+  object-position: min(0px, 100cqw - 164cqh) 82%;
 }
-.hero__deco--calc { top: 19%; left: 47%; width: 2.875rem; rotate: 12deg; }
-.hero__deco--coins { bottom: 7%; left: max(2.5%, (100% - var(--container)) / 2 - 6rem); width: 4rem; rotate: -8deg; }
-.hero__deco--pct { top: 13%; left: max(2%, (100% - var(--container)) / 2 - 4rem); width: 1.875rem; }
-@media (max-width: 959.98px) { .hero__deco { display: none; } }
-@media (max-width: 1399.98px) { .hero__deco--coins, .hero__deco--pct { display: none; } } /* the side margin must have room for them */
+.hero .hero__backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(4 38 42 / .95), rgb(4 38 42 / .88) var(--reach), rgb(5 44 48 / .5) calc(var(--reach) + 16%), rgb(7 51 55 / .16) calc(var(--reach) + 46%)),
+    linear-gradient(rgb(4 38 42 / .42), transparent 26%, transparent 70%, rgb(4 38 42 / .74));
+}
+@media (max-width: 699.98px) { /* the text runs the full width, so the darkening does too */
+  .hero__photo { object-position: 50% 100%; }
+  .hero .hero__backdrop::after { background: linear-gradient(rgb(4 38 42 / .84), rgb(4 38 42 / .76) 50%, rgb(4 38 42 / .9)); }
+}
 
-.hero__inner { display: grid; gap: clamp(2.5rem, 6vw, 4.5rem); align-items: center; }
-@media (min-width: 960px) {
-  .hero__inner {
-    align-self: stretch;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-    grid-template-rows: 1fr auto;
-    row-gap: clamp(1.5rem, 3vh, 2.5rem);
-  }
+.intro-reveal .hero__photo { animation: hero-settle 2.4s var(--ease-out); }
+@keyframes hero-settle {
+  from { scale: 1.05; }
 }
+
+.hero__inner { display: grid; grid-template-rows: 1fr auto; gap: clamp(1.75rem, 4vh, 3rem); }
+.hero__copy { position: relative; align-self: center; }
 
 .hero__title {
-  margin-top: 1.15rem;
-  font-size: clamp(2.3rem, 1.1rem + 3.2vw, 3.7rem);
+  margin-top: 1rem;
+  color: #fff;
+  font-size: var(--title);
   font-weight: 760;
   line-height: 1.07;
   letter-spacing: -.035em;
 }
 .hero__title .w { display: inline-block; }
-.br-lg { display: none; }
-@media (min-width: 960px) { /* beside the illustration: always three lines, sized to the column */
-  .hero__title { font-size: min(4.55vw, 3.7rem); }
-  .br-lg { display: inline; }
-}
+.hero__title .root-word { margin-top: .15em; margin-left: .44em; } /* clears the line above, with the √ on the text's left edge */
+.hero__gold { color: var(--accent); }
+.hero .eyebrow__root { stroke: var(--accent); }
 
 .intro-pending:not(.intro-docking) .root-word__tick path { stroke-dashoffset: 1; }
 .intro-pending:not(.intro-docking) .root-word__bar { transform: scaleX(0); }
@@ -118,28 +123,61 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
 .intro-reveal .root-word__bar { transition: transform .7s var(--ease-out) .85s; }
 
 .hero__lead {
-  max-width: 36rem;
-  margin-top: 1.5rem;
+  max-width: 33rem;
+  margin-top: 1.35rem;
+  color: rgb(255 255 255 / .9);
   font-size: clamp(1.06rem, 1rem + .3vw, 1.2rem);
-  line-height: 1.7;
+  line-height: 1.6;
+  text-wrap: balance;
 }
 
 .hero__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1rem 1.75rem;
-  margin-top: 2.25rem;
+  gap: .85rem 1rem;
+  margin-top: clamp(1.5rem, 3.5vh, 2.25rem);
+}
+.btn--ghost {
+  padding-inline: 1.6rem 1.4rem;
+  border: 1.5px solid rgb(255 255 255 / .7);
+  color: #fff;
+}
+.btn--ghost .ico { stroke-width: 2.1; transition: transform .35s var(--ease-out); }
+.btn--ghost:hover { border-color: #fff; background: rgb(255 255 255 / .12); transform: translateY(-2px); }
+.btn--ghost:hover .ico { transform: translateX(4px); }
+@media (max-width: 479.98px) { /* on phones, two equal buttons */
+  .hero__actions { flex-direction: column; align-items: stretch; }
+  .hero__actions .btn { justify-content: center; }
 }
 
-/* Three equal parts at every width, so the items stay evenly spread. Beside the text they
-   run the full width of the page; on phones and tablets they follow the buttons. */
+/* Small symbols beside the text. They are placed from the headline's size, so they keep
+   their place next to its words at every width. */
+.hero__deco {
+  position: absolute;
+  opacity: .75;
+  animation: float 9s ease-in-out infinite alternate;
+}
+.hero__deco--pct { top: 0; left: 13.5rem; width: 1.75rem; animation-delay: -4s; }
+.hero__deco--calc { top: calc(2.5rem + var(--title) * .22); left: calc(var(--title) * 6.05); width: calc(var(--title) * .6); rotate: 12deg; animation-delay: -2s; }
+.hero__deco--coins { top: calc(2.5rem + var(--title) * 2.32); left: calc(var(--title) * 5.05); width: calc(var(--title) * .85); rotate: -8deg; }
+@media (max-width: 699.98px) {
+  .hero__deco--coins { display: none; }
+  .hero__deco--calc { top: calc(2.5rem + var(--title) * 2.4); left: calc(var(--title) * 5.05); width: calc(var(--title) * .55); }
+}
+
+@keyframes float {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to { transform: translate3d(0, -4px, 0) rotate(.25deg); }
+}
+
+/* Three equal parts at every width, so the items stay evenly spread across the page */
 .hero__facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   padding-top: 1.1rem;
-  border-top: 1px solid var(--line);
-  color: var(--ink);
+  border-top: 1px solid rgb(255 255 255 / .22);
+  color: #fff;
   font-size: clamp(.72rem, .55rem + 1vw, .95rem);
   font-weight: 600;
   line-height: 1.3;
@@ -154,71 +192,28 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
   padding-inline: clamp(.15rem, 1.5vw, 1.25rem);
   text-align: center;
 }
-.hero__facts li + li { border-left: 1px solid var(--line); }
-.hero__facts .ico { width: 1.4rem; height: 1.4rem; color: var(--teal-600); }
-@media (min-width: 960px) {
-  .hero__facts { grid-column: 1 / -1; }
-}
+.hero__facts li + li { border-left: 1px solid rgb(255 255 255 / .22); }
+.hero__facts .ico { width: 1.4rem; height: 1.4rem; color: var(--teal-300); }
 @media (min-width: 1180px) { /* from here each item fits on one line beside its icon */
   .hero__facts li { display: flex; align-items: center; justify-content: center; gap: .7rem; text-align: left; }
 }
 
-/* Hero composition: calculator, coins, receipt and chart */
-.hero__art {
-  --px: 0;
-  --py: 0;
-  position: relative;
-  justify-self: center;
-  width: 100%;
-  max-width: 40rem;
-  aspect-ratio: 1;
+/* A phone on its side: the headline drops to one line, so the way to call stays on the
+   first screen */
+@media (max-height: 30rem) {
+  .hero {
+    --title: 2.35rem;
+    --reach: calc(var(--gutter) + 42rem);
+    padding-top: calc(var(--header-top) + var(--header-h) + .9rem);
+  }
+  .hero__title { margin-top: .4rem; }
+  .hero__title br, .hero__deco { display: none; }
+  .hero__lead { max-width: 42rem; margin-top: .6rem; }
+  .hero__actions { margin-top: .9rem; }
 }
-/* Stacked, it comes after the strip and runs a little into the side margins. Beside the text,
-   it runs a little into the gap, and gets smaller on a short screen, so the strip stays on
-   the first screen. */
-@media (max-width: 959.98px) { .hero__art { order: 1; width: calc(100% + 1rem); } }
-@media (min-width: 960px) { .hero__art { justify-self: end; width: 108%; max-width: clamp(24rem, 100svh - 15.5rem, 41rem); } }
-
-.art__panel {
-  position: absolute;
-  inset: 7% 3% 6% 8%;
-  overflow: hidden;
-  border-radius: clamp(26px, 4vw, 42px);
-  background: radial-gradient(120% 95% at 18% 8%, #fff 0%, var(--teal-50) 42%, var(--teal-100) 100%);
-  box-shadow: inset 0 0 0 1px rgb(0 147 157 / .1);
+@media (max-height: 22rem) { /* the smallest phones on their side have no room for the sentence */
+  .hero__lead { display: none; }
 }
-.art__panel::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgb(0 147 157 / .09) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(0 147 157 / .09) 1px, transparent 1px);
-  background-size: 34px 34px;
-  -webkit-mask-image: linear-gradient(165deg, transparent 10%, #000 65%);
-  mask-image: linear-gradient(165deg, transparent 10%, #000 65%);
-}
-
-.piece { position: absolute; top: var(--y); left: var(--x); width: var(--w); }
-.piece--chart { --i: 3.5; --x: 15%; --y: 25%; --w: 62%; --depth: 3; --fd: 11s; --fdl: -3s; --fy: -3px; }
-.piece--receipt { --i: 5; --x: 67%; --y: 4%; --w: 26%; --depth: 5; --fd: 9.5s; --fdl: -1s; --fy: -5px; --r: 7deg; }
-.piece--calc { --i: 6; --x: 1%; --y: 49%; --w: 30%; --depth: 6; --fd: 10s; --fdl: -5s; --fy: -4px; --r: -8deg; }
-.piece--coins { --i: 7; --x: 58%; --y: 64%; --w: 35%; --depth: 7; --fd: 9s; --fdl: -2.5s; --fy: -4px; }
-.piece--pct { --i: 8; --x: 6%; --y: 15%; --w: 13%; --depth: 8; --fd: 8.5s; --fdl: -4s; --fy: -4px; --r: -10deg; }
-.piece--check { --i: 8.5; --x: 81%; --y: 49%; --w: 11%; --depth: 8; --fd: 8s; --fdl: -1.5s; --fy: -3px; }
-.piece__float { animation: float var(--fd, 8s) ease-in-out var(--fdl, 0s) infinite alternate; }
-.piece__tilt {
-  transform:
-    translate3d(calc(var(--px) * var(--depth, 4) * 1px), calc(var(--py) * var(--depth, 4) * 1px), 0)
-    rotate(var(--r, 0deg));
-  transition: transform 1.4s var(--ease-out);
-}
-
-@keyframes float {
-  from { transform: translate3d(0, 0, 0) rotate(0deg); }
-  to { transform: translate3d(0, var(--fy, -4px), 0) rotate(.25deg); }
-}
-
 
 /* ---------- Services ---------- */
 .services {
@@ -826,8 +821,3 @@ select.field__input { padding-right: 2.75rem; appearance: none; cursor: pointer;
 .form__status.is-error { border: 1px solid #f1c6c2; background: #fdf1f0; color: #8a1a12; }
 .form__status.is-success { border: 1px solid var(--teal-200); background: var(--teal-50); color: var(--teal-800); }
 .form__status a { color: inherit; font-weight: 650; }
-
-@media (prefers-reduced-motion: reduce) {
-  .piece__float { animation: none !important; }
-  .piece__tilt { transform: rotate(var(--r, 0deg)); }
-}
