@@ -20,8 +20,8 @@ const goodForm = {
   name: 'Μαρία Παπαδοπούλου',
   email: 'maria@example.gr',
   phone: '210 123 4567',
-  subject: 'Εργασίες ΓΕΜΗ',
-  message: 'Θα ήθελα πληροφορίες για την έναρξη επιχείρησης.',
+  subject: 'Μισθοδοσία – Ασφαλιστικά',
+  message: 'Θα ήθελα πληροφορίες για τη μισθοδοσία της επιχείρησής μου.',
   consent: 'yes',
   website: '',
   'cf-turnstile-response': 'a-valid-token'
@@ -90,7 +90,7 @@ test('a valid message is checked once, sent once and confirmed', async () => {
   assert.deepEqual(body.to, ['info@analiseto.gr']);
   assert.equal(body.from, env.MAIL_FROM);
   assert.equal(body.reply_to, 'maria@example.gr');
-  assert.equal(body.subject, 'Μήνυμα από τον ιστότοπο: Εργασίες ΓΕΜΗ');
+  assert.equal(body.subject, 'Μήνυμα από τον ιστότοπο: Μισθοδοσία – Ασφαλιστικά');
   assert.match(body.text, /Ονοματεπώνυμο: Μαρία Παπαδοπούλου\n/);
   assert.match(body.text, /Μήνυμα:\nΘα ήθελα πληροφορίες/);
 });

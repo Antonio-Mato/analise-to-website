@@ -48,8 +48,9 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
 .hero__title .w:nth-of-type(2) { --i: 2.5; }
 .hero__title .w:nth-of-type(3) { --i: 3; }
 .hero__title .w:nth-of-type(4) { --i: 3.5; }
-.hero__lead { --i: 4; }
-.hero__facts { --i: 5; }
+.hero__title .w:nth-of-type(5) { --i: 4; }
+.hero__lead { --i: 4.5; }
+.hero__facts { --i: 5.5; }
 .hero__deco--pct { --i: 7; }
 .hero__deco--calc { --i: 8; }
 .hero__deco--coins { --i: 9; }
@@ -105,13 +106,14 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
 .hero__copy { position: relative; align-self: center; }
 
 .hero__title {
-  margin-top: 1rem;
   color: #fff;
   font-size: var(--title);
   font-weight: 760;
   line-height: 1.07;
   letter-spacing: -.035em;
 }
+.hero__kicker { display: flex; width: fit-content; margin-bottom: 1.1rem; line-height: 1.4; }
+.hero__statement { position: relative; display: block; }
 .hero__title .w { display: inline-block; }
 .hero__title .root-word { margin-top: .15em; margin-left: .44em; } /* clears the line above, with the √ on the text's left edge */
 .hero__gold { color: var(--accent); }
@@ -151,20 +153,21 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
   .hero__actions .btn { justify-content: center; }
 }
 
-/* Small symbols beside the text. They are placed from the headline's size, so they keep
-   their place next to its words at every width. */
+/* Small symbols beside the headline's words. They sit inside it, so em is the headline's
+   size and they keep their place next to the same words at every width. */
 .hero__deco {
   position: absolute;
   opacity: .75;
   animation: float 9s ease-in-out infinite alternate;
 }
-.hero__deco--pct { top: 0; left: 13.5rem; width: 1.75rem; animation-delay: -4s; }
-.hero__deco--calc { top: calc(2.5rem + var(--title) * .22); left: calc(var(--title) * 6.05); width: calc(var(--title) * .6); rotate: 12deg; animation-delay: -2s; }
-.hero__deco--coins { top: calc(2.5rem + var(--title) * 2.32); left: calc(var(--title) * 5.05); width: calc(var(--title) * .85); rotate: -8deg; }
-@media (max-width: 699.98px) {
+.hero__deco--calc { top: .06em; left: 4.15em; width: .6em; rotate: 12deg; animation-delay: -2s; }
+.hero__deco--pct { top: 1.36em; left: 6.6em; width: .4em; animation-delay: -4s; }
+.hero__deco--coins { top: 2.5em; left: 5.75em; width: .85em; rotate: -8deg; }
+@media (max-width: 699.98px) { /* the second line fills a phone, so the % moves down beside the last word */
   .hero__deco--coins { display: none; }
-  .hero__deco--calc { top: calc(2.5rem + var(--title) * 2.4); left: calc(var(--title) * 5.05); width: calc(var(--title) * .55); }
+  .hero__deco--pct { top: 2.55em; left: 5.9em; }
 }
+@media (max-width: 339.98px) { .hero__deco--pct { display: none; } } /* no room beside the words */
 
 @keyframes float {
   from { transform: translate3d(0, 0, 0) rotate(0deg); }
@@ -340,6 +343,10 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
 .svc__num { color: var(--muted); font-size: .8125rem; font-weight: 700; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
 .svc__title { font-size: 1.2rem; line-height: 1.25; letter-spacing: -.015em; }
 .svc__text { font-size: .975rem; line-height: 1.6; }
+/* What each service includes, as short points */
+.svc__list { display: grid; gap: .45rem; }
+.svc__list li { position: relative; padding-left: 1.05rem; font-size: .975rem; line-height: 1.45; }
+.svc__list li::before { content: ""; position: absolute; top: .62em; left: 0; width: .45rem; height: 2px; border-radius: 2px; background: var(--teal-500); }
 .svc__link {
   display: inline-flex;
   align-items: center;
@@ -687,6 +694,9 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
 }
 .careers__text h2 { margin-top: .75rem; font-size: clamp(2rem, 1.35rem + 2.1vw, 3.1rem); font-weight: 740; line-height: 1.08; letter-spacing: -.03em; }
 .careers__text > p:not(.eyebrow) { max-width: 34rem; margin-top: 1rem; font-size: 1.0625rem; }
+.careers__perks { display: grid; gap: .55rem; max-width: 34rem; margin-top: 1.25rem; }
+.careers__perks li { display: flex; align-items: flex-start; gap: .65rem; color: var(--ink); font-weight: 560; line-height: 1.45; }
+.careers__perks .ico { width: 1.1em; height: 1.1em; margin-top: .17em; color: var(--teal-600); stroke-width: 2.4; }
 .careers__cta { margin-top: 1.75rem; }
 .careers__art { justify-self: center; width: min(100%, 38rem); height: auto; }
 
