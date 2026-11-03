@@ -556,6 +556,9 @@ main:focus { outline: none; }
 .footer__col a { color: var(--text); text-decoration: none; }
 .footer__col a:hover { color: var(--teal-700); text-decoration: underline; }
 .footer__col address { display: grid; gap: .9rem; margin-top: 1rem; }
+.footer__col .footer__social { display: inline-flex; align-items: center; gap: .5rem; margin-top: 1rem; color: var(--teal-700); font-weight: 650; }
+.footer__social .ico { width: 1.15em; height: 1.15em; }
+.footer__legal { margin-left: .5rem; color: inherit; }
 
 .footer__bottom {
   display: flex;

@@ -35,5 +35,6 @@
     }
   }
 
-  new ArticleReader($('[data-article]'));
+  const article = $('[data-article]'); // the privacy page uses this layout but is no article
+  if (article) new ArticleReader(article);
 })();

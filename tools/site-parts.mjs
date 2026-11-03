@@ -8,6 +8,7 @@ export const SITE = 'https://analiseto.gr/';
 export const BRAND = 'ΑΜ Ανάλυσέ το';
 export const COMPANY = 'ΑΜ Ανάλυσέ το ΙΚΕ';
 export const HUB = 'enimerosi'; // the folder and address of the Ενημέρωση pages
+export const PRIVACY = 'aporrito.html'; // the privacy notice, at the site root
 export const FIRM_ID = `${SITE}#firm`; // the firm as described in index.html's structured data
 export const SHARE_IMAGE = `${SITE}assets/img/og-image.jpg`;
 
@@ -24,7 +25,10 @@ const CATEGORY_COVERS = {
   'Έναρξη επιχείρησης': ['deep', 'start'],
   'Λογιστική': ['soft', 'books'],
   'Φορολογικά': ['brand', 'tax'],
-  'Διοίκηση επιχείρησης': ['sand', 'report']
+  'Διοίκηση επιχείρησης': ['sand', 'report'],
+  'Μισθοδοσία': ['deep', 'start'],
+  'Εταιρικές υποχρεώσεις': ['sand', 'report'],
+  'Συμβουλευτική': ['deep', 'report']
 };
 
 export const esc = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -54,11 +58,12 @@ export function sharedParts(home, base) {
     .replace(/href="#enimerosi"/g, `href="${root}${HUB}/index.html"`)
     .replace(/href="(#(?!i-|main|footer-nav)[^"]*)"/g, (all, target) => `href="${root}index.html${target}"`)
     .replace(new RegExp(`href="${HUB}/`, 'g'), `href="${root}${HUB}/`)
+    .replace(new RegExp(`href="${PRIVACY}"`, 'g'), `href="${root}${PRIVACY}"`)
     .replace(/src="assets\//g, `src="${root}assets/`);
   const template = name => readFileSync(join(base, 'templates', `${name}.html`), 'utf8').trimEnd();
   return {
     sprite,
-    templates: Object.fromEntries(['page', 'article', 'blog', 'card', 'update', 'latest', 'not-found'].map(name => [name, template(name)])),
+    templates: Object.fromEntries(['page', 'article', 'blog', 'card', 'update', 'latest', 'not-found', 'privacy'].map(name => [name, template(name)])),
     header: (root, inBlog) => inBlog
       ? relink(header, root).replace(`class="nav__link" href="${root}${HUB}/index.html"`, `class="nav__link is-active" aria-current="true" href="${root}${HUB}/index.html"`)
       : relink(header, root),
@@ -85,6 +90,11 @@ function cover(post, root) {
 // The address of an article's page, from the site root.
 export const articleAddress = post => `${HUB}/${post.slug}.html`;
 
+// Where a card leads: a post on LinkedIn opens there in a new tab, an article is a page here.
+const destination = (post, root) => post.link
+  ? { href: esc(post.link), linkAttrs: ' target="_blank" rel="noopener"', linkNote: '<span class="visually-hidden"> (ανοίγει στο LinkedIn, σε νέα καρτέλα)</span>', readTime: 'Στο LinkedIn', more: 'Διαβάστε στο LinkedIn', arrowIcon: icon('arrow-up-right') }
+  : { href: root + articleAddress(post), linkAttrs: '', linkNote: '', readTime: readTime(post.minutes), more: 'Διαβάστε περισσότερα', arrowIcon: icon('arrow') };
+
 export const postCard = (post, parts, root, { variant = '', heading = 'h3' } = {}) => fill(parts.templates.card, {
   variant: variant ? ` post--${variant}` : '',
   slug: post.slug,
@@ -93,12 +103,10 @@ export const postCard = (post, parts, root, { variant = '', heading = 'h3' } = {
   cover: cover(post, root),
   date: post.date,
   dateText: greekDate(post.date),
-  readTime: readTime(post.minutes),
   heading,
-  href: root + articleAddress(post),
   title: esc(post.title),
   excerpt: esc(post.excerpt),
-  arrowIcon: icon('arrow')
+  ...destination(post, root)
 });
 
 // A dated row in the Ενημέρωση feed: the date leads, the way a news list reads.
@@ -113,11 +121,9 @@ export function updateRow(post, parts, root) {
     day: part({ day: 'numeric' }),
     month: part({ month: 'short' }),
     year: part({ year: 'numeric' }),
-    readTime: readTime(post.minutes),
-    href: root + articleAddress(post),
     title: esc(post.title),
     excerpt: esc(post.excerpt),
-    arrowIcon: icon('arrow')
+    ...destination(post, root)
   });
 }
 

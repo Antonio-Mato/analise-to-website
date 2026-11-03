@@ -2,8 +2,8 @@
           {{cover}}
           <div class="post__body">
             <p class="post__meta"><time datetime="{{date}}">{{dateText}}</time><span class="post__cat">{{category}}</span><span class="post__time">{{readTime}}</span></p>
-            <{{heading}} class="post__title"><a href="{{href}}">{{title}}</a></{{heading}}>
+            <{{heading}} class="post__title"><a href="{{href}}"{{linkAttrs}}>{{title}}{{linkNote}}</a></{{heading}}>
             <p class="post__excerpt">{{excerpt}}</p>
-            <span class="post__more" aria-hidden="true">Διαβάστε περισσότερα{{arrowIcon}}</span>
+            <span class="post__more" aria-hidden="true">{{more}}{{arrowIcon}}</span>
           </div>
         </article>

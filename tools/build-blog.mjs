@@ -7,9 +7,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ArticlePage } from './article-page.mjs';
 import { readArticles } from './articles.mjs';
 import { renderMarkdown } from './markdown.mjs';
-import { BRAND, FIRM_ID, HUB, SITE, articleAddress, breadcrumbs, fill, greekDate, icon, page, postCard, sharedParts, updateRow } from './site-parts.mjs';
+import { BRAND, FIRM_ID, HUB, PRIVACY, SITE, articleAddress, breadcrumbs, fill, greekDate, icon, page, postCard, sharedParts, updateRow } from './site-parts.mjs';
 
 const HOME_COUNT = 4;
+const PRIVACY_UPDATED = '2026-11-03'; // change with every edit to templates/privacy.html
 const newestDate = posts => posts.reduce((latest, post) => [post.date, post.updated || ''].reduce((a, b) => (b > a ? b : a), latest), '');
 
 function indexPage(posts, parts) {
@@ -38,7 +39,7 @@ function indexPage(posts, parts) {
         breadcrumbs(['Αρχική', SITE], ['Ενημέρωση', url])
       ]
     },
-    main: fill(parts.templates.blog, { status, feed: feed || empty, phoneIcon: icon('phone') })
+    main: fill(parts.templates.blog, { status, feed: feed || empty, phoneIcon: icon('phone'), externalIcon: icon('arrow-up-right') })
   });
 }
 
@@ -56,20 +57,41 @@ const notFoundPage = parts => page(parts, {
   main: fill(parts.templates['not-found'], { root: '/' })
 });
 
+// The privacy notice, in the article layout, at the site root.
+const privacyPage = parts => page(parts, {
+  root: '',
+  path: PRIVACY,
+  title: `Πολιτική απορρήτου | ${BRAND}`,
+  description: 'Πώς η ΑΜ Ανάλυσέ το χρησιμοποιεί και προστατεύει τα στοιχεία που της δίνετε μέσω του ιστότοπου.',
+  type: 'website',
+  pageFiles: 'article',
+  inBlog: false,
+  themeColor: '#0b4a50',
+  schema: {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebPage', name: 'Πολιτική απορρήτου', url: SITE + PRIVACY, inLanguage: 'el', dateModified: PRIVACY_UPDATED, publisher: { '@id': FIRM_ID } },
+      breadcrumbs(['Αρχική', SITE], ['Πολιτική απορρήτου', SITE + PRIVACY])
+    ]
+  },
+  main: fill(parts.templates.privacy, { updated: PRIVACY_UPDATED, updatedText: greekDate(PRIVACY_UPDATED) })
+});
+
 function homeSection(posts, parts) {
   if (!posts.length) return '<!-- blog:latest --><!-- /blog:latest -->';
   return fill(parts.templates.latest, {
     arrowIcon: icon('arrow'),
+    externalIcon: icon('arrow-up-right'),
     cards: posts.slice(0, HOME_COUNT).map(post => postCard(post, parts, '')).join('\n        ')
   });
 }
 
-function sitemap(posts) {
+function sitemap(posts, onSite) {
   const newest = newestDate(posts) || '2026-10-29';
   const entry = (path, date) => `  <url>\n    <loc>${SITE}${path}</loc>\n    <lastmod>${date}</lastmod>\n  </url>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[entry('', newest), entry(`${HUB}/`, newest), ...posts.map(post => entry(articleAddress(post), post.updated || post.date))].join('\n')}
+${[entry('', newest), entry(`${HUB}/`, newest), entry(PRIVACY, PRIVACY_UPDATED), ...onSite.map(post => entry(articleAddress(post), post.updated || post.date))].join('\n')}
 </urlset>
 `;
 }
@@ -79,17 +101,20 @@ export function buildBlog(base = resolve(dirname(fileURLToPath(import.meta.url))
   const home = readFileSync(homePath, 'utf8');
   const parts = sharedParts(home, base);
   const posts = readArticles(base);
-  for (const post of posts) {
+  const onSite = posts.filter(post => !post.link); // a LinkedIn post is read on LinkedIn
+  for (const post of posts) post.minutes = 0;
+  for (const post of onSite) {
     Object.assign(post, renderMarkdown(post.body, '../'));
     post.minutes = Math.max(1, Math.round(post.body.split(/\s+/).filter(Boolean).length / 200));
   }
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, 'index.html'), indexPage(posts, parts));
-  for (const post of posts) new ArticlePage(post, posts, parts).write(base);
+  for (const post of onSite) new ArticlePage(post, onSite, parts).write(base);
   writeFileSync(homePath, home.replace(/<!-- blog:latest[\s\S]*?<!-- \/blog:latest -->/, () => homeSection(posts, parts)));
-  writeFileSync(join(base, 'sitemap.xml'), sitemap(posts));
+  writeFileSync(join(base, 'sitemap.xml'), sitemap(posts, onSite));
   writeFileSync(join(base, '404.html'), notFoundPage(parts));
+  writeFileSync(join(base, PRIVACY), privacyPage(parts));
   return posts.length;
 }
 

@@ -8,6 +8,7 @@ The brand every page's text follows. Written on 2026-11-03 from three sources on
 
 - **Υπόσχεση:** «Αριθμοί που δείχνουν τον δρόμο.» (the homepage headline)
 - **Δεύτερη γραμμή:** «Καθαρή εικόνα σήμερα, σωστή πορεία για αύριο.»
+- **Από το 2013:** the founding year the firm gives on [its LinkedIn page](https://www.linkedin.com/company/analiseto/), whose tagline says the same thing as the handbook: «Accounting is more than just numbers — it's about relationships, trust, and meaningful support». Its posts sign off with «Η επιχειρηματική σου εικόνα, πιο ξεκάθαρη», which matches «Καθαρή εικόνα σήμερα».
 - **Η ιδέα πίσω από το όνομα:** «Ανάλυσέ το». Το √ του λογοτύπου είναι η ρίζα: φτάνουμε στη ρίζα κάθε αριθμού για να δείξουμε τον δρόμο. Γι' αυτό το √ πέφτει πάνω σε μια λέξη-κλειδί σε κάθε μεγάλο τίτλο.
 
 ## Αποστολή, φιλοσοφία, αξίες (from the handbook)

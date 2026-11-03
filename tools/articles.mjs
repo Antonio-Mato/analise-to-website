@@ -9,7 +9,9 @@
 //   node tools/articles.mjs restore <address>...   brings removed articles back
 //
 // Saving, removing and restoring rebuild the blog. The file format is in
-// database/article-template.md; the file name becomes the article's address.
+// database/article-template.md; the file name becomes the article's address. An entry with a
+// "link" is a post on the firm's LinkedIn page: its card opens the post there, and the site
+// makes no page for it.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -33,8 +35,11 @@ function openDatabase(base) {
     featured INTEGER NOT NULL DEFAULT 0,
     draft INTEGER NOT NULL DEFAULT 0,
     body TEXT NOT NULL,
-    removed TEXT
+    removed TEXT,
+    link TEXT
   )`);
+  // A database made before LinkedIn posts gets the column now.
+  if (!db.prepare('PRAGMA table_info(articles)').all().some(column => column.name === 'link')) db.exec('ALTER TABLE articles ADD COLUMN link TEXT');
   return db;
 }
 
@@ -57,17 +62,20 @@ function parseArticle(path, base) {
     const colon = line.indexOf(':');
     return [line.slice(0, colon).trim(), line.slice(colon + 1).trim()];
   }));
-  const draft = details.draft === 'true', body = parts[2].trim();
+  const draft = details.draft === 'true', body = parts[2].trim(), link = details.link || null;
+  if (link && !/^https:\/\/www\.linkedin\.com\/posts\/[^\s"<>]+$/.test(link)) throw new Error(`${slug}.md: "link" must be the address of a post on LinkedIn (https://www.linkedin.com/posts/...).`);
   for (const key of draft ? ['title', 'date'] : ['title', 'date', 'category', 'excerpt']) {
     if (!details[key]) throw new Error(`${slug}.md: "${key}" is missing from the details block.`);
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(details.date)) throw new Error(`${slug}.md: write the date as YYYY-MM-DD.`);
-  if (!draft && !body) throw new Error(`${slug}.md: the article has no text.`);
+  if (!draft && !body && !link) throw new Error(`${slug}.md: the article has no text.`);
   if (details.cover && !existsSync(join(base, details.cover.replace(/^\//, '')))) throw new Error(`${slug}.md: the cover ${details.cover} was not found.`);
-  try {
-    renderMarkdown(body, ''); // a refused link stops here, before anything is saved
-  } catch (error) {
-    throw new Error(`${slug}.md: ${error.message}`);
+  if (!link) {
+    try {
+      renderMarkdown(body, ''); // a refused link stops here, before anything is saved
+    } catch (error) {
+      throw new Error(`${slug}.md: ${error.message}`);
+    }
   }
   return {
     slug,
@@ -79,22 +87,23 @@ function parseArticle(path, base) {
     cover: details.cover || null,
     featured: details.featured === 'true' ? 1 : 0,
     draft: draft ? 1 : 0,
-    body
+    body,
+    link
   };
 }
 
 function saveArticles(db, files, base) {
   const articles = files.map(file => parseArticle(file, base)); // all are checked before any is saved
-  const save = db.prepare(`INSERT INTO articles (slug, title, date, updated, category, excerpt, cover, featured, draft, body)
-    VALUES (:slug, :title, :date, :updated, :category, :excerpt, :cover, :featured, :draft, :body)
+  const save = db.prepare(`INSERT INTO articles (slug, title, date, updated, category, excerpt, cover, featured, draft, body, link)
+    VALUES (:slug, :title, :date, :updated, :category, :excerpt, :cover, :featured, :draft, :body, :link)
     ON CONFLICT (slug) DO UPDATE SET title = :title, date = :date, updated = :updated, category = :category,
-      excerpt = :excerpt, cover = :cover, featured = :featured, draft = :draft, body = :body, removed = NULL`);
+      excerpt = :excerpt, cover = :cover, featured = :featured, draft = :draft, body = :body, link = :link, removed = NULL`);
   for (const article of articles) save.run(article);
   return articles.map(article => article.slug);
 }
 
 function articleText(article) {
-  const details = ['title', 'date', 'updated', 'category', 'excerpt', 'cover'].filter(key => article[key]).map(key => `${key}: ${article[key]}`);
+  const details = ['title', 'date', 'updated', 'category', 'excerpt', 'cover', 'link'].filter(key => article[key]).map(key => `${key}: ${article[key]}`);
   if (article.featured) details.push('featured: true');
   if (article.draft) details.push('draft: true');
   return `---\n${details.join('\n')}\n---\n\n${article.body}\n`;
@@ -114,7 +123,7 @@ async function run(command, args) {
   try {
     if (command === 'list') {
       for (const article of db.prepare('SELECT * FROM articles ORDER BY removed IS NOT NULL, date DESC, slug').all()) {
-        const status = article.removed ? 'removed' : article.draft ? 'draft' : article.featured ? 'pinned' : 'published';
+        const status = article.removed ? 'removed' : article.draft ? 'draft' : article.featured ? 'pinned' : article.link ? 'linkedin' : 'published';
         console.log(`${article.date}  ${status.padEnd(9)}  ${article.slug}  ${article.title}`);
       }
       return;

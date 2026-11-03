@@ -31,10 +31,18 @@ test('no file kind that is private exists anywhere in dist', () => {
 });
 
 test('everything the site needs is there', () => {
-  for (const file of ['index.html', '404.html', 'enimerosi/index.html', 'robots.txt', 'sitemap.xml', '_headers', '_redirects', 'assets/img/og-image.jpg', 'assets/fonts/commissioner-greek.woff2', 'assets/fonts/OFL.txt']) {
+  for (const file of ['index.html', '404.html', 'aporrito.html', 'enimerosi/index.html', 'robots.txt', 'sitemap.xml', '_headers', '_redirects', 'assets/img/og-image.jpg', 'assets/fonts/commissioner-greek.woff2', 'assets/fonts/OFL.txt']) {
     assert.ok(files.includes(file), file);
   }
-  assert.ok(files.filter(file => /^enimerosi\/.+\.html$/.test(file)).length > 1, 'article pages');
+});
+
+test('the firm\'s LinkedIn posts open on LinkedIn, in a new tab, and get no page or sitemap entry here', () => {
+  const hub = readFileSync(join(dist, 'enimerosi/index.html'), 'utf8');
+  const links = [...hub.matchAll(/<a href="(https:\/\/www\.linkedin\.com\/posts\/[^"]+)"([^>]*)>/g)];
+  assert.ok(links.length > 0, 'posts on the Ενημέρωση page');
+  for (const [, , attributes] of links) assert.match(attributes, /target="_blank" rel="noopener"/);
+  assert.equal(files.some(file => /^enimerosi\/linkedin-/.test(file)), false);
+  assert.doesNotMatch(readFileSync(join(dist, 'sitemap.xml'), 'utf8'), /linkedin/);
 });
 
 test('each page loads one stylesheet and one deferred script, named after their content', () => {

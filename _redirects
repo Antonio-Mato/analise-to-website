@@ -1,5 +1,11 @@
 # The two folder addresses. Every other page keeps its real .html address (html_handling
 # in wrangler.jsonc), so links work the same online and when opened from the folder.
 /enimerosi /enimerosi/ 301
+# Sample articles from before the LinkedIn posts. They are hidden in the database
+# (node tools/articles.mjs restore <address> brings one back, and then remove its line here).
+/enimerosi/aplografika-i-diplografika.html /enimerosi/ 301
+/enimerosi/atomiki-i-etaireia.html /enimerosi/ 301
+/enimerosi/forologikos-elegchos.html /enimerosi/ 301
+/enimerosi/minaia-anafora-dioikisis.html /enimerosi/ 301
 / /index.html 200
 /enimerosi/ /enimerosi/index.html 200

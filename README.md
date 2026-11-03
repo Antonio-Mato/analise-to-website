@@ -106,6 +106,10 @@ To measure the real thing, test a build served with compression, as `dist/` is o
 
 The articles live in `database/articles.db`, a SQLite database kept apart from the site's code. Visitors never reach it: the build turns it into real pages in `enimerosi/`, fills the «Ενημέρωση» section on the homepage with the latest four, and updates `sitemap.xml`. Any SQLite viewer can open the file, such as DB Browser for SQLite.
 
+Since 2026-11-03 the «Ενημέρωση» entries are the firm's own posts on [its LinkedIn page](https://www.linkedin.com/company/analiseto/). An entry with a `link` is one of them: its card opens the post on LinkedIn in a new tab, and the site makes no page or sitemap entry for it. Reposts of other organisations' posts and job adverts are left out. The four sample articles from before are hidden with `remove`, not deleted, and their old addresses redirect to `/enimerosi/` (see `_redirects`).
+
+To add a new LinkedIn post, open it on LinkedIn, copy its address (it starts with `https://www.linkedin.com/posts/analiseto_`), and ask Claude to add it with a title, category and one or two sentences for the card. The post's text goes in the file's body, as a record.
+
 ### Adding an article
 
 Ask Claude in this project, with the text or the topic, and say whether it should go on the site or stay a draft. Claude saves it in the database and rebuilds the pages, so it appears in the preview straight away.
@@ -159,6 +163,7 @@ The details block at the top of an article file:
 | `draft: true` | No | Keeps the article off the site until you remove this line |
 | `cover` | No | A photo instead of the generated cover, as `assets/img/blog/photo.jpg` |
 | `updated` | No | The date of a later revision |
+| `link` | No | The address of the post on LinkedIn. The card opens it there, and the site makes no page for it |
 
 In the text you can use `## Heading`, `### Subheading`, `**bold**`, `*italic*`, `***both***`, `[a link](https://example.gr)`, `- lists`, `1. numbered lists`, `> a highlighted quote`, `---` for a divider and `![description](/assets/img/blog/photo.jpg)` for an image. Links within the site start with `/`, as in `/#epikoinonia`. Links may only be `https:`, `http:`, `mailto:`, `tel:`, `#` or `/` addresses, and images must be files on this site. Anything else is refused when the article is saved.
 
@@ -241,7 +246,8 @@ All copy is rewritten from the current analiseto.gr pages (Η Εταιρία, Υ
 ### Not available on the current site: please confirm or supply
 
 - **Form delivery.** The contact form can't deliver messages until a free Resend account is set up and `RESEND_API_KEY` is added (step F in section 4 of `docs/security-report.md`). For testing, `wrangler.jsonc` sends messages to a personal address from Resend's test sender. Before the domain moves, finish step F and put both settings back, as the note in that file says, or the firm won't receive what visitors send.
-- **The four sample articles.** They were written for this site, not taken from the firm, to show the Ενημέρωση section with real content. They contain general guidance only, with no rates, deadlines or legal specifics. Have the accountant review or replace them before launch, and set their real dates. The section promises current developments, so it needs real, dated updates from the firm to live up to its title.
+- **Ενημέρωση.** It now shows the firm's own LinkedIn posts, so it stays current only as long as the firm keeps posting there and new posts are added by their link. The four sample articles written for this site are hidden in the database.
+- **The privacy notice (`aporrito.html`, from `templates/privacy.html`).** Written from what the site actually does: the form, Cloudflare and Turnstile, Resend, no analytics, nothing stored but a few settings in the visitor's browser. Have it reviewed before launch, especially how long messages are kept and the transfers outside the EEA, and change `PRIVACY_UPDATED` in `tools/build-blog.mjs` with every edit.
 - **Reviews, client names, credentials, team photos.** None were found, so none are shown. They are what a visitor weighs most before calling an accountant.
 - **Google Business Profile.** Searches like «λογιστής Μοσχάτο» show the map results first, and those come from this profile, not from the website. Confirm the firm has one, with the same name, address and phone as here.
 - **Pages for each service.** The services share one page. A page per service would help searches for a single service, but only with real detail from the firm, or it would be thin copy.

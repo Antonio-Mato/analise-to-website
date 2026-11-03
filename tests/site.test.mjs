@@ -11,7 +11,7 @@ const walk = dir => readdirSync(join(ROOT, dir), { recursive: true })
   .map(file => `${dir}/${file.split(sep).join('/')}`)
   .filter(file => statSync(join(ROOT, file)).isFile());
 
-const pages = ['index.html', '404.html', ...walk('enimerosi').filter(file => file.endsWith('.html'))];
+const pages = ['index.html', '404.html', 'aporrito.html', ...walk('enimerosi').filter(file => file.endsWith('.html'))];
 const scripts = walk('assets/js');
 const styles = walk('assets/css');
 const headers = read('_headers');
@@ -72,7 +72,7 @@ test('links that open a new tab cannot reach back to this page', () => {
 });
 
 test('outside addresses in the pages are only the known ones', () => {
-  const allowed = new Set(['analiseto.gr', 'schema.org', 'www.google.com']);
+  const allowed = new Set(['analiseto.gr', 'schema.org', 'www.google.com', 'www.linkedin.com', 'www.dpa.gr']);
   for (const file of pages) {
     for (const [, host] of read(file).matchAll(/(?:src|href|action|content)="https?:\/\/([^/"]+)/g)) assert.ok(allowed.has(host), `${file}: ${host}`);
   }
