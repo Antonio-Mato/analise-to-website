@@ -6,7 +6,7 @@ The brand every page's text follows. Written on 2026-11-03 from three sources on
 
 Η ΑΜ Ανάλυσέ το είναι λογιστική και φοροτεχνική εταιρεία (ΙΚΕ) στο Μοσχάτο, για επιχειρήσεις κάθε μεγέθους. Δεν σταματά στη συμμόρφωση: δίνει στον επιχειρηματία καθαρή εικόνα των αριθμών του και κατεύθυνση για το επόμενο βήμα, ως έμπιστος συνεργάτης.
 
-- **Υπόσχεση:** «Αριθμοί που δείχνουν τον δρόμο.» (the homepage headline)
+- **Υπόσχεση:** «Φροντίδα που μεγαλώνει επιχειρήσεις» (the homepage headline since 2026-11-03, after «Αριθμοί που δείχνουν τον δρόμο»). «Φροντίδα» is the gold line, and the √ sits over «επιχειρήσεις»: growth from the roots.
 - **Δεύτερη γραμμή:** «Καθαρή εικόνα σήμερα, σωστή πορεία για αύριο.»
 - **Από το 2013:** the founding year the firm gives on [its LinkedIn page](https://www.linkedin.com/company/analiseto/), whose tagline says the same thing as the handbook: «Accounting is more than just numbers — it's about relationships, trust, and meaningful support». Its posts sign off with «Η επιχειρηματική σου εικόνα, πιο ξεκάθαρη», which matches «Καθαρή εικόνα σήμερα».
 - **Η ιδέα πίσω από το όνομα:** «Ανάλυσέ το». Το √ του λογοτύπου είναι η ρίζα: φτάνουμε στη ρίζα κάθε αριθμού για να δείξουμε τον δρόμο. Γι' αυτό το √ πέφτει πάνω σε μια λέξη-κλειδί σε κάθε μεγάλο τίτλο.
@@ -20,7 +20,7 @@ The brand every page's text follows. Written on 2026-11-03 from three sources on
 ## Τέσσερις άξονες
 
 1. **Ακρίβεια:** βιβλία, myDATA, ΦΠΑ, ΕΝΦΙΑ, προθεσμίες, μισθοδοσία.
-2. **Καθοδήγηση:** συμβουλευτική, business plan, οικονομικές καταστάσεις, σωστή φορολογική πορεία. This is what sets the firm apart (the meeting's «υπηρεσίες διαφοροποίησης»), so it leads in the hero and in the third stage of the services.
+2. **Στρατηγική και καθοδήγηση:** επιχειρηματική στρατηγική, επιχειρηματικό πλάνο, φορολογική στρατηγική, στρατηγική μισθολογικού κόστους, business development, χρηματοδοτήσεις, οικονομικές καταστάσεις, σωστή φορολογική πορεία. The user likes words of strategy and tactics (KRS's service names), so they recur in the services and in the hero's line. A moving band of them under the hero was tried on 2026-11-03 and removed at the user's request: they belong in the services. This is what sets the firm apart (the meeting's «υπηρεσίες διαφοροποίησης»), so it leads in the hero and in the third stage of the services.
 3. **Εμπιστοσύνη:** εχεμύθεια, κώδικας δεοντολογίας, ασφαλή και εγκεκριμένα συστήματα.
 4. **Παρουσία:** ενημέρωση για τις υποχρεώσεις κάθε μήνα με email, οικονομική εικόνα κάθε τρίμηνο, ένας υπεύθυνος για κάθε πελάτη, ειλικρινείς και άμεσες απαντήσεις.
 
@@ -40,7 +40,8 @@ The brand every page's text follows. Written on 2026-11-03 from three sources on
 | Μισθοδοσία – Ασφαλιστικά (μία υπηρεσία) | «μισθοδοσία και ασφάλιση» ως δύο ξεχωριστά |
 | Ενημέρωση | blog, άρθρα |
 | συνεργασία, συνεργάτης | πελατεία |
-| business plan | — |
+| business plan, επιχειρηματικό πλάνο | — |
+| στρατηγική, τακτική, πλάνο | γενικόλογα «λύσεις» |
 
 The page title and description keep «Λογιστικό & Φοροτεχνικό Γραφείο στο Μοσχάτο», because that is what people search for.
 
@@ -53,20 +54,20 @@ These names are fixed: the contact form's subjects and the form's server (`worke
 | Ίδρυση | Έναρξη επιχείρησης | κάθε νομική μορφή: Ατομική, Ο.Ε., Ε.Ε., Ε.Π.Ε., Ι.Κ.Ε., Α.Ε. |
 | Ίδρυση | Εταιρικές υποχρεώσεις & ΓΕΜΗ | εργασίες και μεταβολές στο ΓΕΜΗ, εταιρικές υποχρεώσεις, υποθέσεις σε Δ.Ο.Υ., ΚΕΦΟΔΕ και επιμελητήρια |
 | Λειτουργία | Λογιστική & φορολογία | απλογραφικά ή διπλογραφικά βιβλία, myDATA, ΦΠΑ, ΕΝΦΙΑ, φορολογικές δηλώσεις, στήριξη σε φορολογικούς ελέγχους |
-| Λειτουργία | Μισθοδοσία – Ασφαλιστικά | έκδοση μισθοδοσίας και αποδείξεις πληρωμής, ΑΠΔ και ΕΦΚΑ, κόστος ανά εργαζόμενο |
+| Λειτουργία | Μισθοδοσία – Ασφαλιστικά | έκδοση μισθοδοσίας και αποδείξεις πληρωμής, ΑΠΔ και ΕΦΚΑ, στρατηγική μισθολογικού κόστους |
 | Λειτουργία | HR & εργασιακά | προσλήψεις και αποχωρήσεις στο ΕΡΓΑΝΗ, ωράρια, άδειες, ψηφιακή κάρτα εργασίας, καθοδήγηση στην εργατική νομοθεσία |
-| Ανάπτυξη | Οικονομικές καταστάσεις & αναφορές | τριμηνιαία αποτελέσματα, αποτελέσματα χρήσης και φορολογικό αποτέλεσμα, αναφορές προς τη Διοίκηση, οικονομικοί δείκτες |
-| Ανάπτυξη | Συμβουλευτική & business plan | business plan, προϋπολογισμοί, ταμειακές ροές, φορολογικός σχεδιασμός, φάκελοι χρηματοδότησης (ΕΣΠΑ, τράπεζες) |
-| Ανάπτυξη | Διεθνή Λογιστικά Πρότυπα | προσαρμογή στα IAS/IFRS, οικονομικές καταστάσεις κατά τα Διεθνή Πρότυπα |
+| Στρατηγική & ανάπτυξη | Οικονομικές καταστάσεις & αναφορές | τριμηνιαία αποτελέσματα, αποτελέσματα χρήσης και φορολογικό αποτέλεσμα, χρηματοοικονομική ανάλυση, αναφορές προς τη Διοίκηση |
+| Στρατηγική & ανάπτυξη | Επιχειρηματική στρατηγική | επιχειρηματικό πλάνο (business plan), φορολογική στρατηγική, ταμειακές ροές, χρηματοδοτήσεις, business development |
+| Στρατηγική & ανάπτυξη | Διεθνή Λογιστικά Πρότυπα | προσαρμογή στα IAS/IFRS, οικονομικές καταστάσεις κατά τα Διεθνή Πρότυπα |
 
-The HR card replaced «Δημόσιο & φορολογικοί έλεγχοι» at the user's request (2026-11-03). That card's content moved: dealings with Δ.Ο.Υ., ΚΕΦΟΔΕ and chambers into «Εταιρικές υποχρεώσεις & ΓΕΜΗ», tax-audit support into «Λογιστική & φορολογία», and the full list stays in the FAQ.
+The HR card replaced «Δημόσιο & φορολογικοί έλεγχοι» at the user's request (2026-11-03). «Συμβουλευτική & business plan» became «Επιχειρηματική στρατηγική» the same day. The first card's content moved: dealings with Δ.Ο.Υ., ΚΕΦΟΔΕ and chambers into «Εταιρικές υποχρεώσεις & ΓΕΜΗ», tax-audit support into «Λογιστική & φορολογία», and the full list stays in the FAQ.
 
 ## Ideas taken from other firms (2026-11-03)
 
 The user asked to study artion.gr, krs.gr (not its apps) and other leading firms, and to take ideas and services from them. Ideas only: none of their text is reused.
 
-- **Taken:** each service shows what it includes as short points (Artion's «Βασικές παροχές»); HR placed beside payroll (Grant Thornton's «HR & Payroll»); the payroll and HR points (ΕΡΓΑΝΗ, ψηφιακή κάρτα εργασίας, αποδείξεις πληρωμής, κόστος ανά εργαζόμενο, from Artion); business plan with budgets, cash flow, tax planning and funding files (KRS, Artion); financial ratios (Artion, KRS); IAS/IFRS (Artion).
-- **Need the firm's confirmation before launch,** because the handbook, the meeting notes and the old site don't say the firm offers them: μεταβολές στο ΓΕΜΗ, φορολογικές δηλώσεις, ΕΡΓΑΝΗ, ωράρια και άδειες, ψηφιακή κάρτα εργασίας, καθοδήγηση στην εργατική νομοθεσία, αποδείξεις πληρωμής, κόστος ανά εργαζόμενο, οικονομικοί δείκτες, προϋπολογισμοί, ταμειακές ροές, φορολογικός σχεδιασμός, φάκελοι χρηματοδότησης (ΕΣΠΑ, τράπεζες), IFRS, οικονομικές καταστάσεις κατά τα Διεθνή Πρότυπα. Remove any the firm doesn't do.
+- **Taken:** each service shows what it includes as short points (Artion's «Βασικές παροχές»); HR placed beside payroll (Grant Thornton's «HR & Payroll»); the payroll and HR points (ΕΡΓΑΝΗ, ψηφιακή κάρτα εργασίας, αποδείξεις πληρωμής, κόστος ανά εργαζόμενο, from Artion); business plan with budgets, cash flow, tax planning and funding files (KRS, Artion); financial ratios (Artion, KRS); IAS/IFRS (Artion); and, picked by the user from KRS's menu, φορολογική στρατηγική, στρατηγική μισθολογικού κόστους, επιχειρηματικό πλάνο, χρηματοδοτήσεις, χρηματοοικονομική ανάλυση and business development.
+- **Need the firm's confirmation before launch,** because the handbook, the meeting notes and the old site don't say the firm offers them: μεταβολές στο ΓΕΜΗ, φορολογικές δηλώσεις, ΕΡΓΑΝΗ, ωράρια και άδειες, ψηφιακή κάρτα εργασίας, καθοδήγηση στην εργατική νομοθεσία, αποδείξεις πληρωμής, στρατηγική μισθολογικού κόστους, χρηματοοικονομική ανάλυση, φορολογική στρατηγική, business development, προϋπολογισμοί, ταμειακές ροές, φορολογικός σχεδιασμός, φάκελοι χρηματοδότησης (ΕΣΠΑ, τράπεζες), IFRS, οικονομικές καταστάσεις κατά τα Διεθνή Πρότυπα. Remove any the firm doesn't do.
 - **Seen but not used, because they need facts only the firm has:** years of experience and client counts (Artion), client logos and testimonials (Artion, KRS), a founder's welcome note (KRS), ISO certification (Artion), industry specialisations (Artion, KRS), seminars for clients (Artion), services for individuals and freelancers (KRS).
 
 ## Χρώμα

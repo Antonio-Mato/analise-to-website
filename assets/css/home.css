@@ -160,14 +160,17 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
   opacity: .75;
   animation: float 9s ease-in-out infinite alternate;
 }
-.hero__deco--calc { top: .06em; left: 4.15em; width: .6em; rotate: 12deg; animation-delay: -2s; }
-.hero__deco--pct { top: 1.36em; left: 6.6em; width: .4em; animation-delay: -4s; }
-.hero__deco--coins { top: 2.5em; left: 5.75em; width: .85em; rotate: -8deg; }
+.hero__deco--calc { top: .06em; left: 4.85em; width: .6em; rotate: 12deg; animation-delay: -2s; }
+.hero__deco--pct { top: 1.36em; left: 6.95em; width: .4em; animation-delay: -4s; }
+.hero__deco--coins { top: 2.5em; left: 6.45em; width: .85em; rotate: -8deg; }
 @media (max-width: 699.98px) { /* the second line fills a phone, so the % moves down beside the last word */
   .hero__deco--coins { display: none; }
-  .hero__deco--pct { top: 2.55em; left: 5.9em; }
+  .hero__deco--pct { top: 2.55em; left: 6.35em; }
 }
-@media (max-width: 339.98px) { .hero__deco--pct { display: none; } } /* no room beside the words */
+@media (max-width: 339.98px) { /* the narrowest phones: the longest word must still fit */
+  .hero { --title: 2.3rem; }
+  .hero__deco--pct { display: none; }
+}
 
 @keyframes float {
   from { transform: translate3d(0, 0, 0) rotate(0deg); }
@@ -205,11 +208,12 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
    first screen */
 @media (max-height: 30rem) {
   .hero {
-    --title: 2.35rem;
+    --title: 2.05rem;
     --reach: calc(var(--gutter) + 42rem);
     padding-top: calc(var(--header-top) + var(--header-h) + .9rem);
   }
   .hero__title { margin-top: .4rem; }
+  .hero__kicker { margin-bottom: .55rem; }
   .hero__title br, .hero__deco { display: none; }
   .hero__lead { max-width: 42rem; margin-top: .6rem; }
   .hero__actions { margin-top: .9rem; }
@@ -716,6 +720,13 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
   background: linear-gradient(115deg, var(--teal-50), #fff 72%);
 }
 @media (min-width: 960px) { .care { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); } }
+.care > * { min-width: 0; }
+@media (max-width: 339.98px) { /* the narrowest phones: a tighter card, so its words still fit */
+  .care { padding: 1.25rem 1rem; }
+  .care__card { padding: .9rem; }
+  .care__item { gap: .5rem; padding: .6rem; }
+  .care__item-icon { display: none; }
+}
 .care__title { margin-top: .75rem; font-size: clamp(1.6rem, 1.15rem + 1.6vw, 2.5rem); line-height: 1.12; letter-spacing: -.025em; }
 .care__lead { max-width: 36rem; margin-top: 1rem; font-size: 1.0625rem; }
 .care__points { display: grid; gap: 1.15rem 1.75rem; margin-top: 1.75rem; }
@@ -725,9 +736,9 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
 .care__icon { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: .85rem; background: #fff; color: var(--teal-600); box-shadow: inset 0 0 0 1px rgb(0 147 157 / .16); }
 .care__icon .ico { width: 1.2rem; height: 1.2rem; }
 
-.care__visual { position: relative; display: grid; place-items: center; }
+.care__visual { position: relative; }
 .care__visual::before { content: ""; position: absolute; inset: -4% 4%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 147 157 / .13), transparent); }
-.care__card { position: relative; width: min(100%, 25rem); padding: 1.25rem; border: 1px solid var(--line); border-radius: 1.5rem; background: #fff; box-shadow: var(--shadow-md); }
+.care__card { position: relative; width: 100%; max-width: 25rem; margin-inline: auto; padding: 1.25rem; border: 1px solid var(--line); border-radius: 1.5rem; background: #fff; box-shadow: var(--shadow-md); }
 .care__person { display: flex; align-items: center; gap: .9rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
 .care__avatar { display: grid; flex: none; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: var(--teal-50); color: var(--teal-700); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--accent); }
 .care__avatar .ico { width: 1.5rem; height: 1.5rem; }
