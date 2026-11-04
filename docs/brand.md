@@ -55,10 +55,13 @@ These names are fixed: the contact form's subjects and the form's server (`worke
 | Ίδρυση | Εταιρικές υποχρεώσεις & ΓΕΜΗ | εργασίες και μεταβολές στο ΓΕΜΗ, εταιρικές υποχρεώσεις, υποθέσεις σε Δ.Ο.Υ., ΚΕΦΟΔΕ και επιμελητήρια |
 | Λειτουργία | Λογιστική & φορολογία | απλογραφικά ή διπλογραφικά βιβλία, myDATA, ΦΠΑ, ΕΝΦΙΑ, φορολογικές δηλώσεις, στήριξη σε φορολογικούς ελέγχους |
 | Λειτουργία | Μισθοδοσία – Ασφαλιστικά | έκδοση μισθοδοσίας και αποδείξεις πληρωμής, ΑΠΔ και ΕΦΚΑ, στρατηγική μισθολογικού κόστους |
-| Λειτουργία | HR & εργασιακά | προσλήψεις και αποχωρήσεις στο ΕΡΓΑΝΗ, ωράρια, άδειες, ψηφιακή κάρτα εργασίας, καθοδήγηση στην εργατική νομοθεσία |
+| Λειτουργία | Εργατικά & ΕΡΓΑΝΗ | προσλήψεις και αποχωρήσεις στο ΕΡΓΑΝΗ, ωράρια, άδειες, ψηφιακή κάρτα εργασίας, καθοδήγηση στην εργατική νομοθεσία |
 | Στρατηγική & ανάπτυξη | Οικονομικές καταστάσεις & αναφορές | τριμηνιαία αποτελέσματα, αποτελέσματα χρήσης και φορολογικό αποτέλεσμα, χρηματοοικονομική ανάλυση, αναφορές προς τη Διοίκηση |
 | Στρατηγική & ανάπτυξη | Επιχειρηματική στρατηγική | επιχειρηματικό πλάνο (business plan), φορολογική στρατηγική, ταμειακές ροές, χρηματοδοτήσεις, business development |
 | Στρατηγική & ανάπτυξη | Διεθνή Λογιστικά Πρότυπα | προσαρμογή στα IAS/IFRS, οικονομικές καταστάσεις κατά τα Διεθνή Πρότυπα |
+| Its own card, below the stages | HR & ανθρώπινο δυναμικό | διαχείριση προσωπικού, coaching υπευθύνων και στελεχών, workshops και webinars (δια ζώσης ή διαδικτυακά) |
+
+On 2026-11-04 the user had the HR card in the stages turned into payroll-side work: it is now «Εργατικά & ΕΡΓΑΝΗ», with the same three points. HR got a card of its own below the stages, outside the arrows, with the three offers the user named. That card's headline, «Ομάδες που μεγαλώνουν μαζί με την επιχείρησή σας», echoes the homepage's, and its picture shows a team growing under the √ of the logo. The sentence under each offer is ours and needs the firm's confirmation. HR comes last in the form and the footer, as on the page.
 
 The HR card replaced «Δημόσιο & φορολογικοί έλεγχοι» at the user's request (2026-11-03). «Συμβουλευτική & business plan» became «Επιχειρηματική στρατηγική» the same day. The first card's content moved: dealings with Δ.Ο.Υ., ΚΕΦΟΔΕ and chambers into «Εταιρικές υποχρεώσεις & ΓΕΜΗ», tax-audit support into «Λογιστική & φορολογία», and the full list stays in the FAQ.
 
@@ -68,7 +71,7 @@ The user asked to study artion.gr, krs.gr (not its apps) and other leading firms
 
 - **Taken:** each service shows what it includes as short points (Artion's «Βασικές παροχές»); HR placed beside payroll (Grant Thornton's «HR & Payroll»); the payroll and HR points (ΕΡΓΑΝΗ, ψηφιακή κάρτα εργασίας, αποδείξεις πληρωμής, κόστος ανά εργαζόμενο, from Artion); business plan with budgets, cash flow, tax planning and funding files (KRS, Artion); financial ratios (Artion, KRS); IAS/IFRS (Artion); and, picked by the user from KRS's menu, φορολογική στρατηγική, στρατηγική μισθολογικού κόστους, επιχειρηματικό πλάνο, χρηματοδοτήσεις, χρηματοοικονομική ανάλυση and business development.
 - **Need the firm's confirmation before launch,** because the handbook, the meeting notes and the old site don't say the firm offers them: μεταβολές στο ΓΕΜΗ, φορολογικές δηλώσεις, ΕΡΓΑΝΗ, ωράρια και άδειες, ψηφιακή κάρτα εργασίας, καθοδήγηση στην εργατική νομοθεσία, αποδείξεις πληρωμής, στρατηγική μισθολογικού κόστους, χρηματοοικονομική ανάλυση, φορολογική στρατηγική, business development, προϋπολογισμοί, ταμειακές ροές, φορολογικός σχεδιασμός, φάκελοι χρηματοδότησης (ΕΣΠΑ, τράπεζες), IFRS, οικονομικές καταστάσεις κατά τα Διεθνή Πρότυπα. Remove any the firm doesn't do.
-- **Seen but not used, because they need facts only the firm has:** years of experience and client counts (Artion), client logos and testimonials (Artion, KRS), a founder's welcome note (KRS), ISO certification (Artion), industry specialisations (Artion, KRS), seminars for clients (Artion), services for individuals and freelancers (KRS).
+- **Seen but not used, because they need facts only the firm has:** years of experience and client counts (Artion), client logos and testimonials (Artion, KRS), a founder's welcome note (KRS), ISO certification (Artion), industry specialisations (Artion, KRS), services for individuals and freelancers (KRS). Seminars for clients (Artion) were left out too, until the user asked for workshops and webinars in the HR card on 2026-11-04.
 
 ## Χρώμα
 

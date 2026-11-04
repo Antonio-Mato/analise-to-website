@@ -20,7 +20,7 @@ assets/js/contact.js      Contact form
 assets/js/blog.js         The Ενημέρωση page: the row of unfinished articles
 assets/js/article.js      Every article: the ArticleReader class
 assets/fonts/             Commissioner and its licence
-assets/img/art/           Illustrations on the article covers, and the hero's small symbols
+assets/img/art/           Illustrations on the article covers, the hero's small symbols and the HR card's team
 assets/img/hero-desk.webp The hero photo (1672×941); hero-desk-tall.webp is its crop for phones
 assets/img/logo.svg       HD vector logo (header and footer; same paths as the intro)
 assets/img/logo.png       Original 404×108 logo, kept for the structured data
@@ -89,7 +89,7 @@ The source files stay plain, so every page still opens from the folder. The spee
 - **A year in the browser's cache.** Every file under `/assets/` is kept for a year (`_headers`), and every address carries a version, so a changed file reaches visitors at once. Pages themselves are never cached for long.
 - **Fonts first, where they help.** The Ενημέρωση and article pages announce their two fonts in advance. The homepage doesn't, because the opening animation hides the text at first, and announcing them only delays the script that starts it.
 - **The next page ahead of time.** A speculation rule fetches a page as a visitor's pointer rests on its link, in browsers that support it, which is why the content policy allows `'inline-speculation-rules'`. It allows nothing else that is inline.
-- **Images below the first screen load when they are near.** Keep `loading="lazy"` on them, and never on an image in the first screen.
+- **Images below the first screen load when they are near.** Keep `loading="lazy"` on them, and never on an image in the first screen. To hide one until it animates in, use a mask, as the HR card's picture does, not `clip-path`: Chrome never loads a lazy image that a clip hides completely.
 
 Two habits keep the pages fast. Scripts read positions (`scrollY`, `getBoundingClientRect`, `offsetTop`) only from the first frame onwards, through `trackScroll` or `requestAnimationFrame`, because reading one any sooner forces the page's first layout in the middle of the scripts. And the hero photo is announced at the top of `<head>`, one file for phones and one for everything else, so it is ready before the white background lifts. A picture that fills the screen doesn't count as largest paint in Chrome, so that measure still comes from the text finishing its fade.
 
@@ -98,7 +98,7 @@ To measure the real thing, test a build served with compression, as `dist/` is o
 ## Search engines
 
 - **Headline.** The homepage's `<h1>` is the phrase people search for, «Λογιστικό & φοροτεχνικό γραφείο». The firm's slogan sits just above it. Μοσχάτο stays in the page title, the description and the address, which is what local searches read.
-- **Structured data.** `index.html` describes the firm, the seven services and the questions. The article pages and the Ενημέρωση page get theirs from `tools/article-page.mjs` and `tools/build-blog.mjs`. Add only what the site already says: opening hours, a service area or prices belong there only once the firm confirms them.
+- **Structured data.** `index.html` describes the firm, the nine services and the questions. The article pages and the Ενημέρωση page get theirs from `tools/article-page.mjs` and `tools/build-blog.mjs`. Add only what the site already says: opening hours, a service area or prices belong there only once the firm confirms them.
 - **Questions.** The answers in `index.html` appear twice, in the section and in the structured data, and a test checks that the two match word for word. Change both together.
 - **Share image.** `assets/img/og-image.jpg` is used on every page. Shared links are remembered by the sites they are posted on, and the build puts a version on its address, so a new picture takes effect there too.
 
@@ -241,7 +241,7 @@ The whole site uses one font: Commissioner (variable, Greek and Latin), served f
 
 ## Content
 
-All copy is rewritten from the current analiseto.gr pages (Η Εταιρία, Υπηρεσίες, Καριέρα, Επικοινωνία) and the home page description. No credentials, testimonials, client logos, statistics or prices were added. The services are grouped into three stages (start-up, day-to-day operation, analysis and growth) for presentation only. The two commitments in the original list (support and flexibility; confidentiality) appear in the four cards under «Η εταιρεία», whose points all come from the site's own text. The answers under «Συχνές ερωτήσεις» only repeat what the rest of the site already says.
+All copy is rewritten from the current analiseto.gr pages (Η Εταιρία, Υπηρεσίες, Καριέρα, Επικοινωνία) and the home page description. No credentials, testimonials, client logos, statistics or prices were added. The services are grouped into three stages (start-up, day-to-day operation, analysis and growth) for presentation only. HR has a card of its own below the stages, at the owner's request: διαχείριση προσωπικού, coaching υπευθύνων και στελεχών, and workshops and webinars. The one sentence under each of those three was written for this site and needs the firm's confirmation. The two commitments in the original list (support and flexibility; confidentiality) appear in the four cards under «Η εταιρεία», whose points all come from the site's own text. The answers under «Συχνές ερωτήσεις» only repeat what the rest of the site already says.
 
 ### Not available on the current site: please confirm or supply
 
@@ -263,4 +263,4 @@ All copy is rewritten from the current analiseto.gr pages (Η Εταιρία, Υ
 
 ## Credits
 
-Interface icons are based on Feather Icons (MIT licence). The landmark, stamp and building icons were drawn to match them. The hero photo was supplied by the site's owner. The careers illustration is «Interview» from [unDraw](https://undraw.co/license), recoloured to the site's palette; its licence allows free commercial use and changes, with no credit required.
+Interface icons are based on Feather Icons (MIT licence). The landmark, stamp, work card, coaching and presentation icons were drawn to match them, and so was the HR card's picture of a team under the √ of the logo. The hero photo was supplied by the site's owner. The careers illustration is «Interview» from [unDraw](https://undraw.co/license), recoloured to the site's palette; its licence allows free commercial use and changes, with no credit required.

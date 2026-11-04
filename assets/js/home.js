@@ -169,6 +169,17 @@
   });
   reduceMotion.addEventListener('change', request);
 
+  /* HR: the picture of the team loads only as it comes near the screen, and grows in once it
+     has, so it never appears half-way through. */
+  const team = $('.hr__art img');
+  if (team && !team.complete) {
+    const art = team.parentElement;
+    const loaded = () => art.classList.remove('is-loading');
+    art.classList.add('is-loading');
+    team.addEventListener('load', loaded, { once: true });
+    team.addEventListener('error', loaded, { once: true });
+  }
+
   /* Service links preselect the matching subject in the contact form */
   const subject = $('#f-subject');
   $$('[data-service]').forEach(link => {
