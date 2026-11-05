@@ -160,7 +160,7 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
   opacity: .75;
   animation: float 9s ease-in-out infinite alternate;
 }
-.hero__deco--calc { top: .06em; left: 4.85em; width: .6em; rotate: 12deg; animation-delay: -2s; }
+.hero__deco--calc { top: .06em; left: 5.69em; width: .6em; rotate: 12deg; animation-delay: -2s; }
 .hero__deco--pct { top: 1.36em; left: 6.95em; width: .4em; animation-delay: -4s; }
 .hero__deco--coins { top: 2.5em; left: 6.45em; width: .85em; rotate: -8deg; }
 @media (max-width: 699.98px) { /* the second line fills a phone, so the % moves down beside the last word */

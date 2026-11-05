@@ -6,7 +6,7 @@ The brand every page's text follows. Written on 2026-11-03 from three sources on
 
 Η ΑΜ Ανάλυσέ το είναι λογιστική και φοροτεχνική εταιρεία (ΙΚΕ) στο Μοσχάτο, για επιχειρήσεις κάθε μεγέθους. Δεν σταματά στη συμμόρφωση: δίνει στον επιχειρηματία καθαρή εικόνα των αριθμών του και κατεύθυνση για το επόμενο βήμα, ως έμπιστος συνεργάτης.
 
-- **Υπόσχεση:** «Φροντίδα που μεγαλώνει επιχειρήσεις» (the homepage headline since 2026-11-03, after «Αριθμοί που δείχνουν τον δρόμο»). «Φροντίδα» is the gold line, and the √ sits over «επιχειρήσεις»: growth from the roots.
+- **Υπόσχεση:** «Συνεργασία που μεγαλώνει επιχειρήσεις» (the homepage headline since 2026-11-05, after «Αριθμοί που δείχνουν τον δρόμο» and «Φροντίδα που μεγαλώνει επιχειρήσεις»). The user asked for another word in place of «Φροντίδα»; «Συνεργασία» follows the brand's «έμπιστος συνεργάτης». It is the gold line, and the √ sits over «επιχειρήσεις»: growth from the roots. «Φροντίδα» stays in the handbook's philosophy, the «Η φροντίδα μας» block and the HR card.
 - **Δεύτερη γραμμή:** «Καθαρή εικόνα σήμερα, σωστή πορεία για αύριο.»
 - **Από το 2013:** the founding year the firm gives on [its LinkedIn page](https://www.linkedin.com/company/analiseto/), whose tagline says the same thing as the handbook: «Accounting is more than just numbers — it's about relationships, trust, and meaningful support». Its posts sign off with «Η επιχειρηματική σου εικόνα, πιο ξεκάθαρη», which matches «Καθαρή εικόνα σήμερα».
 - **Η ιδέα πίσω από το όνομα:** «Ανάλυσέ το». Το √ του λογοτύπου είναι η ρίζα: φτάνουμε στη ρίζα κάθε αριθμού για να δείξουμε τον δρόμο. Γι' αυτό το √ πέφτει πάνω σε μια λέξη-κλειδί σε κάθε μεγάλο τίτλο.
