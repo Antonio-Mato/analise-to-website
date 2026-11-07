@@ -571,10 +571,10 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
 .about__head .section-head__lead { margin-inline: auto; }
 .about__head h2 { font-size: clamp(2.15rem, 1.35rem + 2.6vw, 3.5rem); }
 .about__title-rest { display: block; margin-top: .08em; font-weight: 500; }
-:is(.about__head, .careers__inner) .root-word__tick path { transition: stroke-dashoffset .45s cubic-bezier(.5, 0, .3, 1) .55s; }
-:is(.about__head, .careers__inner) .root-word__bar { transition: transform .8s var(--ease-out) .95s; }
-.reveal-ready :is(.about__head, .careers__inner):not(.is-visible) .root-word__tick path { stroke-dashoffset: 1; }
-.reveal-ready :is(.about__head, .careers__inner):not(.is-visible) .root-word__bar { transform: scaleX(0); }
+:is(.about__head, .careers__inner, .hr) .root-word__tick path { transition: stroke-dashoffset .45s cubic-bezier(.5, 0, .3, 1) .55s; }
+:is(.about__head, .careers__inner, .hr) .root-word__bar { transition: transform .8s var(--ease-out) .95s; }
+.reveal-ready :is(.about__head, .careers__inner, .hr):not(.is-visible) .root-word__tick path { stroke-dashoffset: 1; }
+.reveal-ready :is(.about__head, .careers__inner, .hr):not(.is-visible) .root-word__bar { transform: scaleX(0); }
 .about__note { max-width: 46rem; margin: clamp(2rem, 4vw, 3rem) auto 0; text-align: center; }
 
 /* Principles: four cards, alternating dark and white. In two columns the last two swap
