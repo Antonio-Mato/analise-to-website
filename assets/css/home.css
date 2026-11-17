@@ -577,18 +577,26 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
 .reveal-ready :is(.about__head, .careers__inner, .hr):not(.is-visible) .root-word__bar { transform: scaleX(0); }
 .about__note { max-width: 46rem; margin: clamp(2rem, 4vw, 3rem) auto 0; text-align: center; }
 
-/* Principles: four cards, alternating dark and white. In two columns the last two swap
-   places, which keeps the colours alternating across the rows as well. */
+/* Principles: six cards, three and three, alternating dark and white like a chessboard.
+   In two columns the third and fourth swap places, which keeps the colours alternating
+   across the rows as well. */
 .values { display: grid; gap: 1.25rem; }
 @media (min-width: 640px) {
   .values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .value:nth-child(3) { grid-area: 2 / 2; }
   .value:nth-child(4) { grid-area: 2 / 1; }
 }
-@media (min-width: 1100px) {
-  .values { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (min-width: 1000px) {
+  .values { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .value:nth-child(n) { grid-area: auto; }
 }
+.about__mission { margin-top: 1rem; }
+
+/* The team's photo, for the second phase: index.html has it ready in a comment under the
+   section's heading. Wide on larger screens, nearly square on phones, so faces stay large. */
+.about__team { margin: 0 0 clamp(2rem, 4vw, 3rem); overflow: hidden; border-radius: var(--r-xl); background: var(--teal-100); box-shadow: var(--shadow-md); }
+.about__team img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+@media (min-width: 700px) { .about__team img { aspect-ratio: 16 / 7; } }
 
 .value {
   position: relative;
@@ -893,7 +901,7 @@ logo-intro { --intro-background: #ffffff; --intro-logo-width: 32.5rem; }
   text-decoration: none;
   transition: background-color .3s, border-color .3s, transform .4s var(--ease-out);
 }
-.contact__item:hover { border-color: rgb(255 255 255 / .2); background: rgb(255 255 255 / .1); transform: translateX(4px); }
+a.contact__item:hover { border-color: rgb(255 255 255 / .2); background: rgb(255 255 255 / .1); transform: translateX(4px); } /* the hours are not a link, so they stay still */
 .contact__icon {
   display: grid;
   place-items: center;

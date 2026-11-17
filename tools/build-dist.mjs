@@ -61,7 +61,8 @@ function optimise(out, pages) {
   const versionedFonts = css => css.replace(/url\("\.\.\/((?:fonts|img)\/[^"]+)"\)/g, (all, file) => `url("../${file}?v=${version(`assets/${file}`)}")`);
 
   for (const page of pages) {
-    let html = read(page);
+    // Comments never reach visitors, so markup waiting in one (the team photo) is not a file to version
+    let html = read(page).replace(/<!--[\s\S]*?-->/g, '');
     html = bundle(html, /<link rel="stylesheet" href="((?:\.\.\/|\/)?)assets\/css\/([\w-]+)\.css">\n?/g, 'css', css => smallerCss(versionedFonts(css)));
     html = bundle(html, /<script src="((?:\.\.\/|\/)?)assets\/js\/([\w-]+)\.js" defer><\/script>\n?/g, 'js', smallerJs);
     html = html.replace(/((?:src|srcset|href)="(?:\.\.\/|\/)?|https:\/\/analiseto\.gr\/)(assets\/(?:img|js)\/[^"?#]+)"/g, (all, start, file) => (file.includes('/page-') ? all : `${start}${file}?v=${version(file)}"`));

@@ -173,6 +173,18 @@ test('nothing secret-looking is in dist', () => {
   assert.doesNotMatch(text, /1x0000000000000000000000000000000AA/, 'a Turnstile test secret');
 });
 
+test('markup waiting in a comment, like the team photo before it exists, never stops the build', () => {
+  const copy = copyProject();
+  try {
+    const page = join(copy, 'index.html');
+    writeFileSync(page, readFileSync(page, 'utf8').replace('</main>', '<!-- <img src="assets/img/not-there-yet.webp" alt=""> --></main>'));
+    buildDist(copy, { testKey: true });
+    assert.doesNotMatch(readFileSync(join(copy, 'dist', 'index.html'), 'utf8'), /not-there-yet/);
+  } finally {
+    removeCopy(copy);
+  }
+});
+
 test('a new file at the top of the project stays private by default', () => {
   const copy = copyProject();
   try {

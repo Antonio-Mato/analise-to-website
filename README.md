@@ -23,7 +23,7 @@ assets/fonts/             Commissioner and its licence
 assets/img/art/           Illustrations on the article covers, the hero's small symbols and the HR card's team
 assets/img/hero-desk.webp The hero photo (1672×941); hero-desk-tall.webp is its crop for phones
 assets/img/logo.svg       HD vector logo (header and footer; same paths as the intro)
-assets/img/logo.png       Original 404×108 logo, kept for the structured data
+assets/img/logo.png       The firm's logo file at 960×252, for the structured data
 assets/img/og-image.jpg   The picture shown when the site is shared (1200×630)
 assets/img/favicon.svg    √ mark from the logo
 assets/img/careers-interview.svg  Illustration in the careers section
@@ -241,25 +241,30 @@ The whole site uses one font: Commissioner (variable, Greek and Latin), served f
 
 ## Content
 
-All copy is rewritten from the current analiseto.gr pages (Η Εταιρία, Υπηρεσίες, Καριέρα, Επικοινωνία) and the home page description. No credentials, testimonials, client logos, statistics or prices were added. The services are grouped into three stages (start-up, day-to-day operation, analysis and growth) for presentation only. HR has a card of its own below the stages, at the owner's request: διαχείριση προσωπικού, coaching υπευθύνων και στελεχών, and workshops and webinars. The one sentence under each of those three was written for this site and needs the firm's confirmation. The two commitments in the original list (support and flexibility; confidentiality) appear in the four cards under «Η εταιρεία», whose points all come from the site's own text. The answers under «Συχνές ερωτήσεις» only repeat what the rest of the site already says.
+All copy is rewritten from the current analiseto.gr pages (Η Εταιρία, Υπηρεσίες, Καριέρα, Επικοινωνία) and the home page description. No credentials, testimonials, client logos, statistics or prices were added. The services are grouped into three stages (start-up, day-to-day operation, analysis and growth) for presentation only. HR has a card of its own below the stages, at the owner's request: διαχείριση προσωπικού, coaching υπευθύνων και στελεχών, and workshops and webinars. The one sentence under each of those three was written for this site and needs the firm's confirmation. The two commitments in the original list (support and flexibility; confidentiality) appear in the cards under «Η εταιρεία». Since 2026-11-17 there are six of them, in the order and words the firm sent, with the firm's mission under the opening paragraph. The answers under «Συχνές ερωτήσεις» only repeat what the rest of the site already says.
 
 ### Not available on the current site: please confirm or supply
 
 - **Form delivery.** The contact form can't deliver messages until a free Resend account is set up and `RESEND_API_KEY` is added (step F in section 4 of `docs/security-report.md`). For testing, `wrangler.jsonc` sends messages to a personal address from Resend's test sender. Before the domain moves, finish step F and put both settings back, as the note in that file says, or the firm won't receive what visitors send.
 - **Ενημέρωση.** It now shows the firm's own LinkedIn posts, so it stays current only as long as the firm keeps posting there and new posts are added by their link. The four sample articles written for this site are hidden in the database.
 - **The privacy notice (`aporrito.html`, from `templates/privacy.html`).** Written from what the site actually does: the form, Cloudflare and Turnstile, Resend, no analytics, nothing stored but a few settings in the visitor's browser. Have it reviewed before launch, especially how long messages are kept and the transfers outside the EEA, and change `PRIVACY_UPDATED` in `tools/build-blog.mjs` with every edit.
-- **Reviews, client names, credentials, team photos.** None were found, so none are shown. They are what a visitor weighs most before calling an accountant.
+- **Reviews, client names, credentials.** None were found, so none are shown. They are what a visitor weighs most before calling an accountant.
+- **Team photo.** The firm will send one later. Its place is ready under the heading of «Η εταιρεία»: save it as `assets/img/team.webp`, at least 1600 pixels wide, and remove the comment marks around the figure in `index.html`. The styles are in `assets/css/home.css`.
 - **Google Business Profile.** Searches like «λογιστής Μοσχάτο» show the map results first, and those come from this profile, not from the website. Confirm the firm has one, with the same name, address and phone as here.
 - **Pages for each service.** The services share one page. A page per service would help searches for a single service, but only with real detail from the firm, or it would be thin copy.
 - **Measuring results.** Nothing counts calls or messages yet, so what converts can't be measured. Cloudflare Web Analytics is free; the content policy must be updated first (see the end of section 4 of `docs/security-report.md`).
-- **Opening hours.** None are published, so none are shown.
+- **Opening hours.** Since 2026-11-17 they are shown as the firm wrote them, Δευτέρα – Παρασκευή, 09:00 – 17:00: in the contact section, the footer and the FAQ answer about the offices. The firm said it wasn't sure of them yet. Confirm them before launch, then add them to the structured data as well (`openingHoursSpecification`).
 - **ΓΕΜΗ number and ΑΦΜ.** Companies are generally expected to show their ΓΕΜΗ number on their website. Add both to the footer once confirmed.
 - **Privacy policy.** The contact form collects personal data. Add a privacy notice and link to it from the consent checkbox. It must name Cloudflare and Resend, which handle form messages.
 - **Careers submissions.** The current site has a CV upload form. This site links to an email to info@analiseto.gr instead, because file uploads need a backend.
 - **Social media profiles.** None were found. Add the profile links if they exist.
 - **Map.** The address links to Google Maps directions. No map is embedded, which avoids third-party cookies.
 - **Wording to double-check:** «ΚΕΦΟΔΕ» is kept as written on the current site. The phone number is shown as 210 481 0111 (the current site shows 210-4810111).
-- **Logo.** Only a 404×108 PNG was available, so the vector logo is a careful trace of it. The original vector files from the designer, if they exist, would be the definitive version.
+- **Logo.** On 2026-11-17 the firm sent a new version, a 1920-pixel PNG. Its line under the wordmark reads «ΛΟΓΙΣΤΙΚΕΣ · ΦΟΡΟΤΕΧΝΙΚΕΣ · ΣΥΜΒΟΥΛΕΥΤΙΚΕΣ ΥΠΗΡΕΣΙΕΣ». The wordmark itself is unchanged, so it remains a careful trace of the first 404×108 PNG.
+  - The new line is redrawn from the firm's file as thin strokes, placed on each of its letters. It is in `assets/img/logo.svg` and in the opening animation (`assets/js/logo-intro.js`).
+  - `logo.png` is the firm's file, scaled down.
+  - `og-image.jpg` shows the new logo.
+  - The designer's vector files, if they exist, would still be the definitive version.
 
 ## Credits
 
