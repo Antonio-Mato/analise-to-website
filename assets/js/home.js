@@ -180,27 +180,20 @@
     image.addEventListener('error', loaded, { once: true });
   });
 
-  /* The team photo stands under a √ like the logo's. Tick and bar are one drawing in real
-     pixels, redrawn whenever the figure changes size, so they always meet exactly and the bar
-     ends at the photo's right edge. The tick keeps the logo's proportions, in a box 100 high
-     whose height home.css sets. */
+  /* The team photo opens with the scroll: --open goes from 0, as its top comes onto the screen,
+     to 1 once it has risen 60% of the screen's height. It never closes again, and once it is
+     fully open the seal turns in (home.css). */
   const team = $('.team');
   if (team) {
-    const sign = $('.team__root', team);
-    const [tick, bar] = $$('path', sign);
-    const draw = () => {
-      const { width, height } = sign.getBoundingClientRect();
-      if (!width || !height) return;
-      const unit = height / 100;
-      const stroke = parseFloat(getComputedStyle(sign).strokeWidth) || 0;
-      const at = (x, y) => `${(x * unit).toFixed(2)} ${(y * unit).toFixed(2)}`;
-      sign.setAttribute('viewBox', `0 0 ${width.toFixed(2)} ${height.toFixed(2)}`);
-      tick.setAttribute('d', `M${at(4, 55)} ${at(15, 86)} ${at(37, 9)}`);
-      bar.setAttribute('d', `M${at(37, 9)}H${(width - stroke / 2).toFixed(2)}`);
-    };
-    draw();
-    if ('ResizeObserver' in window) new ResizeObserver(draw).observe(team);
-    else addEventListener('resize', draw);
+    const photo = $('.team__photo', team);
+    let open = 0;
+    const openTeam = trackScroll(() => {
+      if (open >= 1) return;
+      open = reduceMotion.matches ? 1 : Math.max(open, clamp((innerHeight - photo.getBoundingClientRect().top) / (innerHeight * .6), 0, 1));
+      team.style.setProperty('--open', open.toFixed(4));
+      if (open >= 1) team.classList.add('is-open');
+    });
+    reduceMotion.addEventListener('change', openTeam);
   }
 
   /* Service links preselect the matching subject in the contact form */

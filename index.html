@@ -477,11 +477,22 @@
              Vitaly Gariev, shown on the test address so the layout can be seen. Replace it with
              the firm's own photo (at least 1600 pixels wide) before launch. -->
         <figure class="team" data-reveal>
-          <svg class="team__root" aria-hidden="true" focusable="false"><path class="team__tick" pathLength="1"/><path class="team__bar" pathLength="1"/></svg>
-          <div class="team__photo"><img src="assets/img/team.webp" width="1800" height="1013" alt="Η ομάδα της ΑΜ Ανάλυσέ το" loading="lazy" decoding="async"></div>
-          <figcaption class="team__caption">
-            <span class="team__icon" aria-hidden="true"><svg class="ico"><use href="#i-users"/></svg></span>
-            <span class="team__words"><strong>Η ομάδα μας</strong> Άνθρωποι που γνωρίζουν την επιχείρησή σας</span>
+          <div class="team__word" aria-hidden="true">Η ΟΜΑΔΑ</div>
+          <div class="team__frame">
+            <div class="team__photo"><img src="assets/img/team.webp" width="1800" height="1013" alt="Η ομάδα της ΑΜ Ανάλυσέ το" loading="lazy" decoding="async"></div>
+            <a class="team__call" href="tel:+302104810111">
+              <svg class="team__ring" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path id="team-ring" d="M12 50a38 38 0 1 1 76 0a38 38 0 1 1-76 0"/><text><textPath href="#team-ring" textLength="238.6" lengthAdjust="spacing">ΚΑΛΕΣΤΕ ΜΑΣ · 210 481 0111 ·&#160;</textPath></text></svg>
+              <span class="team__call-icon" aria-hidden="true"><svg class="ico"><use href="#i-phone"/></svg></span>
+              <span class="visually-hidden">Καλέστε την ομάδα μας: 210 481 0111</span>
+            </a>
+          </div>
+          <figcaption class="team__caption" data-reveal>
+            <span class="team__caption-title">Τα τμήματά μας</span>
+            <ul class="team__depts">
+              <li class="team__dept"><span class="team__dept-icon" aria-hidden="true"><svg class="ico"><use href="#i-card"/></svg></span>Μισθοδοσία</li>
+              <li class="team__dept"><span class="team__dept-icon" aria-hidden="true"><svg class="ico"><use href="#i-landmark"/></svg></span>Φορολογικές &amp; εταιρικές υποχρεώσεις</li>
+              <li class="team__dept"><span class="team__dept-icon" aria-hidden="true"><svg class="ico"><use href="#i-stamp"/></svg></span>Διοικητική υποστήριξη</li>
+            </ul>
           </figcaption>
         </figure>
         <ul class="values" aria-label="Οι αξίες μας" data-stagger>
