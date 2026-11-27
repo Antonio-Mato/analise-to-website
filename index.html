@@ -476,8 +476,13 @@
         <!-- STAND-IN, NOT THE FIRM'S TEAM: assets/img/team.webp is a free Unsplash photo by
              Vitaly Gariev, shown on the test address so the layout can be seen. Replace it with
              the firm's own photo (at least 1600 pixels wide) before launch. -->
-        <figure class="about__team" data-reveal>
-          <img src="assets/img/team.webp" width="1600" height="700" alt="Η ομάδα της ΑΜ Ανάλυσέ το" loading="lazy" decoding="async">
+        <figure class="team" data-reveal>
+          <svg class="team__root" aria-hidden="true" focusable="false"><path class="team__tick" pathLength="1"/><path class="team__bar" pathLength="1"/></svg>
+          <div class="team__photo"><img src="assets/img/team.webp" width="1800" height="1013" alt="Η ομάδα της ΑΜ Ανάλυσέ το" loading="lazy" decoding="async"></div>
+          <figcaption class="team__caption">
+            <span class="team__icon" aria-hidden="true"><svg class="ico"><use href="#i-users"/></svg></span>
+            <span class="team__words"><strong>Η ομάδα μας</strong> Άνθρωποι που γνωρίζουν την επιχείρησή σας</span>
+          </figcaption>
         </figure>
         <ul class="values" aria-label="Οι αξίες μας" data-stagger>
           <li class="value value--dark" data-reveal>

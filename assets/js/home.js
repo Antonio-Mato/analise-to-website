@@ -169,15 +169,38 @@
   });
   reduceMotion.addEventListener('change', request);
 
-  /* HR: the picture of the team loads only as it comes near the screen, and grows in once it
-     has, so it never appears half-way through. */
-  const team = $('.hr__art img');
-  if (team && !team.complete) {
-    const art = team.parentElement;
-    const loaded = () => art.classList.remove('is-loading');
-    art.classList.add('is-loading');
-    team.addEventListener('load', loaded, { once: true });
-    team.addEventListener('error', loaded, { once: true });
+  /* The HR picture and the team photo load only as they come near the screen, and appear once
+     they have, so neither is ever revealed half-way through loading. */
+  $$('.hr__art img, .team__photo img').forEach(image => {
+    if (image.complete) return;
+    const holder = image.closest('.hr__art, .team');
+    const loaded = () => holder.classList.remove('is-loading');
+    holder.classList.add('is-loading');
+    image.addEventListener('load', loaded, { once: true });
+    image.addEventListener('error', loaded, { once: true });
+  });
+
+  /* The team photo stands under a √ like the logo's. Tick and bar are one drawing in real
+     pixels, redrawn whenever the figure changes size, so they always meet exactly and the bar
+     ends at the photo's right edge. The tick keeps the logo's proportions, in a box 100 high
+     whose height home.css sets. */
+  const team = $('.team');
+  if (team) {
+    const sign = $('.team__root', team);
+    const [tick, bar] = $$('path', sign);
+    const draw = () => {
+      const { width, height } = sign.getBoundingClientRect();
+      if (!width || !height) return;
+      const unit = height / 100;
+      const stroke = parseFloat(getComputedStyle(sign).strokeWidth) || 0;
+      const at = (x, y) => `${(x * unit).toFixed(2)} ${(y * unit).toFixed(2)}`;
+      sign.setAttribute('viewBox', `0 0 ${width.toFixed(2)} ${height.toFixed(2)}`);
+      tick.setAttribute('d', `M${at(4, 55)} ${at(15, 86)} ${at(37, 9)}`);
+      bar.setAttribute('d', `M${at(37, 9)}H${(width - stroke / 2).toFixed(2)}`);
+    };
+    draw();
+    if ('ResizeObserver' in window) new ResizeObserver(draw).observe(team);
+    else addEventListener('resize', draw);
   }
 
   /* Service links preselect the matching subject in the contact form */
