@@ -10,3 +10,10 @@
 # can keep them for a year and still get a new file the moment one changes.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Greek text needs its alphabet stated. Pages state it themselves.
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8

@@ -9,3 +9,25 @@
 /enimerosi/minaia-anafora-dioikisis.html /enimerosi/ 301
 / /index.html 200
 /enimerosi/ /enimerosi/index.html 200
+# The old WordPress site's pages, which Google still knows: Επικοινωνία, Η εταιρία, Υπηρεσίες
+# and Καρριέρα, each in the two ways its Greek address is written.
+/home / 301
+/home/ / 301
+/%CE%B5%CF%80%CE%B9%CE%BA%CE%BF%CE%B9%CE%BD%CF%89%CE%BD%CE%AF%CE%B1 /#epikoinonia 301
+/%CE%B5%CF%80%CE%B9%CE%BA%CE%BF%CE%B9%CE%BD%CF%89%CE%BD%CE%AF%CE%B1/ /#epikoinonia 301
+/%ce%b5%cf%80%ce%b9%ce%ba%ce%bf%ce%b9%ce%bd%cf%89%ce%bd%ce%af%ce%b1 /#epikoinonia 301
+/%ce%b5%cf%80%ce%b9%ce%ba%ce%bf%ce%b9%ce%bd%cf%89%ce%bd%ce%af%ce%b1/ /#epikoinonia 301
+/%CE%B7-%CE%B5%CF%84%CE%B1%CE%B9%CF%81%CE%AF%CE%B1 /#etaireia 301
+/%CE%B7-%CE%B5%CF%84%CE%B1%CE%B9%CF%81%CE%AF%CE%B1/ /#etaireia 301
+/%ce%b7-%ce%b5%cf%84%ce%b1%ce%b9%cf%81%ce%af%ce%b1 /#etaireia 301
+/%ce%b7-%ce%b5%cf%84%ce%b1%ce%b9%cf%81%ce%af%ce%b1/ /#etaireia 301
+/%CF%85%CF%80%CE%B7%CF%81%CE%B5%CF%83%CE%AF%CE%B5%CF%82 /#ypiresies 301
+/%CF%85%CF%80%CE%B7%CF%81%CE%B5%CF%83%CE%AF%CE%B5%CF%82/ /#ypiresies 301
+/%cf%85%cf%80%ce%b7%cf%81%ce%b5%cf%83%ce%af%ce%b5%cf%82 /#ypiresies 301
+/%cf%85%cf%80%ce%b7%cf%81%ce%b5%cf%83%ce%af%ce%b5%cf%82/ /#ypiresies 301
+/%CE%BA%CE%B1%CF%81%CF%81%CE%B9%CE%AD%CF%81%CE%B1 /#kariera 301
+/%CE%BA%CE%B1%CF%81%CF%81%CE%B9%CE%AD%CF%81%CE%B1/ /#kariera 301
+/%ce%ba%ce%b1%cf%81%cf%81%ce%b9%ce%ad%cf%81%ce%b1 /#kariera 301
+/%ce%ba%ce%b1%cf%81%cf%81%ce%b9%ce%ad%cf%81%ce%b1/ /#kariera 301
+# The name some people use for llms.txt
+/llm.txt /llms.txt 301

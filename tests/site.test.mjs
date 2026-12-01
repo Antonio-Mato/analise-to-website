@@ -100,7 +100,7 @@ test('the other security headers are present', () => {
 });
 
 test('only assets are cached for long, never a page', () => {
-  assert.deepEqual(headers.split('\n').filter(line => /^\S/.test(line) && !line.startsWith('#')), ['/*', '/assets/*']);
+  assert.deepEqual(headers.split('\n').filter(line => /^\S/.test(line) && !line.startsWith('#')), ['/*', '/assets/*', '/llms.txt', '/llms-full.txt']);
   assert.equal(headers.match(/Cache-Control/g).length, 1);
   assert.match(headers, /\/assets\/\*\n\s+Cache-Control: public, max-age=31536000, immutable/);
 });

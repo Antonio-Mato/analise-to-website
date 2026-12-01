@@ -1,16 +1,22 @@
 // Static generator, no dependencies. Turns the articles in database/articles.db into the
-// Ενημέρωση pages in enimerosi/, the homepage's latest section and sitemap.xml.
+// Ενημέρωση pages in enimerosi/, the homepage's latest section, sitemap.xml and the files for
+// AI assistants (llms.txt and llms-full.txt).
 // Usage: node tools/build-blog.mjs   (tools/articles.mjs runs it after every change)
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ArticlePage } from './article-page.mjs';
 import { readArticles } from './articles.mjs';
+import { llmsFiles } from './llms.mjs';
 import { renderMarkdown } from './markdown.mjs';
 import { BRAND, FIRM_ID, HUB, PRIVACY, SITE, articleAddress, breadcrumbs, fill, greekDate, icon, page, postCard, sharedParts, updateRow } from './site-parts.mjs';
 
 const HOME_COUNT = 4;
 const PRIVACY_UPDATED = '2026-12-01'; // change with every edit to templates/privacy.html
+// Change with every visible edit to index.html. Google uses the sitemap's dates only while they
+// stay accurate, and nothing else in it, so there are no priorities or frequencies.
+const HOME_UPDATED = '2026-12-01';
+const later = (a, b) => (a > b ? a : b);
 const newestDate = posts => posts.reduce((latest, post) => [post.date, post.updated || ''].reduce((a, b) => (b > a ? b : a), latest), '');
 
 function indexPage(posts, parts) {
@@ -91,7 +97,7 @@ function sitemap(posts, onSite) {
   const entry = (path, date) => `  <url>\n    <loc>${SITE}${path}</loc>\n    <lastmod>${date}</lastmod>\n  </url>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[entry('', newest), entry(`${HUB}/`, newest), entry(PRIVACY, PRIVACY_UPDATED), ...onSite.map(post => entry(articleAddress(post), post.updated || post.date))].join('\n')}
+${[entry('', later(HOME_UPDATED, newest)), entry(`${HUB}/`, newest), entry(PRIVACY, PRIVACY_UPDATED), ...onSite.map(post => entry(articleAddress(post), post.updated || post.date))].join('\n')}
 </urlset>
 `;
 }
@@ -112,6 +118,7 @@ export function buildBlog(base = resolve(dirname(fileURLToPath(import.meta.url))
   writeFileSync(join(outDir, 'index.html'), indexPage(posts, parts));
   for (const post of onSite) new ArticlePage(post, onSite, parts).write(base);
   writeFileSync(homePath, home.replace(/<!-- blog:latest[\s\S]*?<!-- \/blog:latest -->/, () => homeSection(posts, parts)));
+  for (const [file, text] of Object.entries(llmsFiles(home, posts))) writeFileSync(join(base, file), text);
   writeFileSync(join(base, 'sitemap.xml'), sitemap(posts, onSite));
   writeFileSync(join(base, '404.html'), notFoundPage(parts));
   writeFileSync(join(base, PRIVACY), privacyPage(parts));

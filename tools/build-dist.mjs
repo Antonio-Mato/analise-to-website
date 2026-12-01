@@ -13,7 +13,7 @@ import { HUB, PRIVACY } from './site-parts.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-export const PUBLIC = ['index.html', '404.html', PRIVACY, HUB, 'assets', 'robots.txt', 'sitemap.xml', '_headers', '_redirects'];
+export const PUBLIC = ['index.html', '404.html', PRIVACY, HUB, 'assets', 'robots.txt', 'sitemap.xml', 'llms.txt', 'llms-full.txt', '_headers', '_redirects'];
 
 // A second net under the list: files of these kinds are never meant for visitors.
 const PRIVATE_FILE = /(^|\/)\.|\.(bak|db|env|log|map|md|mjs|php|sql)$/i;

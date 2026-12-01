@@ -31,6 +31,7 @@ assets/img/careers-interview.svg  Illustration in the careers section
 worker/contact.js         Sending the form from the site, on Cloudflare Workers: not used by the page now
 contact.php               Older PHP handler: not used on Cloudflare, never deployed
 _headers, _redirects      Security headers and folder addresses for Cloudflare
+llms.txt, llms-full.txt   The site for AI assistants, written by the build (do not edit)
 wrangler.jsonc            Cloudflare settings
 database/articles.db      The articles, in their own SQLite database (never deployed)
 database/article-template.md  The format of an article file
@@ -101,6 +102,9 @@ To measure the real thing, test a build served with compression, as `dist/` is o
 - **Headline.** The homepage's `<h1>` is the phrase people search for, «Λογιστικό & φοροτεχνικό γραφείο». The firm's slogan sits just above it. Μοσχάτο stays in the page title, the description and the address, which is what local searches read.
 - **Structured data.** `index.html` describes the firm, the nine services and the questions. The article pages and the Ενημέρωση page get theirs from `tools/article-page.mjs` and `tools/build-blog.mjs`. Add only what the site already says: opening hours, a service area or prices belong there only once the firm confirms them.
 - **Questions.** The answers in `index.html` appear twice, in the section and in the structured data, and a test checks that the two match word for word. Change both together.
+- **Sitemap.** `sitemap.xml` is written by the build, with the pages search engines may index and the date each last changed. Google uses only those dates, and only while they are accurate, so change `HOME_UPDATED` and `PRIVACY_UPDATED` in `tools/build-blog.mjs` with every visible edit to the homepage or the privacy notice. It is named in `robots.txt`; submit `sitemap.xml` once in Google Search Console and once in Bing Webmaster Tools.
+- **AI assistants.** `llms.txt` (a summary with links) and `llms-full.txt` (the whole text in Markdown) follow [llmstxt.org](https://llmstxt.org). `tools/llms.mjs` makes both from `index.html` and the articles on every build, so never edit them. Google says it doesn't use such files; some assistants and agents read them. `robots.txt` welcomes the AI crawlers by name.
+- **The old site's addresses.** `_redirects` sends the WordPress pages Google still knows to the matching part of the homepage.
 - **Share image.** `assets/img/og-image.jpg` is used on every page. Shared links are remembered by the sites they are posted on, and the build puts a version on its address, so a new picture takes effect there too.
 
 ## Articles

@@ -16,7 +16,8 @@ try {
 } catch (error) {
   console.error(`Blog not built: ${error.message}`);
 }
-const siteHeaders = Object.fromEntries((await readFile(join(root, '_headers'), 'utf8')).split('\n')
+// Only the rules for every file (the /* block): the others are for single files online.
+const siteHeaders = Object.fromEntries((await readFile(join(root, '_headers'), 'utf8')).match(/^\/\*\n((?:[ \t]+.*\n)+)/m)[1].split('\n')
   .filter(line => /^\s+[\w-]+:/.test(line) && !line.includes('Cache-Control'))
   .map(line => [line.slice(0, line.indexOf(':')).trim(), line.slice(line.indexOf(':') + 1).trim()]));
 const types = {
