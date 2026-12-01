@@ -31,3 +31,12 @@
 /%ce%ba%ce%b1%cf%81%cf%81%ce%b9%ce%ad%cf%81%ce%b1/ /#kariera 301
 # The name some people use for llms.txt
 /llm.txt /llms.txt 301
+# The old site's sitemaps, which Google Search Console may still list, and a second name for the
+# sitemap, for when Search Console is stuck on the first one ("Couldn't fetch").
+/sitemap_index.xml /sitemap.xml 301
+/wp-sitemap.xml /sitemap.xml 301
+/page-sitemap.xml /sitemap.xml 301
+/post-sitemap.xml /sitemap.xml 301
+/category-sitemap.xml /sitemap.xml 301
+/author-sitemap.xml /sitemap.xml 301
+/sitemap-pages.xml /sitemap.xml 200

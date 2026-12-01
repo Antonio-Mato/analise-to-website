@@ -101,3 +101,9 @@ test('the old site\'s addresses lead to a part of the page that exists, however 
     for (const path of [big, big.toLowerCase()]) for (const end of ['', '/']) assert.ok(rules.some(([from, , status]) => from === `/${path}${end}` && status === '301'), `/${path}${end}`);
   }
 });
+
+test('the sitemaps of the old site lead to this one, and a second name serves it', () => {
+  const rules = readFileSync(join(ROOT, '_redirects'), 'utf8').split(/\r?\n/);
+  for (const name of ['sitemap_index', 'wp-sitemap', 'page-sitemap', 'post-sitemap', 'category-sitemap', 'author-sitemap']) assert.ok(rules.includes(`/${name}.xml /sitemap.xml 301`), name);
+  assert.ok(rules.includes('/sitemap-pages.xml /sitemap.xml 200'));
+});
