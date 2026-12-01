@@ -15,13 +15,16 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/contact"]
   },
-  // Temporary, for testing at analise-to-website.matoantonio795.workers.dev before analiseto.gr is
-  // on Cloudflare. For launch, set workers_dev to false, because the WAF and rate limit protect the
-  // domain and not this address, take it out of SITE_ORIGINS, and put back:
-  //   "routes": [
-  //     { "pattern": "analiseto.gr", "custom_domain": true },
-  //     { "pattern": "www.analiseto.gr", "custom_domain": true }
-  //   ],
+  // analiseto.gr is on Cloudflare with its DNS still pointing at the old host, so this route puts
+  // the site in front of that host. The /* is needed: a route without it covers only the home
+  // page, and the CSS, the images and every other address still come from the old site. Each
+  // deployment replaces any route set in the dashboard. www is redirected to the root address.
+  "routes": [
+    { "pattern": "analiseto.gr/*", "zone_name": "analiseto.gr" }
+  ],
+  // Still on, for testing at analise-to-website.matoantonio795.workers.dev. To finish the launch,
+  // set it to false, because the WAF and rate limit protect the domain and not this address, and
+  // take the address out of SITE_ORIGINS.
   "workers_dev": true,
   "preview_urls": false,
   // Keeps only the Worker's own outcome words, not a record of each request.

@@ -104,11 +104,12 @@ test('only assets are cached for long, never a page', () => {
   assert.match(headers, /\/assets\/\*\n\s+Cache-Control: public, max-age=31536000, immutable/);
 });
 
-// Temporary, with the note in wrangler.jsonc. For launch: workers_dev false and the two domains.
-test('until the domain moves, the only public address is the test address', () => {
+// A route without /* covers only the home page: on 2026-12-01 the CSS and images came from the old
+// site, as 404s. The test address is temporary, with the note in wrangler.jsonc.
+test('every address of the domain reaches this site, and the test address is still on', () => {
+  assert.deepEqual(wrangler.routes, [{ pattern: 'analiseto.gr/*', zone_name: 'analiseto.gr' }]);
   assert.equal(wrangler.workers_dev, true);
   assert.equal(wrangler.preview_urls, false);
-  assert.equal(wrangler.routes, undefined);
 });
 
 test('only the form runs code; everything else is a plain file', () => {
