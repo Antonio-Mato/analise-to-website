@@ -208,9 +208,10 @@ test('a private kind of file inside a public folder stops the build', () => {
   }
 });
 
+// The form has had no spam check since 2026-12-01. The guard stays in case it returns.
 const withSiteKey = (copy, key) => {
   const page = join(copy, 'index.html');
-  writeFileSync(page, readFileSync(page, 'utf8').replace(/data-sitekey="[^"]*"/, `data-sitekey="${key}"`));
+  writeFileSync(page, readFileSync(page, 'utf8').replace(/ data-sitekey="[^"]*"/, '').replace('<form ', `<form data-sitekey="${key}" `));
 };
 
 test('Cloudflare\'s test keys cannot reach the live site', () => {

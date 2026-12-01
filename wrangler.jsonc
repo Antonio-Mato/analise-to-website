@@ -2,6 +2,8 @@
 // That command runs the tests and builds dist/, and stops if either fails.
 {
   "name": "analise-to-website",
+  // No page has used the Worker since 2026-12-01: the form opens the visitor's email app. It stays
+  // for if sending from the site returns. See «Contact form» in README.md.
   "main": "worker/contact.js",
   "compatibility_date": "2026-10-01",
   "build": {

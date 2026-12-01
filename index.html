@@ -33,6 +33,7 @@
   <script src="assets/js/site.js" defer></script>
   <script src="assets/js/cards.js" defer></script>
   <script src="assets/js/home.js" defer></script>
+  <script src="assets/js/email-draft.js" defer></script>
   <script src="assets/js/contact.js" defer></script>
 
   <script type="application/ld+json">
@@ -732,10 +733,10 @@
             <p class="contact__company">ΑΜ Ανάλυσέ το ΙΚΕ</p>
           </div>
 
-          <form class="form" id="contact-form" action="/api/contact" method="post" aria-labelledby="form-title" data-reveal>
+          <form class="form" id="contact-form" action="mailto:info@analiseto.gr" method="post" enctype="text/plain" aria-labelledby="form-title" data-reveal>
             <h3 class="form__title" id="form-title">Στείλτε μας μήνυμα</h3>
+            <p class="form__note">Συμπληρώστε τα στοιχεία και ανοίγει το email σας, π.χ. το Outlook, με το μήνυμα έτοιμο. Μένει μόνο να το στείλετε.</p>
             <p class="form__note">Τα πεδία με αστερίσκο (<span aria-hidden="true">*</span>) είναι υποχρεωτικά.</p>
-            <noscript><p class="form__note">Η φόρμα χρειάζεται JavaScript. Μπορείτε να μας καλέσετε στο <a href="tel:+302104810111">210 481 0111</a> ή να γράψετε στο <a href="mailto:info@analiseto.gr">info@analiseto.gr</a>.</p></noscript>
 
             <div class="form__grid">
               <div class="field">
@@ -781,20 +782,21 @@
                 <p class="field__error" id="f-consent-error"></p>
               </div>
               <p class="field--full form__privacy">Πώς χρησιμοποιούμε τα στοιχεία σας: <a href="aporrito.html">πολιτική απορρήτου</a>.</p>
-              <div class="hp" aria-hidden="true">
-                <label for="f-website">Αφήστε αυτό το πεδίο κενό</label>
-                <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
-              </div>
             </div>
-
-            <div class="form__check" id="form-check" data-sitekey="0x4AAAAAAFvGXLortNJ_qrVV"></div>
 
             <div class="form__actions">
               <button class="btn btn--primary form__submit" type="submit">
-                <span class="btn__icon" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span><span class="form__submit-label">Αποστολή μηνύματος</span>
+                <span class="btn__icon" aria-hidden="true"><svg class="ico"><use href="#i-mail"/></svg></span>Συνέχεια στο email
               </button>
             </div>
             <div class="form__status" id="form-status" role="status" aria-live="polite"></div>
+            <div class="form__others" id="form-others" hidden>
+              <p class="form__others-title">Δεν άνοιξε κάτι; Συνεχίστε αλλιώς:</p>
+              <a class="form__other form__other--web" id="form-gmail" href="https://mail.google.com/mail/" target="_blank" rel="noopener noreferrer">Gmail<span class="visually-hidden"> (ανοίγει σε νέα καρτέλα)</span></a>
+              <a class="form__other form__other--web" id="form-outlook" href="https://outlook.live.com/mail/" target="_blank" rel="noopener noreferrer">Outlook.com<span class="visually-hidden"> (ανοίγει σε νέα καρτέλα)</span></a>
+              <button class="form__other" id="form-copy" type="button">Αντιγραφή του email</button>
+              <a class="form__other" href="tel:+302104810111">Κλήση: 210&nbsp;481&nbsp;0111</a>
+            </div>
           </form>
         </div>
       </div>

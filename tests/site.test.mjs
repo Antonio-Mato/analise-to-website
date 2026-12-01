@@ -72,7 +72,7 @@ test('links that open a new tab cannot reach back to this page', () => {
 });
 
 test('outside addresses in the pages are only the known ones', () => {
-  const allowed = new Set(['analiseto.gr', 'schema.org', 'www.google.com', 'www.linkedin.com', 'www.dpa.gr']);
+  const allowed = new Set(['analiseto.gr', 'schema.org', 'www.google.com', 'mail.google.com', 'outlook.live.com', 'www.linkedin.com', 'www.dpa.gr']);
   for (const file of pages) {
     for (const [, host] of read(file).matchAll(/(?:src|href|action|content)="https?:\/\/([^/"]+)/g)) assert.ok(allowed.has(host), `${file}: ${host}`);
   }
@@ -81,11 +81,12 @@ test('outside addresses in the pages are only the known ones', () => {
 test('the content policy stays strict', () => {
   assert.doesNotMatch(policy, /unsafe-inline|unsafe-eval|\*/);
   assert.equal(directive('default-src'), "default-src 'none'");
-  assert.equal(directive('script-src'), "script-src 'self' 'inline-speculation-rules' https://challenges.cloudflare.com");
+  assert.equal(directive('script-src'), "script-src 'self' 'inline-speculation-rules'");
   assert.equal(directive('style-src'), "style-src 'self'");
   assert.equal(directive('font-src'), "font-src 'self'");
   assert.equal(directive('connect-src'), "connect-src 'self'");
-  assert.equal(directive('form-action'), "form-action 'self'");
+  assert.equal(directive('form-action'), 'form-action mailto:');
+  assert.equal(directive('frame-src'), undefined);
   assert.equal(directive('base-uri'), "base-uri 'none'");
   assert.equal(directive('frame-ancestors'), "frame-ancestors 'none'");
 });
@@ -112,12 +113,18 @@ test('every address of the domain reaches this site, and the test address is sti
   assert.equal(wrangler.preview_urls, false);
 });
 
-test('only the form runs code; everything else is a plain file', () => {
+test('only the sending address runs code; everything else is a plain file', () => {
   assert.equal(wrangler.assets.directory, './dist');
   assert.deepEqual(wrangler.assets.run_worker_first, ['/api/contact']);
   assert.equal(wrangler.assets.not_found_handling, '404-page');
   assert.equal(wrangler.assets.html_handling, 'none');
-  assert.equal(read('index.html').match(/<form[^>]*action="([^"]+)"/)[1], '/api/contact');
+});
+
+// Since 2026-12-01 the form opens the visitor's own email app, and the page sends nothing itself.
+test('the form opens an email to the firm, and nothing on the page talks to a server', () => {
+  const form = read('index.html').match(/<form[^>]*>/)[0];
+  assert.match(form, /action="mailto:info@analiseto\.gr" method="post" enctype="text\/plain"/);
+  for (const file of scripts) assert.doesNotMatch(read(file), /\bfetch\(|XMLHttpRequest|sendBeacon/, file);
 });
 
 test('the Turnstile secret is required by name, and no secret is written in the settings', () => {
@@ -134,6 +141,7 @@ test('local secrets and build output stay out of Git', () => {
   for (const entry of ['dist/', '.dev.vars*', '.env*', '.wrangler/']) assert.ok(ignored.includes(entry), entry);
 });
 
-test('the Turnstile script is loaded from Cloudflare\'s own address, as it must be', () => {
-  assert.match(read('assets/js/contact.js'), /'https:\/\/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js\?render=explicit'/);
+test('no page loads a script from another address', () => {
+  for (const file of pages) assert.doesNotMatch(read(file), /<script[^>]*src="(?:https?:)?\/\//, file);
+  for (const file of scripts) assert.doesNotMatch(read(file), /createElement\('script'\)|challenges\.cloudflare\.com/, file);
 });

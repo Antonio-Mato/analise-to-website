@@ -1,8 +1,7 @@
 // Minimal static server for local preview — no dependencies.
 // Usage: node tools/serve.mjs [root=.] [port=4173]
 // Serves only what would go online, only to this computer, with the live site's headers.
-// Form submissions (POST) are answered with 501, so the contact form shows its
-// honest "not sent" state during preview. The blog is built once at the start;
+// Nothing on the site posts to it, and a POST is answered with 501. The blog is built once at the start;
 // after that tools/articles.mjs rebuilds it whenever the articles change.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';

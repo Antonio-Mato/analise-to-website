@@ -16,6 +16,7 @@ assets/js/logo-intro.js   Opening animation component (adapted, see below)
 assets/js/site.js         Every page: helpers, menu, reveals on scroll
 assets/js/cards.js        Article cards
 assets/js/home.js         Main page: services arrows, steps, service links
+assets/js/email-draft.js  The email the contact form opens
 assets/js/contact.js      Contact form
 assets/js/blog.js         The Ενημέρωση page: the row of unfinished articles
 assets/js/article.js      Every article: the ArticleReader class
@@ -27,7 +28,7 @@ assets/img/logo.png       The firm's logo file at 960×252, for the structured d
 assets/img/og-image.jpg   The picture shown when the site is shared (1200×630)
 assets/img/favicon.svg    √ mark from the logo
 assets/img/careers-interview.svg  Illustration in the careers section
-worker/contact.js         The contact form's server side, on Cloudflare Workers
+worker/contact.js         Sending the form from the site, on Cloudflare Workers: not used by the page now
 contact.php               Older PHP handler: not used on Cloudflare, never deployed
 _headers, _redirects      Security headers and folder addresses for Cloudflare
 wrangler.jsonc            Cloudflare settings
@@ -55,9 +56,9 @@ Requires Node.js 22.13 or later, for its built-in SQLite; no packages are instal
 node tools/serve.mjs
 ```
 
-Then open http://localhost:4173. Double-clicking `index.html` in the folder also works: every page and article opens, and only the contact form needs a real server.
+Then open http://localhost:4173. Double-clicking `index.html` in the folder also works: every page and article opens, and the contact form works there too.
 
-The server answers contact form submissions with an error, so in preview the form correctly reports that the message was not sent. It listens on this computer only, answers only requests for `localhost`, serves only the files that would go online, and sends the live site's security headers, so anything they would block shows up here first.
+It listens on this computer only, answers only requests for `localhost`, serves only the files that would go online, and sends the live site's security headers, so anything they would block shows up here first.
 
 ## Tests
 
@@ -188,17 +189,13 @@ How far a visitor has read stays in their own browser (`localStorage`). Nothing 
 
 ## Contact form
 
-The form validates in the browser and posts to `/api/contact`, a small Cloudflare Worker (`worker/contact.js`) with no packages. It shows success only when the server answers `{"ok": true}`. On any other answer it says the message was not sent and offers the phone number and email instead.
+The form checks the fields, then opens the visitor's own email app (Outlook, Mail, Gmail on a phone) with a finished email to info@analiseto.gr: a greeting, the message, and the visitor's name, phone and email as the signature. The visitor presses send. The page can't know whether an app opened or whether the email went out, so it never says a message was sent. It says the email is ready, and offers Gmail, Outlook.com, a copy of the email and the phone number for when nothing opened.
 
-The Worker checks the sending site and the size of the request, then the hidden trap field, then every field, then Cloudflare Turnstile, and only then asks Resend to deliver the message to info@analiseto.gr. A message is never stored, and the logs keep one outcome word, never what someone wrote.
+`assets/js/email-draft.js` builds the email (its wording is in `letter`) and `assets/js/contact.js` runs the form. Windows hands an email app an address of about 2,000 characters at most, and a Greek letter takes six of them. So on Windows a message of more than about 270 characters is copied, and the email says where to paste it. Elsewhere it goes whole.
 
-Turnstile's script loads when someone starts on the form, so other visitors never reach it. Most people never see it; it appears only if it needs a click. It needs JavaScript, so without JavaScript the form says so and offers the phone number and email.
+Nothing is submitted to the site, so the form has no spam check and loads nothing from another address. Without JavaScript the browser opens the email itself, with the fields listed. The content policy allows `mailto:` as a form address and nothing else.
 
-`index.html` carries the real site key in `data-sitekey`. The site key is public, so it is safe there. Turnstile refuses it on `localhost`, so the local preview can't pass the check, and the form reports that the message wasn't sent. The two secrets, `TURNSTILE_SECRET_KEY` and `RESEND_API_KEY`, are held by Cloudflare and never go in the project: section 4 of `docs/security-report.md` shows how to enter them the first time. To change one later, use `npx wrangler@4.153.0 secret put <NAME>`.
-
-Deployment stops without the Turnstile secret, but not without `RESEND_API_KEY`. Until that key is added, the form tells visitors the message wasn't sent, offers the phone and email, and passes nothing to Resend.
-
-To change mail provider, change `sendMessage` in `worker/contact.js` and the `MAIL_API` setting.
+Until 2026-12-01 a small Cloudflare Worker sent the messages (`worker/contact.js`: Turnstile, then Resend). It is still deployed and tested, but no page uses it. To bring direct sending back, finish steps E and F in section 4 of `docs/security-report.md`, then revert the commit «Open the visitor's email app from the contact form». The Worker's two secrets, `TURNSTILE_SECRET_KEY` and `RESEND_API_KEY`, are held by Cloudflare and never go in the project. Deployment still stops without the Turnstile secret.
 
 `contact.php` is the earlier PHP handler. It doesn't run on Cloudflare, is never deployed and has never been executed, and it stays only as a reference.
 
@@ -245,9 +242,9 @@ All copy is rewritten from the current analiseto.gr pages (Η Εταιρία, Υ
 
 ### Not available on the current site: please confirm or supply
 
-- **Form delivery.** The contact form can't deliver messages until a free Resend account is set up and `RESEND_API_KEY` is added (step F in section 4 of `docs/security-report.md`). For testing, `wrangler.jsonc` sends messages to a personal address from Resend's test sender. Before the domain moves, finish step F and put both settings back, as the note in that file says, or the firm won't receive what visitors send.
+- **Messages.** The contact form opens the visitor's email app, so messages arrive at info@analiseto.gr as ordinary email from the visitor. Some people leave at that step, and nothing counts them. Sending from the site itself would need Resend set up for the domain: see «Contact form» above.
 - **Ενημέρωση.** It now shows the firm's own LinkedIn posts, so it stays current only as long as the firm keeps posting there and new posts are added by their link. The four sample articles written for this site are hidden in the database.
-- **The privacy notice (`aporrito.html`, from `templates/privacy.html`).** Written from what the site actually does: the form, Cloudflare and Turnstile, Resend, no analytics, nothing stored but a few settings in the visitor's browser. Have it reviewed before launch, especially how long messages are kept and the transfers outside the EEA, and change `PRIVACY_UPDATED` in `tools/build-blog.mjs` with every edit.
+- **The privacy notice (`aporrito.html`, from `templates/privacy.html`).** Written from what the site actually does: the form that opens the visitor's own email, Cloudflare, the firm's email provider, no analytics, nothing stored but a few settings in the visitor's browser. Have it reviewed before launch, especially how long messages are kept and the transfers outside the EEA, and change `PRIVACY_UPDATED` in `tools/build-blog.mjs` with every edit.
 - **Reviews, client names, credentials.** None were found, so none are shown. They are what a visitor weighs most before calling an accountant.
 - **Team photo.** The firm will send one later. Until then the slot under the heading of «Η εταιρεία» shows a stand-in, so the layout can be seen on the test address: a free Unsplash photo by Vitaly Gariev, not the firm's people. Before launch, replace `assets/img/team.webp` with the firm's own photo, landscape and at least 1600 pixels wide, with everyone near the middle, because wide screens trim the top and bottom and phones trim the sides. Keep faces clear of the top right corner, where the round «Καλέστε μας» seal sits, and of the bottom edge on the left, where the card «Τα τμήματά μας» sits. Then delete the STAND-IN note above the figure in `index.html`. The styles are in `assets/css/home.css`. `assets/js/home.js` opens the photo with the scroll, from a smaller rounded window to its full size.
 - **Google Business Profile.** Searches like «λογιστής Μοσχάτο» show the map results first, and those come from this profile, not from the website. Confirm the firm has one, with the same name, address and phone as here.
@@ -255,7 +252,6 @@ All copy is rewritten from the current analiseto.gr pages (Η Εταιρία, Υ
 - **Measuring results.** Nothing counts calls or messages yet, so what converts can't be measured. Cloudflare Web Analytics is free; the content policy must be updated first (see the end of section 4 of `docs/security-report.md`).
 - **Opening hours.** Since 2026-11-17 they are shown as the firm wrote them, Δευτέρα – Παρασκευή, 09:00 – 17:00: in the contact section, the footer and the FAQ answer about the offices. The firm said it wasn't sure of them yet. Confirm them before launch, then add them to the structured data as well (`openingHoursSpecification`).
 - **ΓΕΜΗ number and ΑΦΜ.** Companies are generally expected to show their ΓΕΜΗ number on their website. Add both to the footer once confirmed.
-- **Privacy policy.** The contact form collects personal data. Add a privacy notice and link to it from the consent checkbox. It must name Cloudflare and Resend, which handle form messages.
 - **Careers submissions.** The current site has a CV upload form. This site links to an email to info@analiseto.gr instead, because file uploads need a backend.
 - **Social media profiles.** None were found. Add the profile links if they exist.
 - **Map.** The address links to Google Maps directions. No map is embedded, which avoids third-party cookies.

@@ -180,14 +180,14 @@ Free allows one rate limiting rule, so this uses it.
 
 Bot Fight Mode stays off because skip rules have no effect on it and it may challenge the form's request. Turnstile already guards the form.
 
-### E. Turnstile (required)
+### E. Turnstile (not needed since 2026-12-01, when the form began to open the visitor's email app)
 
 1. Open **Turnstile**, then **Add widget**.
 2. Hostnames: `analiseto.gr` and `www.analiseto.gr`. Widget mode: **Managed**. Pre-clearance: **No**.
 3. The **site key** goes in `data-sitekey` in `index.html`. It is public, and yours is already there. Change it only if you replace the widget.
 4. Keep the **secret key** for step G. Don't paste it into any project file except the temporary one in step G.
 
-### F. Resend (required)
+### F. Resend (not needed since 2026-12-01, for the same reason)
 
 The site can deploy without this step, but the form can't deliver anything until it's done, so finish it before the domain moves. For now `wrangler.jsonc` is set up for testing: messages go to a personal address from Resend's test sender. When this step is finished, put `MAIL_FROM` and `MAIL_TO` back to the firm's addresses, as the note in that file says.
 

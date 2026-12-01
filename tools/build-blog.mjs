@@ -10,7 +10,7 @@ import { renderMarkdown } from './markdown.mjs';
 import { BRAND, FIRM_ID, HUB, PRIVACY, SITE, articleAddress, breadcrumbs, fill, greekDate, icon, page, postCard, sharedParts, updateRow } from './site-parts.mjs';
 
 const HOME_COUNT = 4;
-const PRIVACY_UPDATED = '2026-11-03'; // change with every edit to templates/privacy.html
+const PRIVACY_UPDATED = '2026-12-01'; // change with every edit to templates/privacy.html
 const newestDate = posts => posts.reduce((latest, post) => [post.date, post.updated || ''].reduce((a, b) => (b > a ? b : a), latest), '');
 
 function indexPage(posts, parts) {

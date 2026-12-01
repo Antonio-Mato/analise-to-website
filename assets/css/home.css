@@ -1147,12 +1147,7 @@ select.field__input { padding-right: 2.75rem; appearance: none; cursor: pointer;
 .check__label { color: var(--text); font-size: .9rem; cursor: pointer; }
 .field--check .field__error { grid-column: 2; }
 
-.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
-
-.form__check.is-visible { margin-top: 1.5rem; }
 .form__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.5rem; }
-.form__submit[disabled] { cursor: progress; opacity: .75; transform: none; }
-.form__submit[disabled] .btn__icon .ico { animation: none; }
 
 .form__status:not(:empty) {
   display: flex;
@@ -1166,5 +1161,28 @@ select.field__input { padding-right: 2.75rem; appearance: none; cursor: pointer;
 }
 .form__status .ico { width: 1.3em; height: 1.3em; margin-top: .1rem; }
 .form__status.is-error { border: 1px solid #f1c6c2; background: #fdf1f0; color: #8a1a12; }
-.form__status.is-success { border: 1px solid var(--teal-200); background: var(--teal-50); color: var(--teal-800); }
+.form__status.is-ready { border: 1px solid var(--teal-200); background: var(--teal-50); color: var(--teal-800); }
 .form__status a { color: inherit; font-weight: 650; }
+
+/* If no email app opened: other ways to send the same email. Gmail and Outlook.com in the
+   browser are for computers; phones have an email app of their own. */
+.form__others:not([hidden]) { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; }
+.form__others-title { flex-basis: 100%; color: var(--muted); font-size: .9rem; }
+.form__other {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: .45rem 1rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--teal-700);
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color .2s, background-color .2s;
+}
+.form__other:hover { border-color: var(--teal-400); background: var(--teal-25); }
+@media not all and (hover: hover) and (pointer: fine) { .form__other--web { display: none; } }

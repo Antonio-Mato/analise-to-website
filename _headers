@@ -1,7 +1,7 @@
 # Security headers for every file of the site. Cloudflare reads this file from dist/.
 # Replies from the Worker set their own: see worker/contact.js.
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'inline-speculation-rules' https://challenges.cloudflare.com; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'inline-speculation-rules'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; form-action mailto:; base-uri 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()

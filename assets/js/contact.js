@@ -1,13 +1,13 @@
-/* Contact form: accessible validation, the spam check and an honest submission state.
-   Success is shown only when the server confirms that the message was sent. */
+/* Contact form: accessible validation, then the visitor's own email app opens with the message
+   ready. Nothing is sent from here, and whether an app opened can't be known, so the page never
+   says a message was sent: it says where to press send, and offers other ways. */
 (() => {
   const { $, icon } = window.Site;
 
   const form = $('#contact-form');
   form.noValidate = true;
   const status = $('#form-status');
-  const submit = $('.form__submit', form);
-  const submitLabel = $('.form__submit-label', form);
+  const others = $('#form-others');
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const rules = {
     name: value => (value.trim().length >= 2 ? '' : 'Συμπληρώστε το ονοματεπώνυμό σας.'),
@@ -47,83 +47,54 @@
     status.innerHTML = html;
   };
 
-  /* Cloudflare Turnstile. Its script loads only when someone starts on the form, so other
-     visitors never reach it. Most people never see it: it appears only if it needs a click.
-     The server makes the real decision: see worker/contact.js. */
-  const check = $('#form-check');
-  let widget = null, checkStarted = false, checkBroken = location.protocol === 'file:';
-
-  const startCheck = () => {
-    if (checkStarted || checkBroken) return;
-    checkStarted = true;
-    const script = document.createElement('script');
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    script.addEventListener('error', () => { checkBroken = true; });
-    script.addEventListener('load', () => {
-      widget = window.turnstile.render(check, {
-        sitekey: check.dataset.sitekey,
-        appearance: 'interaction-only',
-        size: check.offsetWidth < 300 ? 'compact' : 'flexible',
-        language: 'el',
-        theme: 'light',
-        'response-field': false,
-        'before-interactive-callback': () => check.classList.add('is-visible'),
-        'after-interactive-callback': () => check.classList.remove('is-visible'),
-        'error-callback': () => { checkBroken = true; }
-      });
-    });
-    document.head.append(script);
-  };
-  form.addEventListener('focusin', startCheck);
-
-  // Usually ready long before someone presses send. A visible challenge waits for their click.
-  const checkToken = async () => {
-    startCheck();
-    for (let waited = 0; !checkBroken && waited < (check.classList.contains('is-visible') ? 60000 : 8000); waited += 200) {
-      const token = widget !== null && window.turnstile.getResponse(widget);
-      if (token) return token;
-      await new Promise(resolve => setTimeout(resolve, 200));
+  // Resolves to whether the text really reached the clipboard.
+  const copy = async text => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      return false;
     }
-    return '';
   };
+
+  const windows = /Windows/.test(navigator.userAgent);
+  let draft = null, openedAt = 0;
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
     form.dataset.attempted = 'true';
     const invalid = Object.keys(rules).filter(name => !validate(name));
     if (invalid.length) {
+      others.hidden = true;
       setStatus('error', `${icon('alert')}<span>Ελέγξτε τα πεδία που επισημαίνονται και δοκιμάστε ξανά.</span>`);
       form.elements[invalid[0]].focus();
       return;
     }
+    if (Date.now() - openedAt < 1500) return; // a double click opens one email, not two
+    openedAt = Date.now();
 
-    submit.disabled = true;
-    submitLabel.textContent = 'Αποστολή…';
-    setStatus('', '');
-    const body = new FormData(form);
-    body.set('cf-turnstile-response', await checkToken());
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
-    try {
-      const response = await fetch(form.action, {
-        method: 'POST',
-        body,
-        headers: { Accept: 'application/json' },
-        signal: controller.signal
-      });
-      const result = await response.json().catch(() => null);
-      // Success is shown only when the server confirms the message was sent.
-      if (!response.ok || !result || result.ok !== true) throw new Error('Message not sent');
-      form.reset();
-      delete form.dataset.attempted;
-      setStatus('success', `${icon('check')}<span><strong>Το μήνυμά σας στάλθηκε.</strong> Θα επικοινωνήσουμε μαζί σας το συντομότερο δυνατό.</span>`);
-    } catch {
-      setStatus('error', `${icon('alert')}<span><strong>Το μήνυμα δεν στάλθηκε.</strong> Δοκιμάστε ξανά σε λίγο ή επικοινωνήστε απευθείας μαζί μας στο <a href="tel:+302104810111">210 481 0111</a> ή στο <a href="mailto:info@analiseto.gr">info@analiseto.gr</a>.</span>`);
-    } finally {
-      clearTimeout(timer);
-      if (widget !== null) window.turnstile.reset(widget); // a token works only once
-      submit.disabled = false;
-      submitLabel.textContent = 'Αποστολή μηνύματος';
+    draft = window.EmailDraft.draft(Object.fromEntries(new FormData(form)), { windows });
+    $('#form-gmail').href = draft.gmail;
+    $('#form-outlook').href = draft.outlook;
+    // The copy comes first: it needs this page in front, and the email app takes over.
+    const copied = draft.paste && await copy(draft.message);
+    location.href = draft.href;
+    others.hidden = false;
+
+    if (!draft.paste) {
+      setStatus('ready', `${icon('mail')}<span><strong>Το email σας είναι έτοιμο.</strong> Ελέγξτε το στην εφαρμογή email που άνοιξε και πατήστε «Αποστολή». Το μήνυμα φεύγει μόνο από εκεί.</span>`);
+    } else if (copied) {
+      setStatus('ready', `${icon('mail')}<span><strong>Το email σας είναι σχεδόν έτοιμο.</strong> Το μήνυμά σας είναι μεγάλο, γι' αυτό το αντιγράψαμε: στο email που άνοιξε βάλτε τον κέρσορα κάτω από τον χαιρετισμό, πατήστε Ctrl+V και μετά «Αποστολή».</span>`);
+    } else {
+      setStatus('ready', `${icon('mail')}<span><strong>Το email σας είναι σχεδόν έτοιμο.</strong> Το μήνυμά σας είναι μεγάλο για να περάσει μόνο του: αντιγράψτε το από το πεδίο «Μήνυμα», επικολλήστε το στο email που άνοιξε και πατήστε «Αποστολή».</span>`);
+    }
+  });
+
+  $('#form-copy').addEventListener('click', async () => {
+    if (await copy(draft.text)) {
+      setStatus('ready', `${icon('check')}<span><strong>Το email αντιγράφηκε.</strong> Επικολλήστε το σε ένα νέο μήνυμα προς το info@analiseto.gr και στείλτε το από εκεί.</span>`);
+    } else {
+      setStatus('error', `${icon('alert')}<span><strong>Η αντιγραφή δεν έγινε.</strong> Γράψτε μας στο <a href="mailto:info@analiseto.gr">info@analiseto.gr</a> ή καλέστε μας στο <a href="tel:+302104810111">210 481 0111</a>.</span>`);
     }
   });
 })();
